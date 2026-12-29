@@ -1321,6 +1321,66 @@
           "sektor": "advanceCare",
           "feld": "heirsBriefOverview"
         },
+        "testament_testamentsvollstreckung": {
+          "typ": "listenfeld",
+          "sektor": "advanceCare",
+          "feld": "provisionInstruments",
+          "diskriminante": {
+            "feld": "instrument",
+            "wert": "will"
+          },
+          "unterfeld": "executorNamed"
+        },
+        "testament_testamentsvollstrecker_namen": {
+          "typ": "listenfeldPersonenNamen",
+          "sektor": "advanceCare",
+          "feld": "provisionInstruments",
+          "diskriminante": {
+            "feld": "instrument",
+            "wert": "will"
+          },
+          "unterfeld": "executor"
+        },
+        "testament_testamentsvollstrecker_ersatz": {
+          "typ": "listenfeldPersonenNamen",
+          "sektor": "advanceCare",
+          "feld": "provisionInstruments",
+          "diskriminante": {
+            "feld": "instrument",
+            "wert": "will"
+          },
+          "unterfeld": "executorSubstitute"
+        },
+        "erbvertrag_testamentsvollstreckung": {
+          "typ": "listenfeld",
+          "sektor": "advanceCare",
+          "feld": "provisionInstruments",
+          "diskriminante": {
+            "feld": "instrument",
+            "wert": "contract-of-inheritance"
+          },
+          "unterfeld": "executorNamed"
+        },
+        "erbvertrag_testamentsvollstrecker_namen": {
+          "typ": "listenfeldPersonenNamen",
+          "sektor": "advanceCare",
+          "feld": "provisionInstruments",
+          "diskriminante": {
+            "feld": "instrument",
+            "wert": "contract-of-inheritance"
+          },
+          "unterfeld": "executor"
+        },
+        "erbvertrag_testamentsvollstrecker_ersatz": {
+          "typ": "listenfeldPersonenNamen",
+          "sektor": "advanceCare",
+          "feld": "provisionInstruments",
+          "diskriminante": {
+            "feld": "instrument",
+            "wert": "contract-of-inheritance"
+          },
+          "unterfeld": "executorSubstitute"
+        },
         "geburtsurkunde_ort": {
           "typ": "feld",
           "sektor": "identity",

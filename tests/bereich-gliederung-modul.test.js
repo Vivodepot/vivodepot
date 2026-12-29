@@ -68,7 +68,7 @@ const FLAECHEN = ['--white', '--cream', '--flaeche-neutral', '--flaeche-hover'];
 
 function fuellgradFunde(modul) {
   const aus = [];
-  const css = String(modul.stil.dummy || '');
+  const css = String(modul.stil['salbei-glas'] || '');
   const kasten = regel(css, '.fuellgrad');
   if (kasten.length !== 1) return ['die Regel .fuellgrad steht nicht genau einmal da'];
   if (!/gap:\s*var\(--abstand-0-5\)/.test(kasten[0])) aus.push('Abstand der Punkte nicht 2 px');
@@ -96,7 +96,7 @@ test('[Füllgrad·Stil] vier Punkte mit 2 px Abstand, rechtsbündig, in hell, Na
 
 test('[Füllgrad·Rot-Beweis] zu heller Punkt, linksbündig und weiter Abstand werden gemeldet', () => {
   const m = modulLesen();
-  m.stil.dummy = m.stil.dummy.replace('justify-content: flex-end; align-items: center; gap: var(--abstand-0-5)', 'align-items: center; gap: var(--abstand-2)')
+  m.stil['salbei-glas'] = m.stil['salbei-glas'].replace('justify-content: flex-end; align-items: center; gap: var(--abstand-0-5)', 'align-items: center; gap: var(--abstand-2)')
     .replace(/(\.vd-stufenpunkte \{[^}]*border: 1px solid var\()--ink3/, '$1--line');
   const f = fuellgradFunde(m).join('\n');
   for (const e of ['nicht 2 px', 'nicht rechtsbündig', 'basis auf --white']) assert.ok(f.includes(e), e + '\n' + f);

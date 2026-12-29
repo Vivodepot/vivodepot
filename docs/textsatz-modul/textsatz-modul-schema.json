@@ -16,12 +16,18 @@
     },
     "moduleVersion": { "description": "Fassung des Moduls, ganzzahlig ab 1.", "type": "integer", "minimum": 1 },
     "texte": {
-      "description": "Kennung → Text. Reiner Text, kein Markup. Leer darf ein Text nur unter den drei hier namentlich genannten Kennungen sein: diese Anleitungstexte sind bewusst leer (seit b3aec2c3b, Muster statt Erklärtext), die Oberfläche zeigt an ihrer Stelle nichts an. Jede andere Kennung verlangt Text.",
+      "description": "Kennung → Text. Reiner Text, kein Markup. Leer darf ein Text nur unter den hier namentlich genannten Kennungen sein: diese Anleitungstexte sind bewusst leer (Muster statt Erklärtext), die Oberfläche zeigt an ihrer Stelle nichts an. Jede andere Kennung verlangt Text.",
       "type": "object",
       "properties": {
         "strings:vorlagenErklaerung.text": { "type": "string" },
         "strings:anfragenEinfuehrung.text": { "type": "string" },
-        "strings:uebergabeProtokollEinfuehrung.text": { "type": "string" }
+        "strings:uebergabeProtokollEinfuehrung.text": { "type": "string" },
+        "strings:pwWechselErklaerung.text": { "type": "string" },
+        "strings:einstVersionAktuell.text": { "type": "string" },
+        "strings:dokumentErkanntAusgeblendetHinweis.text": { "type": "string" },
+        "strings:subKonzeptSchlusssatz.text": { "type": "string" },
+        "strings:einlesenAutoHinweis.text": { "type": "string" },
+        "strings:auszuegeEinleitung.text": { "type": "string" }
       },
       "additionalProperties": { "type": "string", "pattern": "\\S" }
     },
@@ -49,7 +55,7 @@
       }
     },
     "rechtsraum": { "description": "Freiwillig: der Rechtsraum, für den die Texte gedacht sind.", "type": ["string", "null"], "pattern": "\\S" },
-    "appVersion": { "description": "Vom Einlass gesetzt.", "type": "string" },
+    "appVersion": { "description": "Vom Autor: kleinste Fassung der Anwendung, die das Modul braucht, ganzzahlig ab 1. Eine ältere Anwendung nimmt es nicht an.", "type": "integer", "minimum": 1 },
     "ungeprueft": { "description": "Vom Einlass gesetzt.", "type": "boolean" },
     "eingelassenAm": { "description": "Vom Einlass gesetzt.", "type": "string" },
     "anbieterId": { "description": "Vom Einlass gesetzt.", "type": "string" },

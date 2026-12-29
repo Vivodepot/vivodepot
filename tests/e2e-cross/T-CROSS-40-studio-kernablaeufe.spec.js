@@ -291,3 +291,23 @@ test.describe('T-CROSS-40 Studio-Kernabläufe', () => {
     }
   });
 });
+
+/* Der Dateiknopf des Browsers trägt Text in der Sprache des Browsers, nicht in der des Studios. Darum hat jedes Dateifeld im Studio einen eigenen Knopf
+   und nennt die gewählten Dateien (27.12.2026). */
+test('[T-CROSS-40·P5] jedes Dateifeld hat einen Knopf in der Sprache des Studios, öffnet die Dateiwahl und nennt die gewählte Datei', async ({ browser }) => {
+  const s = await browser.newPage();
+  for (const [sprache, eine, mehrere] of [['de', 'Datei wählen', 'Dateien wählen'], ['en', 'Choose file', 'Choose files']]) {
+    await H.generator.oeffnen(s, sprache);
+    const felder = await s.evaluate(() => [...document.querySelectorAll('input[type="file"]')].filter((f) => f.id !== 'ub-dateien' && !f.classList.contains('vis-hidden'))
+      .map((f) => { const k = document.getElementById(f.id + '-choose'); return { id: f.id, versteckt: f.hidden, viele: f.multiple, knopf: k ? k.textContent : '' }; }));
+    expect(felder.length).toBeGreaterThan(10);
+    for (const f of felder) expect(f, f.id).toEqual({ id: f.id, versteckt: true, viele: f.viele, knopf: f.viele ? mehrere : eine });
+  }
+  const wahl = s.waitForEvent('filechooser');
+  await s.evaluate(() => document.getElementById('pr-privkey-choose').click());
+  await (await wahl).setFiles({ name: 'beispiel.vdkey', mimeType: 'application/json', buffer: Buffer.from('{}') });
+  await expect(s.locator('#pr-privkey-chosen')).toHaveText('beispiel.vdkey');
+  await s.evaluate(() => { document.getElementById('pr-privkey').value = ''; });
+  await expect(s.locator('#pr-privkey-chosen')).toHaveText('');
+  await s.close();
+});

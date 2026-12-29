@@ -25,7 +25,7 @@
      (Entwurf, 17.10.2026) je mit ihrem sha256 in script-src, geschrieben von
      tools/csp-bauen.js; dazu Trusted Types (Block „vertrauensregel“). -->
 <meta http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-vBizcVolO6jmSaEkPIknuvLeloxxhAxqS98It/Fjt/0=' 'sha256-gfyt8xfQnDsDlePLruCl1Hll7Zn9Nih8kYUWpZej0m0='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types default">
+      content="default-src 'self'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-vBizcVolO6jmSaEkPIknuvLeloxxhAxqS98It/Fjt/0=' 'sha256-c7oIpoDXzcsgvVDNAGLVFb9DkikhnaP6IIglAkRdpVA='; style-src 'unsafe-inline'; img-src data:; font-src data:; connect-src 'none'; base-uri 'none'; form-action 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -1405,7 +1405,7 @@ const ABLAUF_MONATE_PRUEFSTELLE = _validityMonths('testingOffice');
 const ISSUER_WERKZEUG = 'vivodepot-vc-issuer';
 /* Die Fassung des Issuers ist die Fassung von Register und Release (ISSUER_FASSUNG = SCHALEN_STAND in vivodepot.html, im Zugkopf-Commit
    mit ihm gesetzt). Probe: tests/studio-issuer-fassungsnummer.test.js. */
-const ISSUER_FASSUNG = 'v1118';
+const ISSUER_FASSUNG = 'v1121';
 const ISSUER_VERSION = 'v1.0' + '.' + ISSUER_FASSUNG.slice(1);
 
 /* ── Submission-Schema (Quelle: docs/template-generator/submission-schema.json, beim Fertigen eingesetzt) ──
@@ -2062,22 +2062,12 @@ function _kanonisch(x) {
   if (x && typeof x === 'object') return '{' + Object.keys(x).filter((k) => x[k] !== undefined).sort().map((k) => JSON.stringify(k) + ':' + _kanonisch(x[k])).join(',') + '}';
   return JSON.stringify(x === undefined ? null : x);
 }
-/* Übergang (05.10.2026, Gegenlesung): ein Paket, das vor diesem Stand signiert wurde, trägt kein einreichungJws. Bis
-   zu diesem Zeitpunkt nimmt der Issuer es noch an, mit dem Vermerk unten; danach weist er es ab und sagt, was zu tun
-   ist. Die Probe wird nach dem Stichtag rot, damit der Übergang entfernt wird. */
-const EINREICHUNG_OHNE_STAMMDATENSIGNATUR_BIS = '2027-01-05T00:00:00Z';
-function _imStammdatenUebergang(jetzt) {
-  return ((jetzt && typeof jetzt.getTime === 'function') ? jetzt : new Date()).getTime() < Date.parse(EINREICHUNG_OHNE_STAMMDATENSIGNATUR_BIS);
-}
-/* Vermerk für die Anzeige: ein signiertes Paket ohne Einreichungs-Signatur, das im Übergang noch angenommen wird. */
-function einreichungStammdatenVermerk(daten, jetzt) {
-  const signiert = daten && Array.isArray(daten.templatesJws) && daten.templatesJws.some(Boolean);
-  return (signiert && !daten.einreichungJws && _imStammdatenUebergang(jetzt)) ? T('issuer:stammdatenNichtSigniertVonMarkeGeprueft.text') : '';
-}
-async function _pruefeEinreichungSignatur(daten, jetzt) {
+/* Ein signiertes Paket ohne einreichungJws weist der Issuer ab und sagt, was zu tun ist. Bis zur Fassung v1118 nahm er ältere Pakete
+   ohne diese Signatur noch mit Vermerk an. */
+async function _pruefeEinreichungSignatur(daten) {
   const signiert = daten && Array.isArray(daten.templatesJws) && daten.templatesJws.some(Boolean);
   if (!daten || !daten.einreichungJws) {
-    if (!signiert || _imStammdatenUebergang(jetzt)) return [];
+    if (!signiert) return [];
     return [T('issuer:signaturDieAngabenZurEinrichtungSind.text')];
   }
   let verifyKey;
@@ -2309,7 +2299,7 @@ function stapelPruefen(pakete, katalog) {
     if (!pk.ok) {
       return { nr: nr, gueltig: false, daten: d, bestaetigt: false, grund: T('issuer:anbieterPublicKeyUngueltig.text', { liste: pk.fehler.join(' · ') }) };
     }
-    return { nr: nr, gueltig: true, daten: d, bestaetigt: false, grund: einreichungStammdatenVermerk(d) };
+    return { nr: nr, gueltig: true, daten: d, bestaetigt: false, grund: '' };
   });
 }
 
@@ -2937,10 +2927,9 @@ async function onSubmissionDatei(file) {
   _aktivesTemplateJws = (d.templatesJws && d.templatesJws[0]) || null;
   _aktiveEinreichung = d;
   const vorlagenHinweis = textForNumber(Math.max(1, d.templates.length), '', T('issuer:achtungDieseSubmissionTraegtVorlagenDieser.text', { anzahl: d.templates.length }));
-  const stammdatenVermerk = einreichungStammdatenVermerk(d);
   setStatus('submissionStatus',
-    textFolge([T('issuer:paketUebernommenSubmissionIdBitteAblaufdatum.text', { submissionId: (d.submissionId || '—'), anbieterName: d.anbieterName }), vorlagenHinweis, stammdatenVermerk]),
-    (vorlagenHinweis || stammdatenVermerk) ? 'warn' : 'ok');
+    textFolge([T('issuer:paketUebernommenSubmissionIdBitteAblaufdatum.text', { submissionId: (d.submissionId || '—'), anbieterName: d.anbieterName }), vorlagenHinweis]),
+    vorlagenHinweis ? 'warn' : 'ok');
 }
 
 // datetime-local (lokale Zeit, ohne Zone) → ISO UTC (sekundengenau).

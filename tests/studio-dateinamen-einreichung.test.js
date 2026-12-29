@@ -154,7 +154,7 @@ test('[Schlusskarte] jede Datei steht mit genauem Namen und Chip da, die Sicheru
   await g.lauf('submissionErzeugen')(klick());
   const liste = JSON.parse(JSON.stringify(V.fertigDateiListe(V.STATE.letzteSubmission)));   // über die Grenze des vm-Kontexts
   assert.deepEqual(liste.map((z) => z.art), ['hinaus', 'hinaus', 'behalten'], 'Einreichung, Antragsdatei, zuletzt die Sicherung');
-  assert.deepEqual(liste.map((z) => z.chip), ['per E-Mail an Vivodepot', 'dem Antragsformular beilegen', 'bei Ihnen behalten']);
+  assert.deepEqual(liste.map((z) => z.chip), ['per E-Mail an Vivodepot', 'dem Antragsformular beilegen', 'nur bei Ihnen speichern']);
   assert.match(liste[2].name, /^NICHT-VERSENDEN-Sicherung-Testheim-eV-\d{4}-\d{2}-\d{2}\.vdkey$/);
   assert.equal(V.STATE.sicherungDateiname.startsWith('NICHT-VERSENDEN-Sicherung-'), true);
   assert.equal(V.STATE.antragDateiname, 'Fuer-Antragsformular-Testheim-eV.json');

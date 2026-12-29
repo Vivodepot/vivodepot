@@ -787,6 +787,23 @@
       ]
     },
     {
+      "datensatz": "mii-kerndatensatz-person",
+      "paket": "de.medizininformatikinitiative.kerndatensatz.base 2027.0.0 (Medizininformatik-Initiative, Kerndatensatz Basis, StructureDefinitions)",
+      "fassung": "2027.0.0",
+      "lizenz": "CC-BY-4.0",
+      "bezugsort": "_quellen-bezuege (außerhalb des Repos; Paket und entpackter Ordner tragen Name und Fassung)",
+      "paketQuelle": "https://packages.fhir.org/de.medizininformatikinitiative.kerndatensatz.base/2027.0.0",
+      "paketSha256": "de21be70cc2f6b26ea5e4758c8a4cb94cb19b7b6bca25f99e447b391ff2cf6dc",
+      "dateien": [
+        {
+          "pfad": "de.medizininformatikinitiative.kerndatensatz.base-2027.0.0/package/StructureDefinition-mii-pr-person-patient.json",
+          "sha256": "e89fb1d10fc505bab7b283c30eaae5887134edb0ae421d0ed5eb91eef34046cc",
+          "vokabular": "MII-Kerndatensatz Basis",
+          "fassung": "2027.0.0"
+        }
+      ]
+    },
+    {
       "datensatz": "elm-europass",
       "paket": "European Learning Model, Ontologie (RDF/XML)",
       "fassung": "3.3.0",

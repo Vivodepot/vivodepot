@@ -109,7 +109,8 @@ function istAusgenommen(datei) {
    Funktion im Vorbild (tools/oeffentlicher-zuschnitt-spuren-pruefen.js): Token der ENTFERNTEN
    Zeilen je Datei zählen, ein Token einer hinzugefügten Zeile, das dort schon stand, ist keine
    neue Spur (verschobene/umformulierte Altstelle). */
-function neueFunde(diffText) {
+function neueFunde(diffText, movedLines = new Map()) {
+  const budget = new Map([...movedLines].map(([app, lines]) => [app, new Map(lines)]));
   const hinzu = [];
   const entfernt = new Map();
   let datei = null;
@@ -123,7 +124,10 @@ function neueFunde(diffText) {
     if (kopf) { zeileNeu = Number(kopf[1]); continue; }
     if (roh.startsWith('-')) {
       const t = topf(datei && datei !== '/dev/null' ? datei : alteDatei);
-      for (const x of treffer(roh.slice(1))) t.set(x, (t.get(x) || 0) + 1);
+      const numbers = treffer(roh.slice(1));
+      for (const x of numbers) t.set(x, (t.get(x) || 0) + 1);
+      const lines = numbers.length ? budget.get(sourceApp(alteDatei)) : null;
+      if (lines) lines.set(roh.slice(1), (lines.get(roh.slice(1)) || 0) + 1);
       continue;
     }
     if (roh.startsWith('+') && datei && datei !== '/dev/null') {
@@ -134,6 +138,8 @@ function neueFunde(diffText) {
   const funde = [];
   for (const h of hinzu) {
     if (istAusgenommen(h.datei)) continue;
+    const lines = budget.get(sourceApp(h.datei));
+    if (lines && (lines.get(h.text) || 0) > 0) { lines.set(h.text, lines.get(h.text) - 1); continue; }
     const t = topf(h.datei);
     const neu = treffer(h.text).filter((x) => {
       if ((t.get(x) || 0) > 0) { t.set(x, t.get(x) - 1); return false; }
@@ -161,12 +167,33 @@ function basisFuer(lokalSha, remoteSha) {
   if (!/^0+$/.test(remoteSha) && istVorfahr(remoteSha, lokalSha)) return remoteSha;
   return git(['merge-base', lokalSha, KANON]).trim();
 }
+/* SOURCE FILES (28.12.2026): core-source/<app>/ holds the text of <app>.html in pieces. A line that stands there word for word in the HTML
+   file of the base has moved, it is not new. It is let through as often as the HTML file of the base has it, less the times the source files
+   of the base already have it; a line that a source file loses counts again. A copy, a changed line and a new line stay red. */
+const SOURCE_FILE = /^core-source\/([^/]+)\//;
+function sourceApp(datei) { const m = SOURCE_FILE.exec(datei || ''); return m ? m[1] : null; }
+function movedCoreLines(basis, wurzel = REPO) {
+  const files = git(['ls-tree', '-r', '-z', '--name-only', basis], wurzel).split('\0');
+  const apps = new Map(files.filter((f) => /^[^/]+\.html$/.test(f)).map((f) => [f.slice(0, -5), new Map()]));
+  const count = (file, app, step) => {
+    for (const line of git(['show', `${basis}:${file}`], wurzel).split('\n')) {
+      if (treffer(line).length) apps.get(app).set(line, (apps.get(app).get(line) || 0) + step);
+    }
+  };
+  for (const app of apps.keys()) count(app + '.html', app, 1);
+  for (const file of files) if (apps.has(sourceApp(file))) count(file, sourceApp(file), -1);
+  return apps;
+}
+function funde(vergleich, basis, wurzel) {
+  const diffText = git(['diff', '-U0', '-M', '--no-color', ...vergleich], wurzel);
+  return neueFunde(diffText, /^\+\+\+ b\/core-source\//m.test(diffText) ? movedCoreLines(basis, wurzel) : undefined);
+}
 function bereichPruefen(basis, spitze, wurzel = REPO) {
-  return neueFunde(git(['diff', '-U0', '-M', '--no-color', basis, spitze], wurzel));
+  return funde([basis, spitze], basis, wurzel);
 }
 function arbeitsstandPruefen(wurzel = REPO, kanon = KANON) {
   const basis = git(['merge-base', 'HEAD', kanon], wurzel).trim();
-  return neueFunde(git(['diff', '-U0', '-M', '--no-color', basis], wurzel));
+  return funde([basis], basis, wurzel);
 }
 
 function melden(funde, etikett) {

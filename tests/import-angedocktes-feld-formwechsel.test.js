@@ -119,18 +119,20 @@ for (const [name, form, alt, neu] of [
     assert.equal(zeileVon(einlesen(depot(form, alt), depot(form, alt)).plan).status, 'gleich');
   });
 }
-/* Gleicher Text, anderer Inhalt dahinter: ein anderer Code, eine andere Person gleichen Namens. Auch das galt als „gleich“. */
+/* Gleicher Text, anderer Inhalt dahinter: Ein anderer Code wird ohne Frage ergänzt, eine andere Person gleichen Namens wird gefragt. */
 const chip = (code) => [Object.assign({ text: 'Einer' }, code ? { code: { system: 'urn:pruef', code } } : {})];
 const CODE_FELD = { typ: 'text', codeSystemId: 'pruef-liste' };
-test('Gleicher Text, anderer Code: die Vorschau fragt, im angedockten Feld und im Feld des Katalogs', () => {
-  assert.equal(zeileVon(einlesen(depot(CODE_FELD, chip('E0')), depot(CODE_FELD, chip('E1'))).plan).status, 'konflikt');
-  assert.equal(zeileVon(einlesen(depot(CODE_FELD, chip()), depot(CODE_FELD, chip('E1'))).plan).status, 'konflikt', 'die Datei bringt den Code mit');
+test('Gleicher Text, anderer Code: keine Frage, die Datei ergänzt ihren Code, im angedockten Feld und im Feld des Katalogs', () => {
+  const ergaenzt = (alt, neu) => { const { plan, wert } = einlesen(depot(CODE_FELD, chip(alt)), depot(CODE_FELD, chip(neu))), z = zeileVon(plan);
+    return [z.status, !!z.supplement, wert.map((e) => [e.code.code, ...(e.weitereCodes || []).map((c) => c.code)])]; };
+  assert.deepEqual(ergaenzt('E0', 'E1'), ['gleich', true, [['E0', 'E1']]]);
+  assert.deepEqual(ergaenzt(undefined, 'E1'), ['gleich', true, [['E1']]], 'die Datei bringt den Code mit');
   assert.equal(zeileVon(einlesen(depot(CODE_FELD, chip('E1')), depot(CODE_FELD, chip())).plan).status, 'gleich', 'die Datei sagt nur weniger');
   assert.equal(zeileVon(einlesen(depot(CODE_FELD, chip('E1')), depot(CODE_FELD, chip('E1').map((c) => Object.assign({ id: 'andere' }, c)))).plan).status, 'gleich');
   const codeFeld = (s) => V.bereichFelder(s.id).find((f) => f.codeListe && f.typ !== 'liste'), bereich = V.SEKTOREN.find(codeFeld), feld = codeFeld(bereich);
   const mit = (code) => { const d = depot({ typ: 'text' }); d.sektoren[bereich.id] = Object.assign({}, d.sektoren[bereich.id], { [feld.id]: chip(code) }); return d; };
-  const status = (alt, neu) => einlesen(mit(alt), mit(neu)).plan.zeilen.find((z) => z.sektorId === bereich.id && z.feldId === feld.id).status;
-  assert.deepEqual([status('E0', 'E1'), status('E1', 'E1')], ['konflikt', 'gleich'], bereich.id + '.' + feld.id);
+  const zeile = (alt, neu) => { const z = einlesen(mit(alt), mit(neu)).plan.zeilen.find((x) => x.sektorId === bereich.id && x.feldId === feld.id); return [z.status, !!z.supplement]; };
+  assert.deepEqual([zeile('E0', 'E1'), zeile('E1', 'E1')], [['gleich', true], ['gleich', false]], bereich.id + '.' + feld.id);
 });
 test('Dieselbe Datei zweimal eingelesen: beim zweiten Mal ist alles gleich, nichts wird gefragt', () => {
   for (const [form, wert] of [[CODE_FELD, chip('E1')], [CODE_FELD, chip()], [{ typ: 'ref' }, { override: 'Dr. Neu' }], [{ typ: 'refMehrfach' }, [{ override: 'Dr. Neu' }]], [{ typ: 'text' }, 'Notiz']]) {

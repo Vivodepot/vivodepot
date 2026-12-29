@@ -104,7 +104,8 @@ test('[U2-ADR-505·Rundlauf] .rechtsraumKatalog: alter Bündel-Inhalt === Inhalt
   for (const [t, e] of Object.entries(deModul.typen)) assert.ok(!('bauplan' in e) || e.bauplan === null, t + ': bauplan im veröffentlichten Modul');
   const deModulVorZuwachs = Object.fromEntries(Object.entries(deModul.typen).map(([t, e]) => {
     const { rechtsgrundlage, hinweise, bauplan, ...rest } = e; return [t, rest]; }));
-  assert.deepEqual(deModulVorZuwachs, altAlsModulTypen,
+  // Rechtstexte (22.12.2026): der Satz zum jüngeren Testament ist berichtigt; gehoben über die deklarierten Paare.
+  assert.deepEqual(deModulVorZuwachs, hebeTief(altAlsModulTypen),
     'Register geleert (BUERGERMODUL_BUENDEL.rechtsraumKatalog === undefined nach dem Umzug) und aus dem neuen Ab-Werk-Slot geladen — Inhalt muss identisch zum alten Bündel-Stand sein.');
   // Seit dem Schnitt (18.09.2026) ist das Bündel nicht nur um dieses eine Feld erleichtert,
   // sondern vollständig entfernt (null) — die Zusicherung „das Register liegt nicht mehr im
@@ -188,7 +189,8 @@ test('[U2-ADR-505·Rundlauf] .dokumente: alter Bündel-Inhalt === neuer AB_WERK_
   const altesDokumenteNachgefuehrt = Object.assign({}, altesDokumente, {
     vollmachtBmj: Object.assign({}, altesDokumente.vollmachtBmj, { steps: alteNachSachlich(altesDokumente.vollmachtBmj.steps) }),
     pvBmj: Object.assign({}, altesDokumente.pvBmj, { steps: alteNachSachlich(altesDokumente.pvBmj.steps) }),
-    kiKorpus: Object.assign({}, altesDokumente.kiKorpus, { steps: alteNachSachlich(altesDokumente.kiKorpus.steps) }) });
+    // `widerruf` der KI-Verfügung ist am 22.12.2026 berichtigt; auch dieser Satz wird über die deklarierten Paare gehoben.
+    kiKorpus: Object.assign({}, altesDokumente.kiKorpus, { widerruf: hebeTief(altesDokumente.kiKorpus.widerruf), steps: alteNachSachlich(altesDokumente.kiKorpus.steps) }) });
   assert.deepEqual(neuDok, altesDokumenteNachgefuehrt,
     'Register geleert (BUERGERMODUL_BUENDEL.dokumente === undefined nach dem Umzug) und aus dem neuen Ab-Werk-Slot geladen — Inhalt muss identisch zum alten Bündel-Stand sein.');
   // Seit dem Schnitt (18.09.2026) ist das Bündel nicht nur um dieses eine Feld erleichtert,

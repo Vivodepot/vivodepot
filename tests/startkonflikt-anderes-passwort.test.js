@@ -398,8 +398,8 @@ test('[Startkonflikt·Vergleich wirft·Rot-Beweis] ohne das Neuladen der Datei b
 
 test('[Startkonflikt·Zusammenführen] eine Antwort gegen die Vorbelegung gilt: die abgewählte Person kommt nicht mit', async () => {
   const { k, lauf, lesbarMit } = await bisZuDenFragen(false);
-  const zeilen = [...dialog(k).matchAll(/data-e="([^"]*)" data-beide="([^"]*)"( checked)?>([^]*?)<\/label>/g)]
-    .map(([, key, beide, , text]) => ({ checked: !text.includes('Nur Datei'), getAttribute: (n) => (n === 'data-e' ? key : beide) }));
+  const zeilen = [...dialog(k).matchAll(/data-e="([^"]*)"( checked)?>([^]*?)<\/label>/g)]
+    .map(([, key, , text]) => ({ checked: !text.includes('Nur Datei'), getAttribute: () => key }));
   assert.equal(zeilen.filter((z) => !z.checked).length, 1, 'Vorbedingung: nach der Person aus der Datei wird gefragt');
   k.document.getElementById('modal-inhalt').querySelectorAll = (wahl) => (wahl === '.f-eintrag' ? zeilen : []);
   await knopf(k, 'm-ok');

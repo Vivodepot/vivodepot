@@ -24,10 +24,11 @@ const SCHUTZREGEL = "    if (_istSchutzKennung(kennung) && !schutzVertraut) { ve
    an einer Lese-App ohne den Markierungsaufruf. Die echte Lese-App muss dieselben Verletzungen ebenso vermeiden. */
 const OHNE_MARKIERUNG = HTML.replace('  _depotModuleNichtAngewandtMarkierenLesen(obj);\n', '');
 
-// `mitManifest` (21.12.2026): ab Werk über ein Probe-Manifest über EN_AB_WERK (die Liste ist eingefroren, tests/helfer/probe-manifest.js).
+// Ab Werk gilt ein Modul von heute über ein Probe-Manifest (die Liste ist eingefroren, tests/helfer/probe-manifest.js): der Auszug immer,
+// EN_AB_WERK nur mit `mitManifest`. Das fremde Sprachmodul steht nie darin.
 async function oeffnen(sprache, modul, html, mitManifest) {
   const { V } = ladeLesen(html ? { html } : undefined);
-  const opts = mitManifest ? await require('./helfer/probe-manifest.js').probeManifestOpts(V, [EN_AB_WERK]) : undefined;
+  const opts = await require('./helfer/probe-manifest.js').probeManifestOpts(V, mitManifest ? [BUNDLE, EN_AB_WERK] : [BUNDLE]);
   const d = { schemaVersion: 80, menschen: [], urheberschaft: {}, mappe: [], sektoren: {}, feldDefinitionen: [],
     sensibelFelder: {}, logikModule: [BUNDLE],
     textsatzModule: [modul || { sprache, moduleVersion: 1, texte: { [GESCHUETZT]: FREMD, [GEWOEHNLICH]: 'Eigene Beschriftung' } }] };

@@ -44,8 +44,8 @@ test('[Aussteller·nackt] kein Text eines Moduls steht zusätzlich in der Quelld
 /* Die Sätze stehen hier im Wortlaut: Sie bleiben gleich, auch wenn die Funktion nur noch eine Kennung wirft. */
 const IMPORT = Object.freeze([
   ['{ kaputt', 'schluessel-import-json', 'JWK-Datei ist kein gültiges JSON.'],
-  ['{"x":"a"}', 'schluessel-import-kty', 'JWK unvollständig: Feld "kty" fehlt.'],
-  ['{"kty":"OKP","crv":"Ed25519","x":"a"}', 'schluessel-import-kein-privater-teil', 'Das ist kein Private-Key (Feld "d" fehlt). Bitte den Trust-Authority-PRIVATE-Key importieren.'],
+  ['{"x":"a"}', 'schluessel-import-kty', 'JWK unvollständig: Feld „kty“ fehlt.'],
+  ['{"kty":"OKP","crv":"Ed25519","x":"a"}', 'schluessel-import-kein-privater-teil', 'Das ist kein Private-Key (Feld „d“ fehlt). Bitte den Trust-Authority-PRIVATE-Key importieren.'],
   ['etwas anderes', 'schluessel-import-format', 'Unbekanntes Schlüssel-Format. Erwartet: JWK (JSON) oder PEM (PKCS#8).'],
 ]);
 test('[Aussteller·Schlüssel-Import] die Funktion wirft eine Kennung, angezeigt wird der Satz des Sprachmoduls', async () => {
@@ -69,17 +69,29 @@ test('[Aussteller·Bestandsschlüssel] eine unlesbare Schlüsseldatei erscheint 
     assert.throws(() => JSON.parse(inhalt), (e) => e.message.includes(TEIL), inhalt);
     assert.equal(await melden(inhalt), 'Bestandsschlüssel nicht lesbar: JWK-Datei ist kein gültiges JSON.');
   }
-  assert.equal(await melden('{"x":"a"}'), 'Bestandsschlüssel nicht lesbar: JWK unvollständig: Feld "kty" fehlt.');
-  assert.equal(await melden('{"kty":"OKP"}'), 'Bestandsschlüssel nicht lesbar: Das ist kein Private-Key (Feld "d" fehlt).');
+  assert.equal(await melden('{"x":"a"}'), 'Bestandsschlüssel nicht lesbar: JWK unvollständig: Feld „kty“ fehlt.');
+  assert.equal(await melden('{"kty":"OKP"}'), 'Bestandsschlüssel nicht lesbar: Das ist kein Private-Key (Feld „d“ fehlt).');
 });
 
-test('[Aussteller·Rezept] jede Kennung der Quelldatei hat in jeder Sprache einen Text, und kein Modul trägt eine unbenutzte', () => {
+/* A key without a text is an error of the core or of the module. A text that nothing uses any more is named, not an error: a change of the core makes no
+   module fail, the module drops the text in its own time (U2-ADR-423 no. 6 and 8). */
+const textsAgainstKeys = (texts, used) => ({ missing: [...used].filter((k) => !(k in texts)).sort(), left: Object.keys(texts).filter((k) => !used.has(k)).sort() });
+test('[Aussteller·Rezept] jede Kennung der Quelldatei hat in jeder Sprache einen Text; ein übriger Text wird genannt', (t) => {
   const benutzt = kennungenIn(QUELLE);
   // Die Stufen der Passwortstärke bildet der Aussteller aus dem Ergebnis der Prüfung.
   for (const m of QUELLE.matchAll(/T\('issuer:([a-z]+)-' \+/g)) for (const k of Object.keys(MODULE.textsaetze[0].texte)) if (k.startsWith('issuer:' + m[1] + '-')) benutzt.add(k);
   for (const m of MODULE.checkMethods) benutzt.add(m.text);   // die Beschriftungen der Prüfmethoden nennt das Rezept
   assert.ok(benutzt.size > 200, 'Vorbedingung: Kennungen gefunden');
-  for (const m of MODULE.textsaetze) assert.deepEqual(Object.keys(m.texte).sort(), [...benutzt].sort(), 'Sprache ' + m.sprache);
+  for (const m of MODULE.textsaetze) {
+    const { missing, left } = textsAgainstKeys(m.texte, benutzt);
+    assert.deepEqual(missing, [], 'Sprache ' + m.sprache);
+    if (left.length) t.diagnostic('texts that nothing uses, ' + m.sprache + ': ' + left.join(', '));
+    // Red proof: each text that is taken away is missing; one that nothing uses is only named.
+    const [first, ...others] = [...benutzt].sort(), fewer = { ...m.texte, 'issuer:nobody.text': '' };
+    delete fewer[first];
+    assert.ok(others.length && textsAgainstKeys(fewer, benutzt).left.includes('issuer:nobody.text'));
+    assert.deepEqual(textsAgainstKeys(fewer, benutzt).missing, [first]);
+  }
   const platzhalter = (t) => (t.match(/\{\w+\}/g) || []).sort().join();
   const [ab, ...weitere] = MODULE.textsaetze;
   for (const m of weitere) for (const k of Object.keys(ab.texte)) assert.equal(platzhalter(m.texte[k]), platzhalter(ab.texte[k]), m.sprache + ' ' + k);
@@ -402,7 +414,7 @@ test('[Issuer·Satzfolge] fertige Sätze folgen einander nach der Regel der Spra
   const lauf = (regel, code = js) => new Function('T', '_textFuellen', code + "\nreturn textFolge(['Eins.', '', 'Zwei.', undefined]);")(() => regel, (t, d) => t.replace(/\{([ab])\}/g, (_, k) => d[k]));
   assert.deepEqual(['{a} {b}', '{a}{b}', '{b}'].map((r) => lauf(r)), ['Eins. Zwei.', 'Eins.Zwei.', 'Eins. Zwei.']);
   assert.equal(lauf('{b}', js.replace("? form : '{a} {b}'", '? form : form')), 'Zwei.', 'Rot-Beweis');
-  assert.doesNotMatch(html, /' ' \+ (?:T\('issuer:|stammdatenVermerk)/, 'kein festes Leerzeichen vor einem zweiten Satz');
+  assert.doesNotMatch(html, /' ' \+ T\('issuer:/, 'kein festes Leerzeichen vor einem zweiten Satz');
   for (const s of ['de', 'en']) {
     const t = require('../tools/issuer-textsatz-' + s + '-modul.json').texte;
     assert.equal(t['issuer:textFolge.text'], '{a} {b}');

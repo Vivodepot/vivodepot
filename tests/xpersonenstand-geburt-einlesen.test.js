@@ -99,7 +99,7 @@ test('[Name] eine andere Person: die Vorschau nennt den Namen und bietet die zwe
   // Wortlaut nach dem Desktop-Dummy (Umbau, Zeilen 564–567; Beispiel Mia): der Satz nennt, wer auf der Urkunde steht, wohin sie kommt und wo
   // die eigenen Angaben der Person stehen. Der Genitiv des Vornamens: endet er auf s, ß, x oder z, steht nur der Apostroph, sonst ein s.
   // Den Satz über das Depot der Person gibt es nur, wenn eines geführt wird (tests/einlesen-hinweis-depot-nur-wenn-gefuehrt.test.js).
-  assert.equal(m.hint, 'Auf der Urkunde steht Lina Marie Musterkind, nicht Sie. In Ihr Depot kommt sie als Dokument.');
+  assert.equal(m.hint, 'Auf der Urkunde steht Lina Marie Musterkind, nicht Sie. Sie wird als Dokument abgelegt.');
   assert.deepEqual(m.ways, ['document'], 'ohne Depot für die Person nur die Unterlage');
   V.ankerDaten().verwalteteDepots = [{ depotUUID: 'd-lina', inhaberin: 'Lina Marie Musterkind' }];
   m = V.personImportModel('xpersonenstand-geburt', URKUNDE);

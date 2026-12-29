@@ -45,7 +45,7 @@
     {
       "ansicht": "fhir-ips",
       "text": {
-        "de": "Diagnose, Medikation und Allergien sind besonders geschützt. Hinaus geht nur, was die Patientin freigibt. Gibt sie alle drei frei, gehen sie als HL7 FHIR IPS hinaus, etwa an die Praxis oder für eine Zweitmeinung. Diagnosen und Medikamente stehen darin als standardisierte Codes (ICD-10-GM und ATC). Die festen Sätze sind Englisch, damit auch eine Stelle im Ausland den Auszug lesen kann."
+        "de": "Diagnose, Medikation und Allergien sind besonders geschützt. Hinaus geht nur, was die Patientin freigibt. Gibt sie alle drei frei, gehen sie als HL7 FHIR IPS hinaus, etwa an die Praxis oder für eine Zweitmeinung. Diagnosen und Medikamente stehen darin als standardisierte Codes (ICD-10-GM und ATC). Die festen Sätze sind Englisch, damit auch eine Institution im Ausland den Auszug lesen kann."
       },
       "anker": "#modal-titel"
     },

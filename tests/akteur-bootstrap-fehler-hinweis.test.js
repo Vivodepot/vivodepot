@@ -61,7 +61,7 @@ test('[A534] das Flag zeigt den Hinweis genau einmal — dieselbe Bauart wie mig
   V.akteurBootstrapFehlerHinweisZeigen();
   assert.ok(modalAufgerufen, 'der Hinweis wurde tatsächlich angezeigt');
   assert.equal(modalAufgerufen.titel, V.STRINGS.akteurBootstrapFehlerTitel);
-  assert.match(modalAufgerufen.koerperHTML, /schließen Sie dieses Fenster und öffnen Sie die Datei erneut/i);
+  assert.match(modalAufgerufen.koerperHTML, /schließen Sie das Fenster und öffnen Sie die Datei erneut/i);
   assert.equal(modalAufgerufen.ohneAbbrechen, true, 'kein zusätzlicher Abbrechen-Knopf nötig — "Verstanden" ist der Ausweg');
   assert.equal(V.akteurBootstrapFehlerNoetig(), false, 'nach dem Zeigen ist der Hinweis konsumiert');
   V.ui.modal = echtesUiModal;

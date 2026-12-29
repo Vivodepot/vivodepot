@@ -77,6 +77,24 @@
       }
     },
     {
+      "datensatz": "mii-kerndatensatz-person",
+      "zuordnungenVeroeffentlicht": true,
+      "kurz": "MII",
+      "name": { "de": "MII-Kerndatensatz, Person", "en": "MII core data set, person" },
+      "herausgeber": { "de": "Medizininformatik-Initiative (MII)", "en": "Medical Informatics Initiative (MII), Germany" },
+      "fassung": { "de": "Kerndatensatz Basis 2027.0.0 vom 15.12.2026, Lizenz CC BY 4.0", "en": "core data set, base module 2027.0.0 of 15 December 2026, licence CC BY 4.0" },
+      "umfang": { "de": "Profil MII_PR_Person_Patient", "en": "profile MII_PR_Person_Patient" },
+      "quelle": "https://medizininformatik-initiative.github.io/kerndatensatz-basis/2027.0.0/de/index.html",
+      "iri": {
+        "praefix": "miikds",
+        "basis": "https://medizininformatik-initiative.github.io/kerndatensatz-basis/2027.0.0/de/StructureDefinition-",
+        "vorlage": "https://medizininformatik-initiative.github.io/kerndatensatz-basis/2027.0.0/de/StructureDefinition-{vor}.html#{nach}",
+        "abbildungPflicht": true,
+        "abbildung": { "MII_PR_Person_Patient": "mii-pr-person-patient" },
+        "herkunft": "Profilseite des Leitfadens in fester Fassung (2027.0.0): Profilname → id der StructureDefinition; Element-ID hinter #"
+      }
+    },
+    {
       "datensatz": "semic-core-vocabularies",
       "zuordnungenVeroeffentlicht": true,
       "kurz": "SEMIC",

@@ -6,7 +6,8 @@
    Diese Bibliothek baut den Bereich, den jedes dieser Stilblätter trägt:
      1. die Farb-Token aus dem Ab-Werk-Erscheinungsbild (ERSCHEINUNGSBILD_AB_WERK_PFAD in tools/lib/vier-produkte.js), Ebene
         `basis`; dazu die Ebenen `dunkel` (prefers-color-scheme: dark) und `hochkontrast` (prefers-contrast: more), je nur
-        die Token, die das Modul dort setzt. Ein anderes Ab-Werk-Bild ändert App, Studio und Teilen-Seiten zugleich;
+        die Token, die das Modul dort setzt. Sind beide Einstellungen an, gilt die Ebene „Nacht mit hohem Kontrast“ des Moduls
+        (Stilteil doppelmodus) unter einer eigenen Abfrage als letzte. Ein anderes Ab-Werk-Bild ändert App, Studio und Teilen-Seiten zugleich;
      2. die Grundwerte der Gestaltungsdefinition (tools/erscheinung/definition.json, Schicht 1: Abstände, Radien, Gewichte …),
         derselbe Block wie in der App (tools/gestaltung-definition.js, blockBauen);
      3. die Formatvorlagen VD-FORMATE aus tools/erscheinung/vd-formate.css, Zeichen für Zeichen wie im Studio, dazu ihr Block
@@ -51,6 +52,18 @@ const EBENEN = Object.freeze([
   { name: 'hochkontrast', media: '@media (prefers-contrast: more)' },
 ]);
 
+/* Beide Geräte-Einstellungen zugleich. Die Abfrage für hohen Kontrast steht nach der für dunkel und setzt Tinte und Flächen auf hell;
+   darum nennt dieser Block jedes Token, das sie setzt, mit dem Wert, der in der Anwendung bei beiden Modi gilt: der Ebene
+   „Nacht mit hohem Kontrast“, sonst Nacht, sonst hoher Kontrast. */
+const { doppelmodusLesen } = require('./erscheinungsbild-modul.js');
+const MEDIA_DOPPEL = '@media (prefers-color-scheme: dark) and (prefers-contrast: more)';
+function doppelTokens(modul, weitere = []) {
+  const doppel = doppelmodusLesen(modul), hk = modul.hochkontrast || {}, dunkel = modul.dunkel || {};
+  if (!Object.keys(doppel).length) return '';
+  return [...TOKENS, ...weitere.filter((t) => !TOKENS.includes(t))].filter((t) => doppel[t] !== undefined || hk[t] !== undefined)
+    .map((t) => t + ': ' + (doppel[t] ?? dunkel[t] ?? hk[t]) + ';').join(' ');
+}
+
 function regionErzeugen(modul, lesen = vdFormate) {
   if (!modul || modul.modulTyp !== 'erscheinungsbild') throw new Error('kein Erscheinungsbild-Modul');
   const basis = modul.basis || {};
@@ -63,6 +76,8 @@ function regionErzeugen(modul, lesen = vdFormate) {
     const da = TOKENS.filter((t) => typeof ebene[t] === 'string');
     if (da.length) zeilen.push(e.media + ' { :root { ' + da.map((t) => t + ': ' + ebene[t] + ';').join(' ') + ' } }');
   }
+  const beide = doppelTokens(modul);
+  if (beide) zeilen.push(MEDIA_DOPPEL + ' { :root { ' + beide + ' } }');
   const g = require('./gestaltung-definition.js');
   zeilen.push(g.blockBauen(g.definitionLaden()).replace(/^ {2}/gm, '').trimEnd());
   zeilen.push(...formateZeilen(modul, lesen));
@@ -82,9 +97,17 @@ function formateZeilen(modul, lesen) {
   const dunkel = /^[^{\n]*\.vd-dunkel[^{\n]*\{([^}]*)\}/m.exec(css);
   if (!dunkel) throw new Error('VD-FORMATE ohne Block für dunkel (.vd-dunkel)');
   const zeilen = [css, '@media (prefers-color-scheme: dark) { .vd-formate {' + dunkel[1].replace(/\s+$/, '') + ' } }'];
+  // Regeln, die VD-FORMATE nur für die Nacht nennt (html.dark-mode .vd-formate .vd-…), folgen hier dem Gerät.
+  const nacht = [...css.matchAll(/^html\.dark-mode (\.vd-formate \.[^,{\n]*[^,{\s])[^{\n]*(\{[^}\n]*\})/gm)].map((m) => m[1] + ' ' + m[2]).join(' ');
+  if (nacht) zeilen.push('@media (prefers-color-scheme: dark) { ' + nacht + ' }');
   const hk = modul.hochkontrast || {};
   const da = TOKENS.filter((t) => typeof hk[t] === 'string');
   if (da.length) zeilen.push('@media (prefers-contrast: more) { .vd-formate { ' + da.map((t) => t + ': ' + hk[t] + ';').join(' ') + ' } }');
+  // Die Token, die VD-FORMATE selbst für beide Modi nennt, dazu die Farb-Token der Seite.
+  const block = /^html\.high-contrast\.dark-mode [^{\n]*\{([^}]*)\}/m.exec(css);
+  const beide = doppelTokens(modul, block ? [...block[1].matchAll(/(--[a-z0-9-]+)\s*:/g)].map((m) => m[1]) : []);
+  const regeln = [...css.matchAll(/^html\.high-contrast\.dark-mode (\.vd-formate \.[^{\n]*\{[^}\n]*\})/gm)].map((m) => ' ' + m[1]).join('');
+  if (beide) zeilen.push(MEDIA_DOPPEL + ' { .vd-formate { ' + beide + ' }' + regeln + ' }');
   return zeilen;
 }
 

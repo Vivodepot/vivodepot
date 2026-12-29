@@ -33,7 +33,7 @@
      tools/lib/feldregister-adressen.js   die feste Adresse des Feldregisters, für den Access Request der Pod-Brücke; sie steht mit den
                                   Namensräumen der Standards (podVokabulare) unter `vokabular` in pod/konfiguration.js
      tools/lib/navicon.js         das Bild favicon.png, dasselbe wie im Kopf der Anwendung
-     tools/erscheinung/seiten-stil-modul.json   `dienstseiten`: aus welchen Teilen das Stilblatt besteht; `symbole`: die Symbole
+     tools/erscheinung/seiten-stil-modul.json   `dienstseiten`: Teile des Stilblatts nach dem Bereich TEILEN-ERSCHEINUNG; `symbole`: die Symbole
 
      node tools/lib/seiten-fertigen.js --ziel <ordner> [--ordner share|pod|abholen]
                                        fertige Seiten schreiben, dazu die übrigen Dateien des Ordners (ohne Angabe: share/)
@@ -391,7 +391,7 @@ function dienstseiteFertigen(m, ordner) {
   aus['konfiguration.js'] = regionFuellen(d.konfiguration, wert);
   for (const [datei, js] of Object.entries(d.angabenSkripte)) aus[datei] = angabenEinsetzen(js, ordner + '/' + datei, m);
   if (d.skript && d.skript.includes('SOURCE-FILE:BEGIN')) aus[e.skript] = d.skript;   // the script with its source files; the others go out as they are
-  aus[e.stil + '.css'] = d.stil.join('');
+  aus[e.stil + '.css'] = require('../teilen-erscheinung-backen.js').regionErzeugen(m.erscheinung) + '\n' + d.stil.join('');
   if (e.icon) aus['favicon.png'] = require('./navicon.js').faviconPng();
   return aus;
 }

@@ -146,6 +146,7 @@ const FILTER = {
   'leseStammdatenForm | (f) => f.invalid': [K, 'Konstante: ordnet die Meldung eines Felds seiner Stelle im Formular zu; verwirft keine Angabe'],
   'fertigKarteZuruecksetzen | (f) => f.invalid': [K, 'Konstante: ordnet die Meldung eines Felds seiner Anzeige zu; verwirft keine Angabe'],
   'assistentRechtsformVorschlagen | (f) => f.start': [K, 'Konstante: Felder, die der Assistent schon am Anfang zeigt; die übrigen stehen im Formular'],
+  'anfrageAssistentBeispiel | (f) => f.ausBeispiel === undefined': [K, 'ein weiteres Beispiel ersetzt die unveränderten Angaben des vorigen; eigene und geänderte bleiben; Probe [Anfrage-Assistent · Beispiel]'],
   'fertigungLuecken | (x) => x[1]': [K, 'nennt, was einer nicht gefertigten Datei fehlt; keine Angabe des Studios'],
 };
 

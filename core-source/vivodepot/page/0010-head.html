@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="und">
+<head><meta charset="UTF-8">
+<!--
+  Vivodepot — Fassung v1.0.1121. Diese Datei im Wurzelverzeichnis des Repositorys ist die gemeinsame Grundlage ohne Sprach- und Bereichsmodule, kein Produkt. Produkte: vivodepot.de. Prüfsummen der Produkte je Fassung: SECURITY.md, Abschnitt 8. vivodepot.html.sha256 gilt für diese veröffentlichte Datei; sie unterscheidet sich von der Quelldatei nur in dieser Zeile.
+  SPDX-License-Identifier: EUPL-1.2 AND LicenseRef-Vivodepot-Vorlagen
+  Copyright (c) 2026 Vivodepot GmbH, Berlin.
+
+  Das Programm steht unter der EUPL-1.2, der Textsatz der Oberfläche eingeschlossen (in der Kernquelle die Schlüssel strings:* und hilfe:*). Vorlagen,
+  Bereichs- und Moduldefinitionen samt ihren Texten, auch alle übrigen Schlüssel im Textsatz, stehen unter dem Hinweis LicenseRef-Vivodepot-Vorlagen (Wortlaut in beiden Formen in der Region VORLAGEN-HINWEIS dieser Datei), soweit
+  ihr Wortlaut von der Vivodepot GmbH stammt, auch wo sie im öffentlichen Quelltext sichtbar sind. Amtlicher Wortlaut und Vorlagen
+  anderer Herausgeber tragen ihre eigene Angabe. Was vor Fassung v1.0.1075 unter der EUPL-1.2 veröffentlicht oder ausgeliefert wurde,
+  bleibt unter der EUPL-1.2.
+  Lizenz-Volltext: siehe LICENSE im Repository. Drittsoftware (inline eingebettete
+  Bibliotheken) ist in THIRD_PARTY_LICENSES und im SBOM
+  (vivodepot.sbom.cdx.json, CycloneDX 1.6) geführt. Diese Datei läuft
+  vollständig offline; nichts wird zur Laufzeit nachgeladen.
+-->
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="">
+<!-- D43 Etappe 6 (U2-ADR-015 / ADR-067, Drift-Audit) — Content-Security-Policy.
+     Referenz: vivodepot-lesen.html (dieselbe Härtungs-Linie). Die GEHOSTETE Auslieferung
+     ist eine andere Risikoklasse als die lokale Datei (Injection, fremde Ressourcen) →
+     CSP steht VOR der Service-Worker-/Hosting-Etappe. Alles inline: style 'unsafe-inline';
+     script-src seit U2-ADR-470 (17.10.2026) OHNE 'unsafe-inline': je eigenem
+     Inline-Block ein sha256, geschrieben von tools/csp-bauen.js, nie von Hand, dazu Trusted
+     Types (Default-Policy im Block „vertrauensregel“ direkt unter der CSP-Zeile). Ein Bauweg,
+     der Blöcke ändert, zieht die Hashes zuletzt nach (tools/lib/csp-nach-bau.js).
+     KEIN eval — im Kern nicht genutzt. Schriften/Bilder als data:
+     (eingebettete WOFF2/PNG). SW + Manifest erlaubt ('self' / worker-src / manifest-src).
+     connect-src 'none' — KEIN Netz-Pfad für Inhalte/Depots/Schlüssel/Metadaten (ADR-066).
+     Geprüft: kein fetch(), kein <form>, kein eval/new Function im Kern.
+     KEIN frame-ancestors (14.12.2026): die Direktive gilt nur als HTTP-Kopf, in einer <meta>-CSP
+     ignoriert der Browser sie und meldet das als Konsolenfehler. Der Vermerk vom 18.09.2026 ließ sie
+     stehen, „falls künftig ein Header-setzender Weg dazukommt“; dieser Weg setzt sie heute selbst
+     (Gateway: X-Frame-Options DENY und Content-Security-Policy frame-ancestors 'none' je Antwort).
+     Lokal und gehostet trägt den Schutz der Block „rahmen-schutz“ unten; Probe tests/d43-etappe6-csp.test.js. -->

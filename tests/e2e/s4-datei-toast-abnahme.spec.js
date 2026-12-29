@@ -35,7 +35,7 @@ test('saveStatusDateiToast erscheint beim echten Datei-Sichern', async ({ page }
   await setzeFeld(page, 'telephone', '0151 12345678');
   await page.waitForSelector('#tb-save-knopf', { state: 'visible' });
   await page.click('#tb-save-knopf');
-  await expect(page.locator('.toast')).toContainText('Ihre Sicherung wurde als Datei gesichert.');
+  await expect(page.locator('.toast')).toContainText('Als Datei gesichert.');
   await page.screenshot({ path: 'tests/e2e/.artifacts/s4-datei-toast.png', fullPage: true });
 });
 

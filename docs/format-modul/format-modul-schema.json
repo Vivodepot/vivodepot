@@ -1825,8 +1825,9 @@
       }
     },
     "appVersion": {
-      "description": "Vom Einlass gesetzt.",
-      "type": "string"
+      "description": "Vom Autor: kleinste Fassung der Anwendung, die das Modul braucht, ganzzahlig ab 1. Eine ältere Anwendung nimmt es nicht an.",
+      "type": "integer",
+      "minimum": 1
     },
     "ungeprueft": {
       "description": "Vom Einlass gesetzt.",

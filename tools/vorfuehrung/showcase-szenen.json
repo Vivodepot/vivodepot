@@ -46,7 +46,7 @@
       "ansicht": "bereich",
       "ziel": "advanceCare",
       "text": {
-        "de": "Eine EUDI-Wallet zeigt vor, was eine Stelle über Sie bescheinigt. Das Depot verwahrt zusätzlich, was Sie selbst festlegen: wer bevollmächtigt ist und wen man anruft.",
+        "de": "Eine EUDI-Wallet zeigt vor, was eine Institution über Sie bescheinigt. Das Depot verwahrt zusätzlich, was Sie selbst festlegen: wer bevollmächtigt ist und wen man anruft.",
         "en": "An EUDI Wallet presents what an authority certifies about you. The depot also keeps what you set down yourself: who holds power of attorney and whom to call."
       }
     },
@@ -61,7 +61,7 @@
     {
       "ansicht": "fhir-ips",
       "text": {
-        "de": "Gesundheitsangaben gehen als HL7 FHIR IPS und EU EPS hinaus, mit dem Vermerk, wer sie zusammengestellt hat. Diagnosen und Medikamente stehen darin als standardisierte Codes (ICD-10-GM und ATC). Die festen Sätze sind Englisch, damit auch eine Stelle im Ausland den Auszug lesen kann.",
+        "de": "Gesundheitsangaben gehen als HL7 FHIR IPS und EU EPS hinaus, mit dem Vermerk, wer sie zusammengestellt hat. Diagnosen und Medikamente stehen darin als standardisierte Codes (ICD-10-GM und ATC). Die festen Sätze sind Englisch, damit auch eine Institution im Ausland den Auszug lesen kann.",
         "en": "Health data leaves as HL7 FHIR IPS and EU EPS, stating who compiled it."
       }
     },

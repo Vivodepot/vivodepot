@@ -14,7 +14,7 @@ const mitBibliothekenLesen = (datei) => listenFuellen(require('../../tools/lib/b
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { oeffneApp, depotAnlegen, oeffneSektor } = require('./helpers.js');
+const { oeffneApp, depotAnlegen, sicherungskopieAnlegen, oeffneSektor } = require('./helpers.js');
 
 const REPO = path.join(__dirname, '..', '..');
 const TEMP = [];
@@ -65,6 +65,7 @@ test('[Farbformen·Rot-Beweis·falscher Rückfall] dunkler Text auf hellem color
 test('[Farbformen·Rot-Beweis·falscher Durchlauf] heller Text auf hellem color-mix-Grund fällt zurück', async ({ page }) => {
   await oeffneApp(page, { url: produktMit(KOPF + ' { --auf-akzent: #ffffff; background: color-mix(in srgb, #ffffff 90%, #f0f0f0); color: #ffffff; }') });
   await depotAnlegen(page, { name: 'Maria Mustermann' });
+  await sicherungskopieAnlegen(page);   // nur im Ruhezustand malt die Anzeige mit --auf-akzent auf der Kopfzeile
   await warten(page);
   const z = await zustand(page);
   expect(z.attr).toBe('rueckfall');

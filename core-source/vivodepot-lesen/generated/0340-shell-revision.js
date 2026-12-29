@@ -1,0 +1,1 @@
+const SCHALEN_STAND = "v1121";

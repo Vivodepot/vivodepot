@@ -1,7 +1,15 @@
-body { font-family: system-ui, sans-serif; max-width: 42rem; margin: 2rem auto; padding: 0 1rem; line-height: 1.5; }
-.kasten { border: 1px solid #ccc; border-radius: 6px; padding: 1rem; margin: 1rem 0; display: grid; gap: .5rem; }
-.hinweis { color: #444; }
-.fehler { color: #a00; }
-input, select, button { font: inherit; }
-/* hidden muss gewinnen: .kasten setzt display, das überstimmte sonst das Attribut (gemessen 16.10.2026). */
+/* Anordnung der Seiten mit eigener Herkunft (Pod, Austausch, Abholen). tools/lib/seiten-fertigen.js setzt den Bereich TEILEN-ERSCHEINUNG
+   davor: dieselben Token und Formatvorlagen wie auf den Teilen-Seiten. Das Aussehen der Elemente kommt aus den Klassen .vd-*, hier steht
+   nur Anordnung. Keine Schrift als Datei: die Systemschrift genügt. */
+body { font-family: var(--font-inter); line-height: 1.5; max-width: 42rem; margin: var(--abstand-7-5) auto; padding: 0 var(--abstand-4); color: var(--ink); background: var(--cream); }
+.vd-karte { padding: var(--abstand-4); margin: var(--abstand-4) 0; display: grid; gap: var(--abstand-2); }
+.vd-karte > p { margin: 0; overflow-wrap: anywhere; }
+.vd-karte > button { justify-self: start; }
+button { cursor: pointer; }
+button:disabled { opacity: 0.55; cursor: default; }
+a { color: var(--link); overflow-wrap: anywhere; }
+input, select { font: inherit; }
+.vd-feld, .vd-feld--auswahl { width: 100%; box-sizing: border-box; min-height: var(--feld-hoehe); padding: 0 var(--abstand-2); }
+.vd-ankreuz { flex: none; }
+/* hidden muss gewinnen: .vd-karte setzt display, das überstimmte sonst das Attribut (gemessen 16.10.2026). */
 [hidden] { display: none !important; }

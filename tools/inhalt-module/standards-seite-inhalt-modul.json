@@ -8,7 +8,7 @@
     "standards": [
       {"id":"provider-credential","name":"{marke}-Anbieter-Zertifikat (JWS)","herausgeber":"{marke}","fassung":"","richtung":["empfangen","pruefen"],"export":[],"import":["provider-credential"]},
       {"id":"vivodepot-anlass","name":"{marke}-Anlass-Auszug (JSON)","herausgeber":"{marke}","fassung":"","richtung":["lesen","schreiben"],"export":[],"import":["vivodepot-datensatz"]},
-      {"id":"vivodepot-antwort-jws","name":"{marke}-Antwort an eine Stelle, signiert (JWS)","herausgeber":"{marke}","fassung":"","richtung":["schreiben","lesen"],"export":[],"import":["vivodepot-antwort-eigen"]},
+      {"id":"vivodepot-antwort-jws","name":"{marke}-Antwort an eine Institution, signiert (JWS)","herausgeber":"{marke}","fassung":"","richtung":["schreiben","lesen"],"export":[],"import":["vivodepot-antwort-eigen"]},
       {"id":"vivodepot-beta","name":"{marke}-Beta-Sicherung ({marke}-Format, Beta-Fassung)","herausgeber":"{marke}","fassung":"","richtung":["lesen"],"export":[],"import":["vivodepot-beta"]},
       {"id":"vivodepot-vollexport","name":"{marke}-Depotsicherung ({marke}-Format)","herausgeber":"{marke}","fassung":"","richtung":["schreiben","lesen"],"export":[],"import":["json"]},
       {"id":"vivodepot-vereinbarung-begleitdatei","name":"{marke}-Vereinbarung als Begleitdatei (JSON)","herausgeber":"{marke}","fassung":"","richtung":["schreiben","lesen"],"export":[],"import":["vivodepot-vereinbarung-bedingung"]},

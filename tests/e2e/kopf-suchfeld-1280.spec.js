@@ -6,7 +6,7 @@
    Die Breiten der Kopf-Teile stehen in der Anmerkung des Laufs (zum Nachmessen gegen den Dummy).
    Rot-Beweis: wird der Kopf künstlich breiter, greift tb-eng-0 und die Probe erkennt es. */
 const { test, expect } = require('@playwright/test');
-const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, sicherungskopieAnlegen } = require('./helpers');
 
 async function kopfMessen(page) {
   return page.evaluate(() => {
@@ -26,6 +26,16 @@ test('[Kopf·D87] bei 1280 px steht das Suchfeld im Kopf, die Suche weicht nicht
   await page.setViewportSize({ width: 1280, height: 800 });
   await oeffneApp(page);
   await depotAnlegen(page);
+  await page.waitForTimeout(400);
+  // Ohne Sicherungskopie steht die Anzeige rot: auch dann bleibt das Suchfeld im Kopf (Entscheid 02.12.2026).
+  const rotZustand = await kopfMessen(page);
+  await expect(page.locator('#tb-save-status')).toHaveClass(/ist-keine-datei/);
+  expect(rotZustand.eng, 'rot: die Suche weicht nicht: ' + rotZustand.teile.join(' · ')).not.toContain('tb-eng-0');
+  // Neben dem Warntext weicht das Feld bis auf seine Mindestbreite von 120 px (tb-eng-h, Entscheid 02.12.2026), nicht weiter; ein gekappter Platzhalter setzte tb-eng-0.
+  await expect(page.locator('#tb-suche-platz #suche-eingabe'), 'rot: Suchfeld im Kopf').toBeVisible();
+  expect(await page.locator('#tb-suche-platz').evaluate((el) => Math.round(el.getBoundingClientRect().width)), 'rot: Suchfeld im Kopf: ' + rotZustand.teile.join(' · ')).toBeGreaterThanOrEqual(120);
+  await page.screenshot({ path: test.info().outputPath('kopf-1280-ohne-sicherungskopie.png') });
+  await sicherungskopieAnlegen(page);
   await page.waitForTimeout(400);
   const m = await kopfMessen(page);
   test.info().annotations.push({ type: 'kopf-1280', description: JSON.stringify(m) });

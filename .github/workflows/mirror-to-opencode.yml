@@ -11,15 +11,20 @@ on:
     # Die Fassungs-Tags (v1.0.8xx) gehen mit; ohne diesen Auslöser erreichten sie OpenCoDE nie (28.09.2026).
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      nachtrag:
+        description: 'Release-Seite eines vorhandenen Tags nachtragen (v1.0.<n>); auf einem Fassungs-Tag starten'
+        required: false
+        default: ''
 
 permissions:
   contents: read
 
-# Ein Lauf nach dem anderen (01.10.2026): beim Release starteten der Lauf für main und der für das Tag gleichzeitig.
-# Seit 02.10.2026 schiebt jeder Lauf nur, was ihn ausgelöst hat (tools/opencode-spiegel.js --plan); nacheinander bleibt es,
-# damit das Release erst entsteht, wenn main angekommen ist. Kein Abbruch eines laufenden Spiegels.
+# Je Tag und für main eine eigene Reihe (27.12.2026). In einer Reihe wartet höchstens ein Lauf, ein neuer ersetzt ihn. Mit einer
+# gemeinsamen Reihe verdrängte ein Tag-Lauf, der auf die Freigabe wartet, die Läufe danach. Jeder Lauf schiebt nur, was ihn ausgelöst
+# hat (tools/opencode-spiegel.js --plan); ein Tag bringt seine Commits selbst mit und braucht main nicht. Kein Abbruch eines laufenden Spiegels.
 concurrency:
-  group: spiegel-nach-opencode
+  group: spiegel-nach-opencode-${{ inputs.nachtrag || github.ref_name }}
   cancel-in-progress: false
 
 jobs:
@@ -30,6 +35,8 @@ jobs:
     # ein Tag-Lauf (Release) wartet auf die Freigabe, ein main-Lauf nicht.
     environment: ${{ github.ref_type == 'tag' && 'opencode-spiegel-release' || 'opencode-spiegel' }}
     runs-on: ubuntu-latest
+    env:
+      VD_NACHTRAG: ${{ inputs.nachtrag }}   # leer, außer beim Nachtragen von Hand
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262  # v4.4.0
         with:
@@ -48,6 +55,7 @@ jobs:
         run: |
           curl --fail --silent --show-error --location -o "$RUNNER_TEMP/unterzeichnende" https://vivodepot.de/.well-known/vivodepot-allowed-signers
           node tools/opencode-spiegel.js --pruefen "$GITHUB_REF_NAME" --unterzeichnende "$RUNNER_TEMP/unterzeichnende"
+          if [ -n "$VD_NACHTRAG" ]; then node tools/opencode-spiegel.js --pruefen "$VD_NACHTRAG" --unterzeichnende "$RUNNER_TEMP/unterzeichnende"; fi
       - name: Nach OpenCoDE schieben
         env:
           OPENCODE_TOKEN: ${{ secrets.OPENCODE_TOKEN }}
@@ -65,4 +73,9 @@ jobs:
         if: github.ref_type == 'tag'
         env:
           OPENCODE_TOKEN: ${{ secrets.OPENCODE_TOKEN }}
-        run: node tools/opencode-spiegel.js --release "$GITHUB_REF_NAME" --quelle .
+        run: |
+          if [ -n "$VD_NACHTRAG" ]; then
+            node tools/opencode-spiegel.js --release "$VD_NACHTRAG" --nachtrag
+          else
+            node tools/opencode-spiegel.js --release "$GITHUB_REF_NAME" --quelle .
+          fi

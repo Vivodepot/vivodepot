@@ -147,7 +147,7 @@ const FORM = [['name', 'text', OUT], ['familyName', 'text', OUT], ['givenName', 
   ['email', 'text', { eingabeTyp: 'email', ...OUT }], ['street', 'text', OUT], ['houseNumber', 'text', OUT], ['postalCode', 'text', OUT], ['city', 'text', OUT],
   ['adresse', 'text', { nurMitWert: true, nurAnzeige: true, ersetztDurch: ['street', 'houseNumber', 'postalCode', 'city'] }], ['aufgabe', 'text'],
   ['institution', 'ref', { entitaet: 'institution' }], ['anmerkung', 'text'], ['nichtMitgeben', 'checkbox'], ['verstorben', 'checkbox']];
-const STORED = ['name', 'familyName', 'givenName', 'beziehung', 'birthDate', 'yearOfBirthIfTheExactDayIs', 'birthPlace', 'tel', 'email', 'street', 'houseNumber', 'postalCode',
+const STORED = ['name', 'familyName', 'givenName', 'beziehung', 'birthDate', 'yearOfBirthIfTheExactDayIs', 'birthPlace', 'gender', 'tel', 'email', 'street', 'houseNumber', 'postalCode',
   'city', 'adresse', 'aufgabe', 'fachrichtung', 'notariatsnummer', 'anmerkung'];
 const plain = (x) => JSON.parse(JSON.stringify(x));
 
@@ -192,6 +192,8 @@ test('[Person form · build] no product is built when a text of the form would n
     (e) => { delete e.personEntries.formFields.find((x) => x.id === 'nichtMitgeben').mark; }, (e) => { e.addressFields.town = 'street'; }]) {
     assert.throws(() => build(f), /fields of a person entry or an address missing/);
   }
+  // Versions delivered before the gender was stored are still built: the shop builds earlier files with the tool of today.
+  assert.doesNotThrow(() => build((e) => { e.personEntries.stored = without(e.personEntries.stored, 'gender'); }));
   const form = (e, id) => e.personEntries.formFields.find((x) => x.id === id);
   for (const [f, named] of [
     // The mark on another field: the tick would be lost and the person would not count as withheld.

@@ -9,14 +9,16 @@
 const { test, expect } = require('@playwright/test');
 const fs = require('node:fs');
 const path = require('node:path');
-const { oeffneApp, depotAnlegenSchnell: depotAnlegen, KERN_URL } = require('./helpers');
+const { oeffneApp, depotAnlegenSchnell: depotAnlegen, sicherungskopieAnlegen, KERN_URL } = require('./helpers');
 
 const MINDESTBREITE = '@media (min-width: 761px) { .tb-save-status:not([hidden]) { min-width: 20px !important; } }';
 
-async function nachAnlegen(page, breite, url) {
+async function nachAnlegen(page, breite, url, ruhezustand) {
   await page.setViewportSize({ width: breite, height: 900 });
   await oeffneApp(page, url ? { url } : undefined);
   await depotAnlegen(page);
+  // Die Enge-Stufe tb-eng-s wirkt nur im Ruhezustand der Anzeige; ohne Sicherungskopie steht sie rot mit Knopf und hat immer Fläche.
+  if (ruhezustand) { await sicherungskopieAnlegen(page); await page.evaluate(() => window.dispatchEvent(new Event('resize'))); }
   await page.waitForTimeout(800);
   return page.evaluate(() => ({
     rueckfall: typeof ERSCHEINUNGSBILD_RUECKFALL === 'undefined' ? 'unbekannt' : ERSCHEINUNGSBILD_RUECKFALL,
@@ -27,7 +29,7 @@ async function nachAnlegen(page, breite, url) {
 
 for (const breite of [768, 1100]) {
   test(`Erscheinungsbild ${breite}: nach dem Anlegen kein Rückfall, die Sicherungsanzeige hat Fläche`, async ({ page }) => {
-    const r = await nachAnlegen(page, breite);
+    const r = await nachAnlegen(page, breite, undefined, true);
     expect(r.rueckfall, `${breite}: kein Rückfall des Erscheinungsbilds`).toBe(null);
     expect(r.marke, `${breite}: die Wurzel trägt keine Rückfall-Marke`).not.toBe('rueckfall');
     expect(r.anzeige, `${breite}: die Sicherungsanzeige hat Fläche`).toBeGreaterThanOrEqual(1);
@@ -47,7 +49,7 @@ test('Erscheinungsbild Rot-Beweis: ohne die Mindestbreite der Sicherungsanzeige 
     for (const breite of [768, 1100]) {
       // je Breite ein frischer Kontext: ein angelegtes Depot ändert sonst den Start der nächsten Runde
       const kontext = await browser.newContext(); const page = await kontext.newPage();
-      let r; try { r = await nachAnlegen(page, breite, 'file://' + kopie); } finally { await kontext.close(); }
+      let r; try { r = await nachAnlegen(page, breite, 'file://' + kopie, true); } finally { await kontext.close(); }
       if (Array.isArray(r.rueckfall) && r.rueckfall.some((v) => v.element === '#tb-save-status')) gefallen.push(breite);
     }
     test.info().annotations.push({ type: 'zurückgefallen bei', description: gefallen.join(', ') || 'keiner Breite' });

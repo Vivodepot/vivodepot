@@ -26,6 +26,7 @@
     "function _dokumentAuswahlFeld(d) { return { id: DOKUMENT_AUSWAHL_PRAEFIX + d.id, sensibel: !!d.sensibel }; }": "Dokument: eigenes Flag am Dokument, als Vorgabe an feldIstSensibel gereicht; die Entscheidung der Person geht dort vor",
     "const eintrag = fest(f.id, !!f.sensibel, f.label, !!_eigenerWert(EXPORT_FORMAT_BY_ID, formatId));": "Ausgabe-Übersicht: zeigt die Vorgabe des angedockten Felds an; ob es mitgeht, entscheidet feldIstSensibel in derselben Schleife",
     "for (const uf of f.sensibel ? [] : (f.unterFelder || []).filter((u) => feldIstSensibel(u) && Array.isArray(roh) && roh.some((z) => z && feldEingetragen(u, z[u.id])))) {": "Ausgabe-Übersicht: Unterfelder einer von sich aus geschützten Liste stehen nicht einzeln zur Wahl, die Freigabe der Liste trägt sie (feldFreigabeTraegtUnterfelder); kein Ausgabeweg",
-    "raus.push({ zurueck: feldIstSensibel(f, s.id), eintrag: fest(f.id, f.sensibel, label, _formatTraegtFeldNicht(formatId, f.id)) });": "Ausgabe-Übersicht: zeigt das Flag am Dokument an; ob es mitgeht, entscheidet feldIstSensibel in derselben Zeile"
+    "raus.push({ zurueck: feldIstSensibel(f, s.id), eintrag: fest(f.id, f.sensibel, label, _formatTraegtFeldNicht(formatId, f.id)) });": "Ausgabe-Übersicht: zeigt das Flag am Dokument an; ob es mitgeht, entscheidet feldIstSensibel in derselben Zeile",
+    "quelle: ['import', 'migration'].includes(doc.quelle) ? doc.quelle : 'eigen', sensibel: doc.sensibel === true, adresse: doc.adresse || '', partei: doc.partei || '' };": "Dokument-Datensatz: eigenes Flag am Dokument, unverändert in den gekürzten Datensatz übernommen; gibt nichts frei und liest keine Vorgabe des Schemas"
   }
 }

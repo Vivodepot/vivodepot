@@ -14,8 +14,8 @@ test('[Studio·NurSigniert] kein Studio-Text sagt, bei anderen Modul-Arten reich
   const t = texteJeSprache();
   assert.ok(Object.keys(t).length >= 2, 'mindestens zwei Sprachen eingebacken');
   for (const sp of Object.keys(t)) assert.deepEqual(funde(t[sp]), [], sp);
-  assert.match(t.de['studio:farbeSchriftartLogoUndName.text'], /wie jedes Modul/);
-  assert.match(t.en['studio:farbeSchriftartLogoUndName.text'], /like every module/);
+  assert.match(t.de['studio:farbeSchriftartLogoUndName.text'], /wirkt erst nach der Zertifizierung/);
+  assert.match(t.en['studio:farbeSchriftartLogoUndName.text'], /only takes effect after certification/);
 });
 
 test('[Studio·NurSigniert·Rot-Beweis] der alte Satz wird gefunden', () => {

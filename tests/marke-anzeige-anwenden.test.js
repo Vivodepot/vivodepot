@@ -48,9 +48,9 @@ test('[Marke·AbWerk] _markeName/_markeDomain lösen ohne Depot auf den nativen 
 
 test('[Marke·AbWerk] ein Text mit {marke}/{marke_domain} liest sich ab Werk unverändert', () => {
   const { V } = ladeKern();
-  assert.equal(V.textLesen('strings:installKnopf.text'), 'Vivodepot auf dem Startbildschirm ablegen');
+  assert.equal(V.textLesen('strings:installKnopf.text'), 'Vivodepot zum Startbildschirm hinzufügen');
   assert.equal(V.textLesen('strings:herkunftSatzKeine.text'),
-    'Diese Angaben stammen ganz aus Vivodepot selbst. Es ist keine Erweiterung eingelassen.');
+    'Keine Erweiterungen enthalten.');
   assert.match(V.textLesen('strings:nfbAngehoerigeText.text'), /kostenlos erhältlich ist/);
   assert.ok(V.textLesen('strings:nfbAngehoerigeText.text').indexOf('vivodepot.de') >= 0);
   assert.equal(V.textLesen('strings:nfbAngehoerigeText.text').indexOf('{marke'), -1,
@@ -83,8 +83,8 @@ test('[Marke·Rot⇄Gruen] derselbe Text trägt danach den fremden Namen — DE,
   V.akteurSelbstErklaeren('B');
   const d = V.getData();
   d.brandingModule = [FREMDMARKE];
-  assert.equal(V.textLesen('strings:installKnopf.text'), 'Test-Institut Fremdmarke auf dem Startbildschirm ablegen');
-  assert.match(V.textLesen('strings:herkunftSatzKeine.text'), /Test-Institut Fremdmarke/);
+  assert.equal(V.textLesen('strings:installKnopf.text'), 'Test-Institut Fremdmarke zum Startbildschirm hinzufügen');
+  assert.match(V.textLesen('strings:nfbBlattTitel.text'), /Test-Institut Fremdmarke/);
   assert.match(V.textLesen('strings:k9VorlageHerkunftText.text'), /nicht von Test-Institut Fremdmarke verfasst/);
   const nfb = V.textLesen('strings:nfbAngehoerigeText.text');
   assert.ok(nfb.indexOf('Test-Institut Fremdmarke') >= 0 && nfb.indexOf('test-institut-fremdmarke.example') >= 0);

@@ -184,3 +184,14 @@ test('[SHL·zwei·Seite] mehrere Dateien: je Datei eine Zeile und ein eigener Kn
   assert.match(JS, /k\.addEventListener\('click', \(\) => klartextSpeichern\(e\.klartext\)\)/);
   assert.match(JS, /liste\.length === 1 && liste\[0\]\.jwe \? antwortJwe\(liste\[0\]\.jwe\) : null/);
 });
+
+test('[SHL·zwei·Abstand] die Knöpfe mehrerer Dateien stehen mit Abstand und brechen um', () => {
+  const css = fs.readFileSync(path.join(fertigerOrdner(), 'empfangen.css'), 'utf8');
+  const regel = (/^#abgeholt-dateien \{([^}]*)\}/m.exec(css) || [])[1] || '';
+  assert.match(regel, /display: flex/);
+  assert.match(regel, /flex-wrap: wrap/);
+  const token = (/\bgap: var\((--abstand-[\d-]+)\)/.exec(regel) || [])[1];
+  assert.ok(token, 'Abstand aus einem Token');
+  const rem = Number((new RegExp(token + ': ([\\d.]+)rem').exec(css) || [])[1]);
+  assert.ok(rem >= 0.5, token + ' = ' + rem + 'rem');
+});

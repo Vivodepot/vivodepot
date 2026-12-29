@@ -14,7 +14,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-7qBGb+KWrX1TgKBHXl/mvMZE/Eo3tZK4hAmrMNeZk9Y=' 'sha256-7YNlY7ihwc1U2jKFtp/Kk0skSF92GhPzy7Chf8b1HAg=' 'sha256-vBizcVolO6jmSaEkPIknuvLeloxxhAxqS98It/Fjt/0=' 'sha256-Iy1TvNkP+dPTzLaFww666aTFysbXnAPDriAmWxZnCdU=' 'sha256-SejB61wmZbnzfvoYKVBAl9TXNzGoNsq4aeSCVRTHOYI=' 'sha256-mfuDE3hRKsuJn0U2qwfdwBfegsbJZGBQqUFd+N1wQgs=' 'sha256-ZaavY0PhtGZxmuIn+lJhgI1ZRxMW7XnyMx6Gc+OpfYI=' 'sha256-qcz+P1l432ezdhoVOR4/AAFJ2wuO4/ipeC1KBUihLA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types default">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data:; script-src 'self' 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-FPtWPx3B/7tKEuLi4EYAUf6zEXBv3lYVrbIAZqhIrLU=' 'sha256-7qBGb+KWrX1TgKBHXl/mvMZE/Eo3tZK4hAmrMNeZk9Y=' 'sha256-7YNlY7ihwc1U2jKFtp/Kk0skSF92GhPzy7Chf8b1HAg=' 'sha256-vBizcVolO6jmSaEkPIknuvLeloxxhAxqS98It/Fjt/0=' 'sha256-Iy1TvNkP+dPTzLaFww666aTFysbXnAPDriAmWxZnCdU=' 'sha256-kyjIIQy8zdmu1eMcFqknGUQc+eymtEn25Ot1sUfRuAE=' 'sha256-mfuDE3hRKsuJn0U2qwfdwBfegsbJZGBQqUFd+N1wQgs=' 'sha256-ZaavY0PhtGZxmuIn+lJhgI1ZRxMW7XnyMx6Gc+OpfYI=' 'sha256-qcz+P1l432ezdhoVOR4/AAFJ2wuO4/ipeC1KBUihLA0='; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -5599,7 +5599,7 @@ const GENERATOR_WERKZEUG = 'vivodepot-template-generator';
 /* Die Fassung des Studios ist die Fassung von Register und Release: STUDIO_FASSUNG trägt denselben Wert wie SCHALEN_STAND in
    vivodepot.html und wird im Zugkopf-Commit mit ihm gesetzt. Die Fußzeile und das Einreichungspaket tragen „v1.0.<n>“, damit eine Stelle
    im Support sagen kann, welche Fassung sie benutzt (Entscheidung 21.11.2026). Probe: tests/studio-issuer-fassungsnummer.test.js. */
-const STUDIO_FASSUNG = 'v1118';
+const STUDIO_FASSUNG = 'v1121';
 const GENERATOR_VERSION = 'v1.0' + '.' + STUDIO_FASSUNG.slice(1);
 
 /* Die Vivodepot-Bereiche. Der alte Kommentar an dieser Stelle lautete „NICHT
@@ -9020,6 +9020,26 @@ function vdFormateAnwenden(wurzel) {
   const d = wurzel || document;
   if (!d || !d.querySelectorAll) return;
   Array.prototype.forEach.call(d.querySelectorAll('h1, h2, h3, h4, label, input, select, textarea, button, a.link-knopf, .hint, .pal-gruppenname, .gruppe-kopf, .karte-innen, .bsp-karte, .blatt-meta, .bk-blatt, .nach-sichern, .ns-liste, dialog.dlg'), vdFormatKlassen);
+}
+/* Every visible file field gets a button and the names of the chosen files. The browser's own control writes its text in the language of the browser,
+   not in the language of the Studio. The field itself stays in place, hidden: its label, its listeners and `value = ''` work as before. */
+function fileButtonsBuild(root) {
+  const d = root || document;
+  if (!d || !d.querySelectorAll) return;
+  d.querySelectorAll('input[type="file"]:not([hidden]):not(.vis-hidden)').forEach((input) => {
+    const idOf = (role) => input.id + '-' + role;
+    const caption = d.querySelector('label[for="' + input.id + '"]') || (input.closest('label') && input.closest('label').querySelector('span'));
+    const button = el('button', { type: 'button', class: 'sekundaer', id: idOf('choose'), 'data-t': input.multiple ? 'studio:dateienWaehlen.text' : 'studio:dateiWaehlen.text', onclick: () => input.click() });
+    if (caption) { if (!caption.id) caption.id = idOf('caption'); button.setAttribute('aria-labelledby', caption.id + ' ' + button.id); }
+    const names = el('span', { class: 'hinweis', id: idOf('chosen'), 'aria-live': 'polite' });
+    const show = () => { names.textContent = enumeration(Array.from(input.files || []).map((f) => f.name)); };
+    const own = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+    Object.defineProperty(input, 'value', { configurable: true, get() { return own.get.call(input); }, set(v) { own.set.call(input, v); show(); } });
+    input.addEventListener('change', show);
+    input.hidden = true;
+    input.before(el('div', { class: 'knopf-reihe file-choice' }, [button, names]));
+  });
+  markupTexteSetzen();
 }
 function leeren(node) { while (node && node.firstChild) node.removeChild(node.firstChild); }
 function blobDownload(dateiname, text, typ) {
@@ -15858,6 +15878,7 @@ async function studioAbWerkLaden(doc) {
 }
 function boot() {
   vdFormateAnwenden(document);   // Formatvorlagen für das feste Markup (siehe vdFormatKlasse)
+  fileButtonsBuild(document);
   fertigungHinweisZeigen();
   studioAbWerkLaden(document);   // Gestaltung und Marke ab Werk (K-S2); läuft neben dem Aufbau, Links und Bildmarke folgen
   studioLinkSchritt3Haengen();   // „Als Link ablegen“ in Schritt 3 des geführten Ablaufs (Nachtrag U2-ADR-183)
@@ -16066,6 +16087,7 @@ function beispielFelder(art) {
 /* Ein Beispiel vom Start: seine Felder liegen in der Arbeitsfläche, sein Titel ist der Name der Vorlage, solange keiner dasteht. */
 function startBeispielLaden(art) {
   const b = assistentBeispiele()[art]; if (!b) return;
+  if (!vorlageErsetzenErlaubt()) return;   // fields already there are replaced only after the same question as everywhere else
   if (STATE.art === 'blatt') blattModusSetzen(false);
   if (!ASSISTENT.art) { ASSISTENT.art = art; assistentRechtsformVorschlagen(); }   // das Beispiel nennt die Art, solange keine gewählt ist
   STATE.felder = beispielFelder(art);
@@ -16748,7 +16770,7 @@ async function antwortenOeffnen() {
    geprüft“ (Produktentscheidung 20.08., Variante A); die Signatur ist der bezahlte Teil und bleibt in der Fachebene.
    Eine Anfrage fragt nur nach Angaben, die es im Depot gibt (Kennungen aus dem FELDKATALOG); eine eigene Frage ist Sache des
    Aufnahmebogens. Jede Angabe trägt ihren eigenen Zweck: ein Sammelzweck beantwortet die Frage nicht (ANFRAGE_SCHEMA). */
-const ANF_AS = { schritt: 1, von: '', vorgang: '', vorgangVorschlag: '', zweck: '', grundlage: '', rechtsraum: '', gueltigBis: '', antwortAn: '', gestelltAm: '', felder: [], suche: '', wegEinmal: false };
+const ANF_AS = { schritt: 1, von: '', vorgang: '', vorgangVorschlag: '', zweck: '', zweckAusBeispiel: '', grundlage: '', rechtsraum: '', gueltigBis: '', antwortAn: '', gestelltAm: '', felder: [], suche: '', wegEinmal: false };
 const ANF_AS_HINZU = Object.freeze(STUDIO_INHALT.anfrageHinzu || []);
 /* Beispiele mit Zweck je Angabe, sektorübergreifend; Gesundheit kommt nicht vor (Sektorstreuung, ADR 493). */
 function anfrageBeispiele() { return studioBeispiele().anfrage || {}; }
@@ -16852,9 +16874,12 @@ function anfrageAssistentHinzu(kurz, zweck) {
 }
 function anfrageAssistentBeispiel(id) {
   const b = anfrageBeispiele()[id]; if (!b) return;
-  ANF_AS.felder = [];
-  if (!ANF_AS.zweck.trim()) ANF_AS.zweck = _aaText(b.zweck);
+  // Another example replaces what an example brought and nobody changed; what the person added or changed stays.
+  ANF_AS.felder = ANF_AS.felder.filter((f) => f.ausBeispiel === undefined || f.ausBeispiel !== f.zweck || f.pflicht === false);
+  const eigene = ANF_AS.felder.length;
+  if (!ANF_AS.zweck.trim() || ANF_AS.zweck === ANF_AS.zweckAusBeispiel) ANF_AS.zweck = ANF_AS.zweckAusBeispiel = _aaText(b.zweck);
   b.felder.forEach((f) => anfrageAssistentHinzu(f[0], _aaText(f[1])));
+  ANF_AS.felder.slice(eigene).forEach((f) => { f.ausBeispiel = f.zweck; });
   anfrageAssistentZeigen();
 }
 /* Der Zustand für baueAnfrage — dieselbe Form wie STATE.anfrage im Anfrage-Block der Fachebene. */

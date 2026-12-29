@@ -72,12 +72,12 @@ function wortlautVerletzungen(html) {
    mit dieser Vorlage durch den Satz zur Sicherungsdatei ersetzt. */
 const WORTLAUT = [
   '>Gespeicherte Sicherung prüfen</summary>', 'data-en="Check saved backup"',
-  '>Wählen Sie die heruntergeladene Datei aus und geben Sie ihr Passwort ein. So sehen Sie, dass die gespeicherte Datei aufgeht.</p>',
+  '>Wählen Sie die heruntergeladene Datei und geben Sie ihr Passwort ein, um zu prüfen, ob sie sich öffnen lässt.</p>',
   '>Sicherungsdatei</label>', 'id="sk-pruefen-knopf" class="sekundaer" data-en="Check saved backup">Gespeicherte Sicherung prüfen</button>',
   '>Die Sicherungsdatei bleibt bei Ihnen. Bewahren Sie sie an zwei Orten auf, zum Beispiel auf einem USB-Stick und in einem verschlüsselten Speicher.</p>',
   'data-en="The backup file stays with you. Keep it in two places, for example on a USB stick and in encrypted storage."',
-  '>Frei, sobald Ihre Schlüsselsicherung geprüft und bestätigt ist.</p>',
-  'data-en="Available as soon as your key backup is checked and confirmed."',
+  '>Verfügbar, sobald Ihre Schlüsselsicherung geprüft ist.</p>',
+  'data-en="Available as soon as your key backup is checked."',
   'data-en="Save backup">Sicherung speichern</button>', '>Passwort (mindestens 12 Zeichen)</label>', '>Passwort wiederholen</label>',
   "L('Die Datei lässt sich mit Ihrem Passwort öffnen.'",
   "L('Sie gehört zu diesem Schlüsselpaar. Legen Sie sie an zwei Orten ab. Vivodepot hat keine Kopie.'",

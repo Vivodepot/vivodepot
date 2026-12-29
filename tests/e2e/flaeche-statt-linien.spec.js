@@ -355,7 +355,13 @@ test.describe('Fläche statt Linien', () => {
       test.setTimeout(120000);
       await oeffnen(page, url);
       await bereich(page, ANSICHTEN[slug.startsWith('pro') ? 'pro' : 'privat'][0]);
-      pruefe(slug + '/rahmen-tag', await ausserhalb(page));
+      // Ohne Sicherungskopie steht die Speicheranzeige rot: dazu kommt genau ihr Rand, keine andere Linie. Der Deckel gilt für den Ruhezustand.
+      const rot = await ausserhalb(page);
+      await h.sicherungskopieAnlegen(page);
+      const ruhe = await ausserhalb(page);
+      pruefe(slug + '/rahmen-tag', ruhe);
+      expect(rot.filter((l) => /^div\.tb-save-status:/.test(l)).length, slug + ': der Rand der roten Anzeige').toBe(4);
+      expect(rot.filter((l) => !/^div\.tb-save-status:/.test(l)).sort(), slug + ': sonst dieselben Linien wie im Ruhezustand').toEqual([...ruhe].sort());
       await nacht(page);
       pruefe(slug + '/rahmen-nacht', await ausserhalb(page));
       messenSchreiben();
@@ -400,6 +406,7 @@ test.describe('Fläche statt Linien', () => {
     test(`[Linien·Sub-Depot] ${slug}: das geöffnete Sub-Depot trägt seine Farbe als Fläche, ohne Balken und Rand, tags und nachts genau im Deckel`, async ({ page }) => {
       test.setTimeout(120000);
       await oeffnen(page, url);
+      await h.sicherungskopieAnlegen(page);   // der Deckel gilt für den Ruhezustand der Speicheranzeige
       await subDepotBetreten(page, 'malve');
       const ansicht = ANSICHTEN[slug.startsWith('pro') ? 'pro' : 'privat'][0];
       await bereich(page, ansicht);

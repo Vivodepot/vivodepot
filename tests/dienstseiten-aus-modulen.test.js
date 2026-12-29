@@ -99,7 +99,7 @@ test('[Dienstseiten·Fertigen] die fertige Seite ist an keiner Stelle leer und t
     }
   }
   assert.match(F.dienstseiteFertigen(m, 'pod')['bruecke.html'], /<html lang="de" dir="ltr">[\s\S]*<title>Vivodepot — Pod-Brücke<\/title>/);
-  assert.match(F.dienstseiteFertigen(m, 'share/austausch')['bruecke.html'], /<title>Vivodepot — An eine Stelle senden<\/title>/);
+  assert.match(F.dienstseiteFertigen(m, 'share/austausch')['bruecke.html'], /<title>Vivodepot — An eine Institution senden<\/title>/);
 });
 
 test('[Dienstseiten·Fertigen] jeder Satz der Skripte steht in TEXT_KENNUNGEN, und jede Kennung wird gebraucht', () => {
@@ -170,9 +170,9 @@ test('[Dienstseiten·Fehler] eine engere Kennung geht vor der weiteren; die Kons
   p.zeig('');
   assert.equal(p.gezeigt, '', 'eine leere Kennung leert die Stelle');
   assert.equal(p.konsole.length, 1);
-  assert.equal(a.zeig('netz'), 'Nicht gesendet. Die Stelle ist nicht erreichbar. Bitte später erneut versuchen.');
-  assert.equal(a.zeig('gesendet-unklar'), 'Es ist nicht sicher, ob das Dokument angekommen ist. Bitte fragen Sie bei der Stelle nach, bevor Sie es erneut senden.');
-  assert.equal(a.zeig('token-fehlt'), 'Nicht gesendet. Die Anmeldung bei der Stelle ist fehlgeschlagen.');
+  assert.equal(a.zeig('netz'), 'Nicht gesendet. Die Institution ist nicht erreichbar. Bitte später erneut versuchen.');
+  assert.equal(a.zeig('gesendet-unklar'), 'Es ist nicht sicher, ob das Dokument angekommen ist. Bitte fragen Sie bei der Institution nach, bevor Sie es erneut senden.');
+  assert.equal(a.zeig('token-fehlt'), 'Nicht gesendet. Die Anmeldung bei der Institution ist fehlgeschlagen.');
   assert.equal(a.zeig('signatur-laenge'), 'Nicht gesendet.');
 });
 
@@ -197,7 +197,7 @@ test('[Dienstseiten·Module] andere Standardsprache und andere Marke allein durc
     assert.doesNotMatch(JSON.stringify(w), /vivodepot/i, ordner);
     if (aus['sprachen/xx.json']) { assert.match(aus['sprachen/xx.json'], /Stadtbank Depot/); assert.doesNotMatch(aus['sprachen/xx.json'], /vivodepot/i); continue; }
     assert.deepEqual([w.sprache, w.gebietsschema, w.herkuenfte], ['xx', 'fr-FR', ['https://depot.stadtbank.example']]);
-    assert.match(aus['bruecke.html'], /<h1 data-t="titel">xx /);
+    assert.match(aus['bruecke.html'], /<h1 class="vd-h1" data-t="titel">xx /);
   }
   assert.equal(modulWert(F.dienstseiteFertigen(m, 'pod')['konfiguration.js']).texte['client-name'], 'xx Stadtbank Depot Pod-Brücke');
 });
@@ -221,6 +221,35 @@ test('[Dienstseiten·Symbole] Form, Größe und Strichstärke kommen aus der Ges
   }
   rot('pod', (x) => { delete x.stil.symbole.stroke; }, /Maße der Symbole fehlen/);
   rot('pod', (x) => { delete x.erscheinung.symbols.frame; }, /Maße der Symbole fehlen/);
+});
+
+/* Die Seiten mit eigener Herkunft sehen aus wie die Teilen-Seiten: Token und Formatvorlagen kommen aus dem Bereich TEILEN-ERSCHEINUNG. */
+const LAUFZEIT = JSON.parse(quelle('tools/erscheinung/definition.json')).grundwerte.person.token;   // die Farbe der Person setzt die Anwendung
+function gestaltungsFehler(aus) {
+  const css = Object.entries(aus).filter(([d]) => d.endsWith('.css')).map(([, i]) => i).join('\n');
+  const f = [];
+  for (const [datei, html] of Object.entries(aus)) if (datei.endsWith('.html')) {
+    if (!/<body class="vd-formate"/.test(html)) f.push(datei + ': body ohne vd-formate');
+    for (const m of html.matchAll(/<(button|h1|h2|input|select)\b([^>]*)>/g)) {
+      if (m[1] === 'input' && /type="file"/.test(m[2])) continue;   // die Dateiauswahl zeichnet der Browser
+      if (!/class="vd-/.test(m[2])) f.push(datei + ': ' + m[1] + ' ohne Formatvorlage');
+    }
+    for (const k of new Set([...html.matchAll(/class="(vd-[\w-]+)"/g)].map((m) => m[1]))) if (!new RegExp('\\.' + k + '(?![\\w-])').test(css)) f.push(datei + ': keine Regel für ' + k);
+  }
+  for (const v of new Set([...css.matchAll(/var\((--[\w-]+)\)/g)].map((m) => m[1]))) if (!LAUFZEIT.includes(v) && !css.includes(v + ':')) f.push('Token fehlt: ' + v);
+  return f;
+}
+
+test('[Dienstseiten·Gestaltung] jedes Element trägt seine Formatvorlage, jede Vorlage und jedes Token steht im Stilblatt der Seite', () => {
+  for (const ordner of Object.keys(F.DIENSTSEITEN)) assert.deepEqual(gestaltungsFehler(F.dienstseiteFertigen(F.moduleLesen(), ordner)), [], ordner);
+});
+
+test('[Dienstseiten·Gestaltung·Rot-Beweis] ein Knopf ohne Vorlage, eine Vorlage ohne Regel und ein fehlendes Token fallen auf', () => {
+  const aus = F.dienstseiteFertigen(F.moduleLesen(), 'pod');
+  const mit = (d, alt, neu) => { assert.ok(aus[d].includes(alt), 'Vorbedingung: ' + alt); return gestaltungsFehler({ ...aus, [d]: aus[d].replaceAll(alt, neu) }); };
+  assert.ok(mit('bruecke.html', ' class="vd-knopf--haupt"', '').includes('bruecke.html: button ohne Formatvorlage'));
+  assert.ok(mit('bruecke.html', 'class="vd-karte"', 'class="vd-kartei"').includes('bruecke.html: keine Regel für vd-kartei'));
+  assert.ok(mit('bruecke.css', 'var(--feld-kante)', 'var(--gibt-es-nicht)').includes('Token fehlt: --gibt-es-nicht'));
 });
 
 test('[Dienstseiten·Kern] die Quellen tragen keinen Treffer der Kern-Inventur und keine Kopie von Stilblatt oder Icon', () => {
@@ -274,7 +303,7 @@ test('[Dienstseiten·Sätze] die Liste der Ablagen nennt eine Art mit den Worten
   const teil = js.slice(js.indexOf('  const TEXT_KENNUNGEN'), js.indexOf('\n  }\n', js.indexOf('function satz(')) + 5) + js.slice(js.indexOf('  const ART_TEXTE'), js.indexOf('\n', js.indexOf('  function artText(')) + 1);
   const k = { K: modulWert(F.dienstseiteFertigen(F.moduleLesen(), 'pod')['konfiguration.js']), S: require('../pod/solid-speicher.js') };
   vm.runInNewContext(teil + '\nthis.artText = artText;', k);
-  assert.deepEqual(['stelle', 'link', 'eigen', undefined, 'fremd', 'constructor'].map(k.artText), ['Für eine Stelle · ', 'Für einen Freigabe-Link · ', 'Eigene Sicherung · ', '', '', '']);
+  assert.deepEqual(['stelle', 'link', 'eigen', undefined, 'fremd', 'constructor'].map(k.artText), ['Für eine Institution · ', 'Für einen Freigabe-Link · ', 'Eigene Sicherung · ', '', '', '']);
   assert.doesNotMatch(js, /e\.art \+/, 'die Kennung geht nicht in die Anzeige');
 });
 

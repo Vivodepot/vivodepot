@@ -1,0 +1,208 @@
+<body>
+<!-- VD-BILDMARKE -->
+
+<!-- ═══════════════ Welcome / Anlass-Auswahl-Overlay (4.7) ═══════════════ -->
+<!-- Posten 47 (02.08.2026): role=dialog statt eines zweiten <main> — löst die Landmark-
+     Kollision mit <main id="content"> (landmark-no-duplicate-main) und erfüllt zugleich die
+     axe-Regel „region" (Inhalt innerhalb eines role=dialog ist von der Landmark-Pflicht
+     ausgenommen). aria-labelledby zeigt auf den h1, den jede Render-Funktion in
+     #overlay-inhalt neu einsetzt (überall dieselbe id="overlay-titel", da nie zwei gleichzeitig
+     im DOM stehen) — ohne Namen würde axe-Regel „aria-dialog-name" stattdessen anschlagen. -->
+<div id="overlay" role="dialog" aria-modal="true" aria-labelledby="overlay-titel">
+  <div class="karte" id="overlay-inhalt"><!-- gefüllt von renderWelcome() und den Schirmen vor dem Depot --></div>
+</div>
+
+<!-- ═══════════════ App-Hülle: Topbar + Sidebar + Content ═══════════════ -->
+<div id="app">
+  <!-- SPRUNGLINK-FEHLT (WCAG 2.4.1, 23.10.2026): vor Bannern und Topbar, Text aus STRINGS.sprunglinkText (renderTopbar). -->
+  <a class="sprunglink" id="sprunglink" href="#content" data-ab-werk-text="sprunglinkText"></a>
+  <!-- Nachtrag 08.08.2026 (Einwand): alle drei fixierten Unten-Banner lagen bislang
+       UNABHÄNGIG auf position:fixed;bottom:0 — stehen zwei gleichzeitig an, überdecken sie sich
+       exakt (volle Breite, gleiche Kante). Dieser Stapel-Container macht sie zu normalen Flex-
+       Kindern EINES fixierten Rahmens: sie legen sich übereinander statt sich zu überlagern, egal
+       welche Kombination gerade sichtbar ist. Reihenfolge im DOM = Reihenfolge im Stapel (unten
+       zuerst) — der Wiedereinstiegs-Weg steht als letztes/unterstes, am nächsten zum Daumen. -->
+  <div class="banner-stapel">
+    <!-- Seite „Über und Hinweise" (1.11.2026): die Warnung „veraltete Fassung“ hing an der Fußzeile, die entfällt. Sie hat jetzt einen eigenen Ort: dieses Band,
+         gefüllt und gezeigt von staleBandAktualisieren(). Eine Warnung, kein Hinweis: role="status", nicht wegklickbar. -->
+    <div id="stale-band" class="stale-band" role="status" hidden></div>
+    <!-- 1F/b1: persistenter Ablauf-Vorwarn-Banner — gefüllt/gezeigt von _basisAblaufBannerVielleicht (Boot). -->
+    <div id="basis-ablauf-banner" class="basis-ablauf-banner" role="status" hidden><span class="bab-text"></span><button type="button" class="bab-x" id="basis-ablauf-x" data-glyph="close"></button></div>
+    <!-- Mit U2-ADR-190 (01.09.2026) inert: kein Skript befüllt/zeigt diese Fläche mehr —
+         Produktentscheidung, automatische Aktualisierung ohne jeden Hinweis. Bleibt als
+         Fläche im banner-stapel stehen, ein Entfernen wäre eine eigene, hier nicht verlangte
+         Änderung am geteilten Layout (s. ADR). -->
+    <div id="sw-update-banner" class="sw-update-banner" role="status" hidden><span class="swb-text"></span><button type="button" class="banner-knopf-hell" id="sw-update-neu" data-ab-werk-text="swUpdateNeuLadenCta"></button><button type="button" class="swb-x" id="sw-update-x" data-glyph="close"></button></div>
+    <!-- Nachtrag 08.08.2026: persistenter Wiedereinstiegs-Weg für die Marke 'interner-wiedereinstieg'
+         (kein Datei-Weg im Spiel) — gefüllt/gezeigt von zeigeInternerWiedereinstiegBanner(). Ersetzt
+         NICHT den Fehler-Toast (bleibt als schnellerer Beschleuniger daneben bestehen), sondern trägt
+         den Weg selbst: bleibt sichtbar, bis die Nutzerin ihn nutzt oder bewusst schließt.
+         role="region" statt "status" (Einwand): ein Live-Region-Status wird zwar angesagt,
+         ist aber KEIN navigierbares Landmark — wer die Ansage verpasst, findet das Banner per
+         Landmark-Navigation nicht wieder. Die Ansage übernimmt jetzt der Toast (#toast-host, s. dort).
+         aria-labelledby zeigt auf den Text-Span statt auf ein separates aria-label: der Name bleibt
+         automatisch aktuell, auch wenn sich der Wortlaut künftig ändert. -->
+    <div id="wiedereinstieg-banner" class="wiedereinstieg-banner" role="region" aria-labelledby="wiedereinstieg-text" hidden><span class="wb-text" id="wiedereinstieg-text"></span><button type="button" class="banner-knopf-dunkel" id="wiedereinstieg-oeffnen"></button><button type="button" class="wb-x" id="wiedereinstieg-x" data-glyph="close"></button></div>
+  </div>
+  <header class="topbar" data-baustein="kopfleiste">
+    <button type="button" class="a11y-btn tb-menue" id="tb-menue" data-ab-werk-label="menueOeffnenLabel" aria-expanded="false" aria-controls="sidebar"><span class="ico" data-icon="menu"></span><span class="tb-menue-wort"></span></button>
+    <button type="button" class="marke" id="tb-marke">
+      <span class="logo-mark"><svg class="logo-svg" aria-hidden="true" focusable="false"><use href="#vd-logo"/></svg></span>
+      <span class="logo-wort" data-ab-werk-wortmarke></span>
+    </button>
+    <!-- Zug 5 (Auftrag „Speicherweg ohne Datei-Picker", 09.08.2026, Produktentscheidung für A+C) —
+         die Pille trug ▾ + aria-haspopup schon lange, löste aber nur einen Dialog aus (kein echtes
+         Menü dahinter). .depot-pille-wrap trägt NUR position:relative für das Menü darunter —
+         display:contents wäre hier falsch (kein Box-Modell, kein Anker für position:absolute);
+         inline-flex hält die Topbar-Flex-Reihe unverändert (Wrapper ersetzt den Knopf 1:1 als
+         Flex-Kind, enthält sonst nichts). -->
+    <div class="depot-pille-wrap">
+      <button type="button" class="depot-pille" id="tb-depot-pille" aria-haspopup="menu" aria-expanded="false" aria-controls="tb-depot-menue">
+        <span class="dp-punkt"></span><span id="tb-depot-name" data-ab-werk-text="depotPilleEigen"></span><span class="dp-chevron" aria-hidden="true" data-glyph="expand"></span>
+      </button>
+      <div class="depot-menue" id="tb-depot-menue" role="menu" aria-labelledby="tb-depot-pille" hidden>
+        <button type="button" class="depot-menue-eintrag" id="tb-depot-menue-liste" role="menuitem"></button>
+        <button type="button" class="depot-menue-eintrag" id="tb-depot-menue-verwaltung" role="menuitem"></button>
+        <!-- U2-ADR-237 (03.09.2026): die Datei ist ein eigener, seltener Vorgang — eigener
+             Menüpunkt, nicht mehr der Pillen-Knopf. -->
+        <button type="button" class="depot-menue-eintrag" id="tb-depot-menue-sicherungskopie" role="menuitem"></button>
+      </div>
+    </div>
+    <!-- D1 (Strang 2 / Commit B): persistenter Hinweis solange passwortlos (Vorschau). Gefüllt/ein-
+         und ausgeblendet von renderTopbar(); Klick → flowDepotAnlegen. -->
+    <button type="button" class="tb-pw-hinweis" id="tb-pw-hinweis" data-anlegen-weg data-schutz hidden>
+      <span class="ico" aria-hidden="true"></span><span class="tb-pw-text"></span><span class="tb-pw-cta"></span><span class="tb-pw-cta-kurz"></span>
+    </button>
+    <!-- D41/D40: persistenter Speicher-Status in der ECHTEN Sitzung (Gespeichert ✓ / N ungespeichert + Sichern).
+         Gefüllt/ein- und ausgeblendet von renderSaveStatus(). -->
+    <!-- AXE-SICHTEN-STILL-UNGEPRUEFT (22.10.2026): renderSaveStatus() setzt ein aria-label (in der engen Kopfleiste trägt es
+         den Zustand, wenn die Pille auf das Symbol kollabiert); ein div ohne Rolle darf keins tragen (axe aria-prohibited-attr).
+         role="group", keine Live-Region: renderSaveStatus() läuft bei jeder Änderung, der Text trägt den Zähler. -->
+    <div class="tb-save-status" id="tb-save-status" role="group" data-schutz hidden>
+      <span class="ico" aria-hidden="true"></span><span class="tb-save-text"></span><button type="button" class="tb-save-knopf" id="tb-save-knopf" data-schutz hidden></button>
+    </div>
+    <span class="spacer"></span>
+    <div class="a11y-leiste" role="group" id="tb-a11y" data-ab-werk-label="a11yLeisteLabel">
+      <button type="button" class="a11y-btn" id="tb-schrift"><span aria-hidden="true" data-glyph="largerText"></span></button>
+      <button type="button" class="a11y-btn" id="tb-kontrast" aria-pressed="false"><span class="ico" data-icon="contrast"></span></button>
+      <button type="button" class="a11y-btn" id="tb-nacht" aria-pressed="false"><span class="ico" data-icon="moon"></span></button>
+      <button type="button" class="a11y-btn" id="tb-vorlesen" aria-pressed="false" hidden><span class="ico" data-icon="volume2"></span></button>
+    </div>
+    <button type="button" class="a11y-btn" id="tb-einstellungen" aria-haspopup="dialog"><span class="ico" data-icon="settings"></span></button>
+    <!-- D2 (Strang 2 / Commit C): App-interner Schließen-Button. Klick → flowAppSchliessen
+         (Warn-Modal nur im passwortlosen Vorschau-Zustand mit Daten; sonst direktes Schließen). -->
+    <button type="button" class="a11y-btn" id="tb-schliessen"><span class="ico" data-icon="x"></span></button>
+    <!-- ENTWICKLERLEISTE:BEGIN -->
+    <span class="dev-leiste">
+      <span id="tb-dev-label"></span>
+      <select id="tb-modus-select"></select>
+    </span>
+    <!-- ENTWICKLERLEISTE:END -->
+    <!-- A1/D46 (2026-06-09): Der alte freistehende Speichern-Knopf (#tb-speichern) wurde
+         ENTFERNT. Das eine „Sichern" ist jetzt der Knopf in der Status-Pille
+         #tb-save-status/#tb-save-knopf (renderSaveStatus). Im passwortlosen Vorschau-
+         Zustand übernimmt #tb-pw-hinweis das Onboarding (→ flowDepotAnlegen). -->
+  </header>
+  <!-- Umbau nach dem Desktop-Dummy (13.11.2026): im Sub-Depot sagt diese Zeile unter der Kopfzeile, wessen Depot offen ist.
+       Gefüllt/ein- und ausgeblendet von renderTopbar(); die Oberfläche bleibt Salbei, die Person zeigt sich nur über die Personen-Variablen (`person*`). -->
+  <div class="sub-kontextzeile" id="sub-kontextzeile" hidden>
+    <span class="sub-kontext-kreis" id="sub-kontext-kreis" aria-hidden="true"></span>
+    <span class="sub-kontext-text" id="sub-kontext-text"><span id="sub-kontext-vor"></span><b id="sub-kontext-name"></b><span class="sub-kontext-rolle" id="sub-kontext-rolle"></span></span>
+    <button type="button" class="btn" id="vm-zurueck"></button>
+  </div>
+  <nav class="sidebar" id="sidebar" data-baustein="seitenleiste"><!-- gefüllt von renderSidebar() --></nav>
+  <div class="menue-backdrop" id="menue-backdrop" aria-hidden="true"></div>
+  <!-- U2-ADR-174 Teilprojekt 2, Task 3: mobile Bottom-Tab-Leiste, vier Hauptaktionen.
+       Statisches Grundgerüst (wie tb-menue/tb-kontrast) — Icon+Label füllt renderTopbar() aus
+       ICONS/STRINGS, damit Sprache/Icon-Registry die einzige Quelle bleiben. Nur ≤760px sichtbar
+       (CSS), siehe .bottom-tabs im responsiven Durchgang. -->
+  <nav class="bottom-tabs" id="bottom-tabs"><!-- aria-label von renderTopbar() aus STRINGS.navSchnellzugriffLabel -->
+    <button type="button" class="bt-tab" id="bt-uebersicht"><span class="ico" data-icon="home"></span><span class="bt-label"></span></button>
+    <button type="button" class="bt-tab" id="bt-bereiche"><span class="ico" data-icon="folder"></span><span class="bt-label"></span></button>
+    <button type="button" class="bt-tab" id="bt-einlesen"><span class="ico" data-icon="fileText"></span><span class="bt-label"></span></button>
+    <button type="button" class="bt-tab" id="bt-herausgeben"><span class="ico" data-icon="fileDown"></span><span class="bt-label"></span></button>
+  </nav>
+  <main class="content" id="content" tabindex="-1" aria-hidden="true" inert><!-- gefüllt von renderSektor()/renderQuickView() --></main>
+</div>
+
+<!-- Modal + Toast-Hosts -->
+<!-- Fixliste Nr. 7 (27.07.2026): #modal-inhalt IST der Dialog und sagt es jetzt auch.
+     Bis hierher war es ein namenloses <div>: eine Vorleserin bekam Überschrift und Text
+     unangekündigt in die Seite geschüttet, ohne dass etwas „Dialog" gesagt hätte, und
+     axe meldete den Inhalt als landmark-los (Regel `region`, deren regionMatcher genau
+     `dialog, [role=dialog], [role=alertdialog], svg` durchlässt).
+     Der Name kommt aus der Überschrift, die ui.modal IMMER als erstes Kind schreibt
+     (#modal-titel) — darum steht aria-labelledby fest hier und nicht in jedem Aufrufer.
+     aria-modal="true" (BITV 2.4.3 und 2.4.11, 13.12.2026): die Zusage stimmt jetzt. Solange der
+     Dialog offen ist, trägt der Hintergrund `inert` (_modalHintergrundSetzen); Tastatur und
+     Vorleser bleiben im Dialog. Die Live-Regionen (#toast-host, #autosave-live) stehen daneben
+     und sprechen weiter. -->
+<div id="modal-rueck"><div class="modal" id="modal-inhalt" role="dialog" aria-modal="true" aria-labelledby="modal-titel"></div></div>
+<!-- I02: Kopf mit Schließen-Kreuz und die Rückfrage vor dem Verwerfen. ui.modal klont sie in jeden Dialog und setzt die Texte als Text. -->
+<template id="modal-teile"><div class="modal-kopf"><button type="button" class="modal-x" id="m-x"></button></div><div class="modal-verwerfen" id="m-verwerfen-block" hidden role="alertdialog" aria-labelledby="m-verwerfen-frage"><p id="m-verwerfen-frage"></p><div class="modal-aktionen"><button type="button" class="btn btn-sek" id="m-weiter"></button><button type="button" class="btn" id="m-verwerfen"></button></div></div></template>
+<!-- Nachtrag 08.08.2026 (Einwand): Toasts waren bislang NIE angesagt — kein aria-live auf
+     diesem Host. Trägt jetzt die Ansage-Rolle, die #wiedereinstieg-banner (persistenter, navigierbarer
+     Träger) nicht mehr übernimmt (role="region" statt "status" dort). aria-atomic="false": nur der
+     NEU angehängte Toast wird angesagt, nicht der gesamte, ggf. mehrere Toasts haltende Container. -->
+<div id="toast-host" role="status" aria-atomic="false"></div>
+<!-- Sektor-Feld-Autosave-Ansage (Sektorfeld-Autosave-Rückmeldung, 03.08.2026):
+     entprellt in _autoSaveWennFeld, NICHT dieselbe Region wie die Passwort-Stärke-Anzeigen
+     (#id-pw-staerke u. a. — die sind sichtbar, diese hier ist rein akustisch, sr-only). -->
+<div id="autosave-live" class="sr-only" aria-live="polite"></div>
+
+<!-- Texte vor dem Start (22.12.2026, U2-ADR-428/362): der Kern trägt nur Plätze (data-ab-werk-…), der Bau setzt die Texte aus dem
+     Sprachmodul und die Marke aus dem Marken-Modul ein (tools/lib/produkt-text-erzeugen.js, _vorStartTexteAufText). Im Produkt
+     steht der Text damit im Markup, auch ohne JavaScript und bevor ein Modul gelesen wird. -->
+<noscript data-ab-werk-text="vorStartOhneSkript"></noscript>
+
+<!-- Befund F4 (22.09.2026, HOCH, vor v1): Auffangposten für den Eingangsweg. Text als Platz im
+     Markup statt als Skript-String, wie beim Noscript-Hinweis darüber — im Produkt da, bevor
+     irgendein Modul gelesen werden könnte, und außerhalb der W0-Gerüstwächter-Achse (eimer.satz),
+     die für genau diese Sorte Inhalt in einem Skriptblock nie eine Ausnahme kennt. KEIN wörtliches
+     Tag-Muster in diesem Kommentar (Werkzeug-Falle: geruest-waechter-pruefen.js sucht Skriptblöcke
+     per reinem Text-indexOf, ohne HTML zu parsen). `_eingangsFehlerAnzeigen()` entfernt nur
+     `hidden`; sonst nie sichtbar. -->
+<div id="eingang-fehler-hinweis" role="alert" hidden data-ab-werk-text="vorStartEingangFehler"></div>
+
+<!-- Hinweis einer vom Browser gesicherten Kopie (12.10.2026). Statisches Markup, verborgen: der Kopf-Block zeigt in einer
+     gesicherten Kopie nur dieses Element und entfernt alles andere. Der Text steht im Produkt hier und in keinem
+     Skript, damit er da ist, wenn kein Skript mehr läuft. -->
+<div id="vd-gesicherte-kopie" hidden><strong data-ab-werk-text="vorStartKopieTitel"></strong><p data-ab-werk-absatz="vorStartKopie"></p></div>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     „Produkt ist eine Datei" (10.09.2026): die Vor-Depot-Konfiguration (U2-ADR-
+     182 Weg B, signierte Modul-Bündel), bisher `vorabkonfiguration.js` als externe Begleitdatei
+     NEBEN vivodepot.html, wird vom Backschritt HIER eingebacken — VOR jedem
+     anderen Skript, damit `window.__vorDepotKonfiguration` gesetzt ist, bevor irgendein Boot-
+     Schritt laufen kann (`_vorDepotSkriptLaden` liest sie zuerst, ohne erneut zu laden, s. dort).
+     `null` ist der native Wert (kein Produkt/keine Begleitdatei) — nur der Konfektionierer
+     schreibt hier ein Array, nie Logik. Diese Region ist die Vertragsschnittstelle zum
+     Werkzeug: verschiebt sich der Marker, MUSS das Werkzeug werfen, nicht raten. -->
+<!-- AB_WERK_VOR_DEPOT_KONFIGURATION:BEGIN -->
+<script id="vor-depot-konfiguration">window.__vorDepotKonfiguration = null;</script>
+<!-- AB_WERK_VOR_DEPOT_KONFIGURATION:END -->
+
+<!-- Platz des Release-Manifests (19.12.2026): ein Datenblock, der nie ausgeführt wird. Im Kern und beim Bau leer; nach dem Signieren
+     setzt die Auslieferung genau hier { manifestJws, zertifikatJws } ein. Die Prüfsumme des Produkts gilt mit leerem Platz.
+     Gelesen von _releaseManifestEigenerPlatz; ohne gültiges Manifest bleibt nur die eingefrorene Liste. -->
+<script type="application/json" id="vd-release-manifest"></script>
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     Auftrag (12.09.2026) — Korrektur eines echten Konsolen-404, empirisch gemessen
+     (nicht nur gelesen): `serviceWorkerRegistrieren()` versucht `sw.js` unbedingt zu
+     registrieren, sobald nicht `file://` — unabhängig davon, ob DIESER Dateisatz überhaupt ein
+     `sw.js` mitbringt. Seit „Produkt ist eine Datei" (10.09.2026) trifft das auf JEDES
+     konfektionierte Einzeldatei-Produkt zu. `null` ist der native Wert („unbekannt, alter Weg
+     gilt") — Bestandsschutz für jeden Dateisatz, der diese Region nie gebacken hat, allen voran
+     die GEHOSTETE Fassung (das Packen der Modul-Apps), die weiterhin
+     ein echtes `sw.js` mitliefert und die Registrierung braucht. Nur wer explizit weiß, dass sein
+     Dateisatz KEIN `sw.js` trägt (PRODUKT_DATEISATZ des Backschritts), backt `false`. -->
+<!-- AB_WERK_SERVICE_WORKER_VORHANDEN:BEGIN -->
+<script id="ab-werk-service-worker-vorhanden">window.__abWerkServiceWorkerVorhanden = null;</script>
+<!-- AB_WERK_SERVICE_WORKER_VORHANDEN:END -->
+
+<!-- ════════════════════════════════════════════════════════════════════════
+     SCRIPT 1 — KRYPTO-KERN, WÖRTLICH PORTIERT (vivodepot-krypto-kern-PORT-VERBATIM.js)
+     Unverändert eingefügt. Nicht umbenennen, nicht umschreiben, keine Konstante
+     ändern (insb. PBKDF2_ITERATIONS = 600000). removePassword() existiert nicht.
+     ════════════════════════════════════════════════════════════════════════ -->

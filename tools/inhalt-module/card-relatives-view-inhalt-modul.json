@@ -283,12 +283,52 @@
     {
       "blatt": "behoerden_nachlass",
       "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:will:custodyOffice"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:will:centralWillRegisterNumber"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:will:executor"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:will:executorSubstitute"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
       "feld": "instrument:contract-of-inheritance"
     },
     {
       "blatt": "behoerden_nachlass",
       "quelle": "advanceCare",
       "feld": "liste:provisionInstruments:contract-of-inheritance:storageLocation"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:contract-of-inheritance:custodyOffice"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:contract-of-inheritance:centralWillRegisterNumber"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:contract-of-inheritance:executor"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "advanceCare",
+      "feld": "liste:provisionInstruments:contract-of-inheritance:executorSubstitute"
     },
     {
       "blatt": "behoerden_nachlass",
@@ -414,6 +454,16 @@
       "blatt": "behoerden_nachlass",
       "quelle": "sit:erbfall",
       "feld": "erb_digitales"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "administration",
+      "feld": "digitalEstateWish"
+    },
+    {
+      "blatt": "behoerden_nachlass",
+      "quelle": "administration",
+      "feld": "digitalEstateRecipient"
     },
     {
       "blatt": "behoerden_nachlass",

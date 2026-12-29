@@ -6,8 +6,9 @@
 U2-ADR-156-Nachtrag Sensibel-Filter (07.10.2026), U2-ADR-013 (Mappe, `ref:mappe`), U2-ADR-014 (Dokument-Datensätze)
 **Linie:** U2
 
-**Status heute:** gilt für die eigene Datei eines Kreises und für den QR-Code. Für das Fach in der Datei der Inhaberin ist die
-Frage offen, siehe unten. Die Belege stehen im `konformitaet`-Block.
+**Status heute:** gilt für die eigene Datei eines Kreises und für den QR-Code. Der letzte Satz von Punkt 5 ist seit dem 23.12.2026
+aufgehoben (U2-ADR-156-Nachtrag „Kein Verweis ohne Datei“). Im Fach in der Datei der Inhaberin stehen die Dokument-Datensätze, die
+Dateien selbst sind offen, siehe unten. Die Belege stehen im `konformitaet`-Block.
 
 ---
 
@@ -36,7 +37,7 @@ Die Zuordnung liegt im Depot schon vor. Ein Mappe-Eintrag trägt `bereich`, ein 
    sagt dem Empfänger nur, dass es etwas gibt, das er nicht sieht. Das gilt auch für eine Datei, auf die ein Feld verweist.
 5. **Eine sensible Datei geht nie in einen engen Zuschnitt, auf keinem Weg.** Auch ein Verweisfeld (`ref:mappe`, etwa das
    Profilfoto) zieht sie nicht mehr nach; vorher tat es das (Befund VERWEIS-ZIEHT-SENSIBLE-DATEI, HOCH, 21.10.2026). Der Verweis
-   bleibt stehen und zeigt beim Empfänger „nicht hinterlegt“. Geprüft wird am Ausgang des Zuschnitts, für jeden engen Baustein.
+   bleibt stehen und zeigt beim Empfänger „nicht hinterlegt“ (aufgehoben am 23.12.2026: er fällt mit weg). Geprüft wird am Ausgang des Zuschnitts, für jeden engen Baustein.
 
 ## Was offen ist
 

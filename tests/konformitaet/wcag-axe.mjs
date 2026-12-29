@@ -47,9 +47,28 @@ const TAGS    = ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'EN-301-549'];
 const WORTMARKE = ['.welcome-wort > .lw-vivo-d', '.welcome-wort > .lw-depot-d'];
 const VOLLE_BREITE = { width: 1280, height: 720 };   // die Vorgabe von Playwright, hier ausgeschrieben, weil eine Sicht sie kurz verlässt
 
+// Jede Sicht wird einmal geöffnet und in allen vier Modi geprüft (22.12.2026): Nacht und hoher Kontrast lassen sich zusammen einschalten, und
+// ein Passwortfeld mit 1,1:1 fiel nur dort auf. Ein Verstoß nennt seinen Modus.
+const MODI = [['hell', []], ['nacht', ['dark-mode']], ['kontrast', ['high-contrast']], ['nacht+kontrast', ['dark-mode', 'high-contrast']]];
+/* Läuft im Browser. Laufende Farbübergänge werden beendet, sonst misst axe eine Zwischenfarbe; endlose Bewegungen lassen sich nicht beenden. */
+function modusSetzen(klassen) {
+  const c = document.documentElement.classList;
+  c.remove('dark-mode', 'high-contrast');
+  if (klassen.length) c.add(...klassen);
+  for (const a of document.getAnimations()) { try { a.finish(); } catch (_) { /* endlos */ } }
+}
+
 async function scan(page, name, alle, axeOptionen = {}) {
-  const r = await WORTMARKE.reduce((b, teil) => b.exclude(teil), new AxeBuilder({ page }).options(axeOptionen).withTags(TAGS)).analyze();
-  alle.push({ name, violations: r.violations.map(v => `${v.id}(${v.impact}×${v.nodes.length})`) });
+  const violations = [], modi = [];
+  try {
+    for (const [modus, klassen] of MODI) {
+      await page.evaluate(modusSetzen, klassen);
+      const r = await WORTMARKE.reduce((b, teil) => b.exclude(teil), new AxeBuilder({ page }).options({ ...axeOptionen }).withTags(TAGS)).analyze();
+      violations.push(...r.violations.map(v => `${modus} ${v.id}(${v.impact}×${v.nodes.length})`));
+      modi.push(modus);
+    }
+  } finally { await page.evaluate(modusSetzen, []); }
+  alle.push({ name, violations, modi });
 }
 
 test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
@@ -133,7 +152,7 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
     // vom 19.09.2026 nicht mehr global sind — zwei davon (notfall, bestand-auswahl) in einem leeren catch, ganz
     // ohne Meldung, fünf als „nicht verfügbar“; der Lauf blieb grün. Sie werden jetzt geöffnet wie von einer
     // Person: über den Knopf, den die Oberfläche dafür verdrahtet. Kein neuer Export, der Verschluss bleibt zu.
-    async function klickVersuch(name, schritte, { breite, klassen = [], axeOptionen } = {}) {
+    async function klickVersuch(name, schritte, { breite, axeOptionen } = {}) {
       try {
         await reset();
         // reset() endet auf der Startseite, die Anwendung samt Seitenleiste ist dort ausgeblendet — erst eintreten,
@@ -146,7 +165,6 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
           const mr = document.getElementById('modal-rueck'); if (mr) { mr.className = ''; mr.removeAttribute('style'); } document.querySelectorAll('#overlay[inert], #app > [inert]:not([aria-hidden="true"])').forEach((e) => e.removeAttribute('inert'));
         });
         if (breite) await page.setViewportSize({ width: breite, height: 844 });
-        await page.evaluate((k) => { if (k.length) document.documentElement.classList.add(...k); }, klassen);
         for (const sel of schritte) {
           // { tippen: '<Feld>', text, dann: '<Selektor>' } — in ein Feld schreiben und warten, bis das Ergebnis steht.
           if (sel.tippen) {
@@ -167,7 +185,6 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
       } catch (e) {
         uebersprungen.push(name + ' (' + String((e && e.message) || e).split('\n')[0].slice(0, 90) + ')');
       } finally {
-        await page.evaluate((k) => { if (k.length) document.documentElement.classList.remove(...k); }, klassen);
         if (breite) await page.setViewportSize(VOLLE_BREITE);
       }
     }
@@ -199,16 +216,15 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
     // die Lücke: die Karten-Übersicht selbst (mit einem versiegelten Eintrag, dem Normalzustand
     // eines noch nicht geöffneten Sub-Depots) und der Entsiegeln-Dialog (`ui.modal()`, dasselbe
     // Passwort-Eingabefeld-Muster wie die übrigen Passwort-Dialoge dieser Suite).
-    // Geöffnete Suche (22.12.2026): nachts standen Eingabe und Treffer hell auf hell, und keine Sicht zeigte sie. In allen vier Modi. 1440 px:
-    // darunter steht die Lupe statt des Felds. Der Schleier ist ein ::before; ohne ignorePseudo meldet axe den Kontrast nur als unentschieden.
-    for (const [zusatz, klassen] of [['', []], [':nacht', ['dark-mode']], [':kontrast', ['high-contrast']], [':nacht-kontrast', ['dark-mode', 'high-contrast']]]) {
-      await klickVersuch('suche-geoeffnet' + zusatz, [{ tippen: '#suche-eingabe', text: 'Vollmacht', dann: '.suche-vorschlaege li[data-idx]' }],
-        { breite: 1440, klassen, axeOptionen: { checks: { 'color-contrast': { options: { ignorePseudo: true } } } } });
-    }
+    // Geöffnete Suche (22.12.2026): nachts standen Eingabe und Treffer hell auf hell, und keine Sicht zeigte sie. 1440 px: darunter steht die Lupe
+    // statt des Felds. Der Schleier ist ein ::before; ohne ignorePseudo meldet axe den Kontrast nur als unentschieden.
+    await klickVersuch('suche-geoeffnet', [{ tippen: '#suche-eingabe', text: 'Vollmacht', dann: '.suche-vorschlaege li[data-idx]' }],
+      { breite: 1440, axeOptionen: { checks: { 'color-contrast': { options: { ignorePseudo: true } } } } });
     t.diagnostic('Übersprungen (nicht echt scanbar): ' + (uebersprungen.length ? uebersprungen.join(' · ') : 'keine'));
 
     const mitViol = alle.filter(v => v.violations.length);
     t.diagnostic(`Sichten gescannt: ${alle.length}`);
+    t.diagnostic(`Modi je Sicht: ${MODI.map(m => m[0]).join(', ')}`);
     t.diagnostic(`Sichten mit Violations: ${mitViol.length}`);
     for (const v of mitViol) t.diagnostic(`  ${v.name}: ${v.violations.join(', ')}`);
 
@@ -218,6 +234,7 @@ test('[Konformität] axe-core WCAG 2.2 AA über alle V1-Sichten', async (t) => {
       'gescannte Sichten weichen von tools/axe-sichten.json ab — fehlend: ' +
       soll.filter(n => !ist.includes(n)).join(', ') + ' · neu: ' + ist.filter(n => !soll.includes(n)).join(', ') +
       ' · übersprungen: ' + (uebersprungen.join(' · ') || 'keine'));
+    assert.deepEqual(alle.filter(v => v.modi.length !== MODI.length).map(v => v.name), [], 'jede Sicht ist in allen vier Modi geprüft');
     assert.equal(mitViol.length, 0,
       `WCAG-Violations in ${mitViol.length}/${alle.length} Sichten:\n` +
       mitViol.map(v => `  ${v.name}: ${v.violations.join(', ')}`).join('\n'));

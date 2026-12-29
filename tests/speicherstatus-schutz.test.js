@@ -43,5 +43,5 @@ test('[Speicherstatus·Schutz·Rot-Beweis] der frühere Wortlaut fällt auf', ()
   const alt = KERN.replace(/\.tb-save-status\.ist-fehlgeschlagen \{ color: var\(--auf-fehler-kern\)/, '.tb-save-status.ist-fehlgeschlagen { color: var(--auf-akzent)');
   assert.ok(funde(alt, glasStil).includes('Fehlerzustand malt mit --auf-akzent'));
   assert.ok(funde(KERN.replace(':root { --auf-fehler-kern: var(--auf-akzent) !important; }', ''), glasStil).includes('keine Ableitung an :root'));
-  assert.ok(funde(KERN, glasStil.replace('--auf-akzent: var(--vd-branding-topbar-text, var(--ink))', '--auf-akzent: var(--ink)')).includes('Glas: --auf-akzent der Kopfzeile folgt keiner Marke'));
+  assert.ok(funde(KERN, glasStil.replaceAll('--auf-akzent: var(--vd-branding-topbar-text, var(--ink))', '--auf-akzent: var(--ink)')).includes('Glas: --auf-akzent der Kopfzeile folgt keiner Marke'));
 });

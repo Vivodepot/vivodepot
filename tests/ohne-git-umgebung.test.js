@@ -121,3 +121,8 @@ test('[Ohne-Git-Umgebung·Gegenprobe] MIT Bereinigung bleibt das amtliche Repo u
     fs.rmSync(basis, { recursive: true, force: true });
   }
 });
+
+test('[Ohne-Git-Umgebung·Sperre] GIT_OPTIONAL_LOCKS=0 bleibt: gleichzeitige Leser nehmen die Index-Sperre nicht; jeder andere Wert fällt weg', () => {
+  assert.deepEqual(ohneGitUmgebung({ GIT_OPTIONAL_LOCKS: '0', GIT_DIR: '/x', A: '1' }), { GIT_OPTIONAL_LOCKS: '0', A: '1' });
+  assert.deepEqual(ohneGitUmgebung({ GIT_OPTIONAL_LOCKS: '1', A: '1' }), { A: '1' });
+});

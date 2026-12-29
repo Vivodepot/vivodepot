@@ -9,7 +9,10 @@
    kein Hof. Knöpfe, Menüs und Links behalten den Rahmen der Regel darüber, nur bei Tastaturbedienung (:focus-visible).
    Kontrast je Ebene: tests/fokus-unterlinie-kontrast.test.js. */
 input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]):focus-visible, select:focus-visible, textarea:focus-visible { outline: none !important; border-bottom-color: var(--salbei-dunkel) !important; box-shadow: inset 0 -1px 0 var(--salbei-dunkel) !important; }
+/* Gedruckt wird immer dunkle Schrift auf Weiß: Nachtregeln gelten nur am Schirm, hier wie im Bau des Erscheinungsbilds. Probe: tests/druck-nacht.test.js. */
+@media not print {
 html.dark-mode :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]), select, textarea):focus-visible { border-bottom-color: var(--salbei-nacht) !important; box-shadow: inset 0 -1px 0 var(--salbei-nacht) !important; }
+}
 html.high-contrast :is(input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]):not([type="color"]):not([type="button"]):not([type="submit"]):not([type="reset"]):not([type="image"]), select, textarea):focus-visible { border-bottom-color: var(--ink) !important; box-shadow: inset 0 -2px 0 var(--ink) !important; }
 html.fs-medium { font-size: 112.5% !important; }
 html.fs-large { font-size: 125% !important; }
@@ -21,7 +24,9 @@ html.fs-large { font-size: 125% !important; }
 /* Unumkehrbares Entfernen an der Zeile (Entscheid 20.11.2026: „Löschen sollte lieber rot sein, denn es ist irreversibel“): der Zeilenknopf der Unterlage
    trägt Schrift und Rand in --error, nachts in der helleren Fehlerschrift (--error auf dunklem Grund reicht nicht); er sitzt rechts am Zeilenrand. */
 .btn-mini.btn-mini-warnung { color: var(--error) !important; border-color: var(--error) !important; }
+@media not print {
 html.dark-mode .btn-mini.btn-mini-warnung { color: var(--feld-fehler-schrift) !important; border-color: var(--feld-fehler-schrift) !important; }
+}
 .mappe-eintrag > .liste-eintrag-aktionen { margin-left: auto !important; align-self: center !important; flex: 0 0 auto !important; }
 .depot-menue-eintrag:hover, .depot-menue-eintrag:focus-visible { background: var(--menue-hover) !important; }
 .depot-menue-eintrag:focus-visible { outline: var(--fokus-breite) solid var(--fokus) !important; outline-offset: -2px !important; }
@@ -72,7 +77,11 @@ html.dark-mode .btn-mini.btn-mini-warnung { color: var(--feld-fehler-schrift) !i
 .quick-all { margin-top: var(--space-6); }
 .quick-all-head { display: flex; flex-wrap: wrap; gap: var(--space-3); align-items: center; margin: var(--space-3) 0; }
 .quick-all-head .quick-name, .quick-all-head .quick-intro { flex-basis: 100%; margin: 0 !important; }
-.quick-group { background: var(--white) !important; border: 1px solid var(--line-feiner, var(--line)) !important; border-radius: var(--radius-gruppe, var(--radius-lg)) !important; box-shadow: var(--schatten-gruppe, var(--shadow-soft)) !important; padding: var(--abstand-gruppe-innen, var(--space-5)) !important; min-width: 0 !important; }
+/* Gruppen trennen sich über die Fläche vom Seitengrund, ohne Rahmen; der Verweis zur Eingabe hat die Trefferfläche eines Knopfs
+   (--treffer-knopf: am Handy und mit dem Finger 44 px), nie unter 32 px, gleich was ein Erscheinungsbild setzt. Im hohen Kontrast
+   sind Gruppe und Seitengrund gleich weiß, dort trennt ein Rahmen. Probe: tests/notfall-trefferflaeche-handbuch.test.js */
+.quick-group { background: var(--white) !important; border: 0 !important; border-radius: var(--radius-gruppe, var(--radius-lg)) !important; box-shadow: var(--schatten-gruppe, var(--shadow-soft)) !important; padding: var(--abstand-gruppe-innen, var(--space-5)) !important; min-width: 0 !important; }
+html.high-contrast .quick-group { border: 1px solid var(--line) !important; }
 .quick-frame > .quick-group { margin-top: var(--space-4) !important; }
 /* Probe: tests/e2e/notfall-karten-abstand.spec.js */
 .quick-grid + .quick-group { margin-top: var(--space-4) !important; }
@@ -89,7 +98,7 @@ html.dark-mode .btn-mini.btn-mini-warnung { color: var(--feld-fehler-schrift) !i
 .quick-frame .feld-zeile .feld-label { color: var(--ink2) !important; font-size: var(--fs-role-hilfe) !important; font-weight: var(--fw-regular) !important; padding-top: 2px !important; }
 .quick-frame .feld-zeile .feld-wert { color: var(--ink) !important; overflow-wrap: anywhere !important; }
 .quick-frame .feld-zeile .quick-edit { justify-self: end !important; align-self: center !important; }
-.quick-frame .quick-edit { background: transparent !important; border-color: transparent !important; color: var(--ink3) !important; min-height: 32px !important; min-width: 32px !important; height: 32px !important; padding: 0 !important; justify-content: center !important; }
+.quick-frame .quick-edit { background: transparent !important; border-color: transparent !important; color: var(--ink3) !important; min-height: max(32px, var(--treffer-knopf, 44px)) !important; min-width: max(32px, var(--treffer-knopf, 44px)) !important; height: max(32px, var(--treffer-knopf, 44px)) !important; padding: 0 !important; justify-content: center !important; }
 .quick-frame .quick-edit:hover { color: var(--ink) !important; background: var(--flaeche-hover, var(--salbei-light)) !important; }
 .quick-actions { justify-content: flex-start !important; flex-wrap: wrap !important; margin: var(--space-6) 0 var(--space-4) !important; }
 .quick-actions .btn { white-space: nowrap !important; }
@@ -98,7 +107,7 @@ html.dark-mode .btn-mini.btn-mini-warnung { color: var(--feld-fehler-schrift) !i
 html.vm-akzent .toast.warn, html.vm-akzent .toast.warnung { background: var(--warning) !important; color: var(--ink) !important; }
 .tb-save-status { display: inline-flex; align-items: center !important; gap: var(--space-2) !important; min-width: 0 !important; flex: 0 1 auto !important; white-space: nowrap !important; font-size: var(--fs-role-hilfe) !important; }
 .tb-save-status .ico { flex: 0 0 auto !important; display: inline-flex; }
-.tb-save-status.ist-gespeichert { color: var(--auf-akzent) !important; }
+.tb-save-status.ist-gespeichert, .tb-save-status.ist-gespeichert .tb-save-knopf { color: var(--auf-akzent) !important; }
 /* Warnzustände (Befund SPEICHERSTATUS-WARNUNG-ROT, 18.11.2026): „ungespeichert“, „unbestätigt“ und „Ihre Datei ist nicht aktuell“ sind Warnungen
    und folgen der Konvention: Schrift, Rand und Zeichen in Rot (--error, gleich dem Rot des Desktop-Dummys) auf der Fehlerfläche, das Warndreieck
    als Zeichen. Vorher Gold bzw. Salbei — nicht als Warnung gelesen. Nachts trägt die hellere Fehlerschrift. Probe: tests/e2e/speicherstatus-warnung-rot.spec.js. */
@@ -107,8 +116,10 @@ html.vm-akzent .toast.warn, html.vm-akzent .toast.warnung { background: var(--wa
 /* „Keine Sicherungskopie“ auf der Erledigen-Seite: droht Datenverlust, darum kritisch und rot wie die Speicheranzeige
    (Entscheidung 17.11.2026, Hinweise nach Wichtigkeit). Probe: tests/erledigen-kacheln-und-hinweise-nach-dummy.test.js. */
 .erledigen-whc[data-erledigen-sicherung] { background: var(--fehler-flaeche) !important; border-color: var(--error) !important; }
+@media not print {
 html.dark-mode .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei),
 html.dark-mode .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei) :is(.ico, .tb-save-knopf) { color: var(--feld-fehler-schrift) !important; border-color: var(--feld-fehler-schrift) !important; }
+}
 /* Der Knopf trägt zwei Zeichen, sichtbar ist eines: das Sichern-Zeichen, im gekappten Warnzustand das Warndreieck (dann ohne das Dreieck davor). */
 .tb-save-knopf > svg:nth-of-type(2) { display: none; }
 /* Fehler-Plakette: ihre Tinte ist --auf-akzent der Wurzel, an :root aufgelöst (--auf-fehler-kern), nicht das --auf-akzent der Kopfzeile, das ein
@@ -117,6 +128,13 @@ html.dark-mode .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-ke
 .tb-save-status.ist-fehlgeschlagen { color: var(--auf-fehler-kern) !important; background: var(--error) !important; border: 1px solid var(--error) !important; border-radius: var(--radius-pill) !important; padding: var(--space-1) var(--space-3) !important; }
 .tb-save-status.ist-fehlgeschlagen .ico { color: var(--auf-fehler-kern) !important; }
 .tb-save-status.ist-fehlgeschlagen .tb-save-knopf { color: var(--auf-fehler-kern) !important; }
+/* Nachts gilt dieselbe Tinte: ihre Fläche bleibt --error, die hellere Fehlerschrift der übrigen Warnzustände wäre darauf zu schwach. */
+@media not print {
+html.dark-mode .tb-save-status.ist-fehlgeschlagen, html.dark-mode .tb-save-status.ist-fehlgeschlagen :is(.ico, .tb-save-knopf) { color: var(--auf-fehler-kern) !important; }
+}
+/* Die rote Anzeige ist so hoch wie die Knöpfe daneben: der Knopf trägt die Höhe der Trefferfläche, der Rand liegt darin. Vorher stieß sie an den Rand der Kopfleiste. */
+.tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei, .ist-fehlgeschlagen) { padding-top: 0 !important; padding-bottom: 0 !important; }
+.tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei, .ist-fehlgeschlagen) .tb-save-knopf { margin: -1px !important; }
 .tb-save-status .tb-save-text { overflow: hidden !important; text-overflow: ellipsis !important; }
 .tb-save-status .tb-save-frage { display: none; }
 /* Ab 761 px schrumpft die Sicherungsanzeige nie auf null: in der Enge-Stufe tb-eng-s drückte die Kopfleiste sie beim Ordnen nach dem Anlegen
@@ -144,7 +162,7 @@ html.dark-mode .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-ke
    Sichern-Knopfs (Stufe tb-eng-k, er bleibt Name des Knopfs), erst danach die Suche ganz (tb-eng-0). Ab tb-eng-2 darf der Status wieder
    schrumpfen (dann greift tb-status-zeichen). Probe: tests/e2e/kopf-suchfeld-1280.spec.js. */
 .topbar:not(.tb-eng-2) .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei, .ist-fehlgeschlagen) { flex-shrink: 0 !important; }
-.topbar.tb-eng-k .tb-save-knopf .tb-save-knopf-text { position: absolute !important; width: 1px !important; height: 1px !important; overflow: hidden !important; clip-path: inset(50%) !important; white-space: nowrap !important; }
+.topbar.tb-eng-k .tb-save-knopf .tb-save-knopf-text { display: none !important; }   /* der Name des Knopfs steht in seinem aria-label */
 /* Stufe tb-eng-h (Entscheid 02.12.2026): im Zustand „Noch nicht als Datei gesichert“ blieb bei 1280 px das Suchfeld auf seiner Mindestbreite, der
    Platzhalter lief unter den Tastenhinweis, und die Suche wich ganz. Vor der Suche weicht der Tastenhinweis samt seinem Platz im Feld; der Kurzbefehl wirkt weiter. */
 .topbar.tb-eng-h .tb-suche-platz .suche-kurz { display: none !important; }
@@ -189,6 +207,9 @@ html.dark-mode .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-ke
   .tb-save-status.ist-vorfuehrung { flex: 0 1 auto !important; min-width: 0 !important; }
   .tb-save-status.ist-vorfuehrung .tb-save-text { display: inline; }
   .tb-save-status .ico { display: none; }
+  /* Ein Zeichen, eine Trefferfläche: ohne Text und Frage daneben braucht die Anzeige keinen Innenabstand, der Depot-Name behält seinen Platz. */
+  .tb-save-status:is(.ist-ungespeichert, .ist-keine-datei, .ist-fehlgeschlagen) { padding: 0 !important; overflow: visible !important; }
+  .tb-save-status:is(.ist-ungespeichert, .ist-keine-datei, .ist-fehlgeschlagen) .tb-save-knopf { padding: 0 !important; justify-content: center !important; }
   .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei, .ist-fehlgeschlagen) .tb-save-knopf > svg:first-of-type { display: none; }
   .tb-save-status:is(.ist-ungespeichert, .ist-unbestaetigt, .ist-keine-datei, .ist-fehlgeschlagen) .tb-save-knopf > svg:nth-of-type(2) { display: inline-block; }
   .quick-grid { grid-template-columns: 1fr !important; }

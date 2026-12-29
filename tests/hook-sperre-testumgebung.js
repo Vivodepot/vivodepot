@@ -3,6 +3,9 @@
    TEST startet, seine Belegungssperre je PID führt statt eine gemeinsame zu halten (tools/worktree-belegung-pruefen.js).
    Der echte pre-commit/pre-push setzt ihn nie. */
 process.env.VD_HOOK_SPERRE_JE_PID = '1';
+/* Und der Stand der lesenden Funktionen von Node vor der ersten Zeile der Probe: biegt eine Probe sie später um, baut sie das Testprodukt selbst,
+   statt es aus der Ablage des Laufs zu lesen (tests/product-store.js). */
+require('./node-functions-at-start.js').markClean();
 /* Und der Schlüsselbund (23.09.2026): kein Testprozess und kein von einem Test gestartetes Werkzeug liest oder schreibt den
    echten Schlüsselbund — tools/lib/schluesselbund.js verweigert beides, solange dieser Schalter steht. Ein Test injiziert den Leser. */
 process.env.VD_SCHLUESSELBUND_GESPERRT = '1';

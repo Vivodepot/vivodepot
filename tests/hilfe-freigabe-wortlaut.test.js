@@ -72,7 +72,7 @@ test('[Hilfe·Freigabe·Link senden] der Satz über Zurückgehaltenes steht bei 
   const thema = V.HILFE_THEMEN.find((t) => t.id === 'weitergeben-empfaengerin');
   assert.equal(thema.anzahlAbschnitte, 2);
   for (const t of [DE, EN]) assert.equal(t[H('weitergeben-empfaengerin.abschnitt2')], undefined);
-  assert.match(DE[H('sensibel-zurueckhalten-freigeben.abschnitt1')], /zurückgehalten wurde, nie aber den Inhalt/, 'bleibt bei Zurückhalten und Freigeben');
+  assert.match(DE[H('sensibel-zurueckhalten-freigeben.abschnitt1')], /zurückgehalten wurde, nie den Inhalt/, 'bleibt bei Zurückhalten und Freigeben');
   assert.match(DE[H('lese-app-empfaengerin.abschnitt1')], /zurückgehalten wurde, nie aber den Inhalt/, 'bleibt bei der Lese-App');
 });
 

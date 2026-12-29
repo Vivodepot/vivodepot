@@ -45,6 +45,7 @@ const MARKEN = Object.freeze([
   'Rot-Beweis', 'Rot-Beleg', 'Rotmachbarkeit', 'Rotprobe',
   'Gate-Nachweis', 'Positivkontrolle', 'Negativkontrolle',
   'Gegenprobe', 'Gegenkontrolle',
+  'red proof', // the same mark in English probes
 ]);
 const MARKEN_RE = new RegExp(MARKEN.map((m) => m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|'), 'i');
 

@@ -65,6 +65,9 @@ function kernMitHeute(html, { quelle = QUELLE } = {}) {
   const modi = _einruecken(css.slice(hc.a, hc.e)) + '\n' + _einruecken(css.slice(dunkel.a, dunkel.e));
   const stil = JSON.parse(fs.readFileSync(STIL_REIHENFOLGE, 'utf8'))
     .map((teil) => fs.readFileSync(path.join(STIL_ORDNER, teil + '.css'), 'utf8')).join('\n');
+  // Beide Modi zugleich: der vierte Block der Quelle steht wie im Modul (Stilteil „doppelmodus“) nach allen Stilteilen.
+  const beide = _block(css, 'html.high-contrast.dark-mode');
+  const doppel = beide ? _einruecken(css.slice(beide.a, beide.e)) + '\n' : '';
   const sa = _elementAnfang(html, SCHUTZ) + SCHUTZ.length;
   const schutz = html.slice(sa, html.indexOf('</style>', sa)).replace(/\s*!important/g, '');
   // Die Anzeige-Mechanik des Gerüsts (nur display, aus stil erzeugt) fällt weg: stil trägt dieselben Deklarationen in ihren
@@ -73,7 +76,7 @@ function kernMitHeute(html, { quelle = QUELLE } = {}) {
   if (!geruest.includes(mechanik)) throw new Error('kernMitHeute: die Anzeige-Mechanik im Gerüst weicht von stil ab — Gerüst neu erzeugen');
   const ohneMechanik = geruest.replace(mechanik, '');
   const ohneRoot = ohneMechanik.slice(0, _block(ohneMechanik, '  :root').a) + ohneMechanik.slice(_block(ohneMechanik, '  :root').e);
-  const neu = ohneRoot + '\n' + neuRoot + '\n' + modi + '\n' + stil + '\n' + schutz + '\n';
+  const neu = ohneRoot + '\n' + neuRoot + '\n' + modi + '\n' + stil + '\n' + doppel + schutz + '\n';
   // Das <style id="schutz-stil"> selbst fällt weg: seine Regeln stehen (ohne !important) schon im zusammengesetzten Blatt.
   const ohneSchutz = html.slice(0, _elementAnfang(html, SCHUTZ) - 1) + html.slice(html.indexOf('</style>', sa) + '</style>'.length);
   const s2 = _elementAnfang(ohneSchutz, DESIGN) + DESIGN.length;

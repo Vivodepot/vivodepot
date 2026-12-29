@@ -277,6 +277,29 @@ test('[Altbestand·Themenangaben] ein erfundener Eintrag wirkt ohne Änderung am
   assert.equal('erfundeneAbschrift' in await V.depotSerialisieren(), false);
 });
 
+/* Finding ALTER-NOTFALLCACHE-BLEIBT-IM-KLARTEXT (27.12.2026): the test above opens a file of today, whose fields are bound. An old file has no
+   such binding, and the cache without a password came back with every save. */
+test('[Altbestand·Umschlag] the old cache of a file without bound fields is gone after the next save, a field of a newer version stays', async () => {
+  const { V } = kern(VOLL);
+  await V.depotAnlegen(PW);
+  const old = { ...kopie(await V.depotSerialisierenV3()), notfallCache: { bloodType: 'A' }, fieldOfTomorrow: { a: 1 } };
+  await V.depotLaden(kopie(old), PW);
+  assert.equal(V.istUngespeichert(), true, 'the next save is asked for');
+  const saved = await V.depotSerialisieren();
+  assert.equal('notfallCache' in saved, false);
+  assert.deepEqual(kopie(saved.fieldOfTomorrow), { a: 1 });
+  await V.depotLaden(kopie(saved), PW);
+  assert.equal('notfallCache' in await V.depotSerialisieren(), false);
+  /* A file that a version until v1118 has saved carries the cache and has bound it. */
+  const { V: before } = kern(VOLL.replace(" || former.includes(k)", ''));
+  await before.depotAnlegen(PW);
+  await before.depotLaden({ ...kopie(await before.depotSerialisierenV3()), notfallCache: { bloodType: 'A' } }, PW);
+  const bound = await before.depotSerialisieren();
+  assert.equal('notfallCache' in bound, true, 'without the fix it is written back');
+  await V.depotLaden(kopie(bound), PW);
+  assert.equal('notfallCache' in await V.depotSerialisieren(), false);
+});
+
 test('[Altbestand·Vorgänger-App] ein erfundenes Kind-Feld kommt über das Modul an, ohne die Zuordnung steht es in den weiteren Angaben', () => {
   const roh = { data: { vorname: 'Anna', kinder_liste: [{ vorname: 'Mia', nachname: 'Beispiel', spielplatz: 'Am Teich' }] } };   // erfunden
   const mit = kern(mitAngaben('b16-schritte', (s) => s.map((x) => (x.von === 'kinder_liste' ? { ...x, zeile: { ...x.zeile, spielplatz: 'erfundenesFeld' } } : x)))).V._b16Felder(roh);

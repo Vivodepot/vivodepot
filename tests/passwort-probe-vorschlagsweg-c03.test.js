@@ -40,7 +40,7 @@ function vorschlagsDialoge(kern) {
 test('[C03] der Satz unter den Wörtern bittet nicht mehr um ein zweites Tippen (DE, EN, beide Produkte)', () => {
   for (const mod of MODULE) assert.deepEqual(satzFunde(mod.texte['strings:pwVorschlagErklaerung.text']), []);
   const { V } = ladeKern();
-  assert.equal(V.STRINGS.pwVorschlagErklaerung, 'Die Wörter stehen schon im Feld. Schreiben Sie sie jetzt auf Papier.');
+  assert.equal(V.STRINGS.pwVorschlagErklaerung, 'Schreiben Sie die Wörter jetzt auf Papier.');
 });
 
 test('[C03·Klasse] jeder Dialog mit dem Vorschlag trägt sein zweites Feld als `<feld>2` mit Beschriftung', () => {

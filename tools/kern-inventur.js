@@ -97,6 +97,7 @@ const { spawnSync } = require('node:child_process');
 const { ohneGitUmgebung } = require('./lib/ohne-git-umgebung.js');
 const { LEITFADEN_DATEI } = require('./build-styleguide-klassen.js');
 const { vdLibsInline } = require('./sbom-pflegen.js');
+const { SOURCE_DIR, provenSources } = require('./core-assemble.js');
 const { literalFindings, CLASS: LITERALS } = require('./core-literals.js');   // the closed list of all literals
 
 const REPO = path.join(__dirname, '..');
@@ -1976,15 +1977,22 @@ function standAusBlobs(repo, name, zeilen, muster) {
   const lesen = (p) => (alle.has(p) ? gitText(repo, ['cat-file', 'blob', alle.get(p)]) : null);
   return { name, dateien: new Map([...alle].filter(([p]) => istKerndatei(p))), lesen, felder: feldLeser(lesen), punktdateien: () => [...alle.keys()].filter((p) => PUNKTDATEI.test(p)), kennungen: () => kennungenAusBlobs(repo, [...alle].filter(([p]) => istModulpfad(p)).map(([, b]) => b)) };
 }
+/* The source files under core-source/ are the core in pieces. As long as they add up to their HTML file byte for byte, every literal is
+   counted there, once. If one byte differs, all pieces of that app count as core files, so nothing new can wait in them unseen. */
+function countedOnce(state) {
+  const pieces = [...state.dateien.keys()].filter((p) => p.startsWith(SOURCE_DIR + '/'));
+  if (pieces.length) for (const p of provenSources(pieces, state.lesen)) state.dateien.delete(p);
+  return state;
+}
 function standCommit(repo, ref) {
   const c = commitVon(repo, ref);
   if (!c) throw new Error('Stand nicht gefunden: ' + ref);
-  return standAusBlobs(repo, ref, gitText(repo, ['ls-tree', '-r', '-z', c]).split('\0'), /^(\d+) blob ([0-9a-f]+)\t([^]*)$/);
+  return countedOnce(standAusBlobs(repo, ref, gitText(repo, ['ls-tree', '-r', '-z', c]).split('\0'), /^(\d+) blob ([0-9a-f]+)\t([^]*)$/));
 }
 function standIndex(repo) {
   const zeilen = gitText(repo, ['ls-files', '-s', '-z'], true).split('\0');
   if (zeilen.some((z) => /^\d+ [0-9a-f]+ [123]\t/.test(z))) throw new Error('der gestagte Stand hat ungelöste Konflikte');
-  return standAusBlobs(repo, 'gestagt', zeilen, /^(\d+) ([0-9a-f]+) 0\t([^]*)$/);
+  return countedOnce(standAusBlobs(repo, 'gestagt', zeilen, /^(\d+) ([0-9a-f]+) 0\t([^]*)$/));
 }
 const WALK_AUS = new Set(['node_modules', 'playwright-report', 'test-results']);
 function wandern(repo, rel = '') {
@@ -2003,7 +2011,7 @@ function standBaum(repo) {
   const pfade = imGit ? gitText(repo, ['ls-files', '-z', '--cached', '--others', '--exclude-standard']).split('\0').filter(Boolean) : wandern(repo);
   const dateien = new Map();
   for (const p of new Set(pfade.filter(istKerndatei))) { const voll = path.join(repo, p); if (fs.existsSync(voll) && fs.lstatSync(voll).isFile()) dateien.set(p, blobSha(fs.readFileSync(voll))); }
-  return { name: 'Arbeitsbaum', dateien, lesen, felder: feldLeser(lesen), punktdateien: () => [...new Set(pfade)].filter((p) => PUNKTDATEI.test(p)), kennungen: () => [...new Set(pfade)].filter(istModulpfad).flatMap((p) => kennungenAus(lesen(p))) };
+  return countedOnce({ name: 'Arbeitsbaum', dateien, lesen, felder: feldLeser(lesen), punktdateien: () => [...new Set(pfade)].filter((p) => PUNKTDATEI.test(p)), kennungen: () => [...new Set(pfade)].filter(istModulpfad).flatMap((p) => kennungenAus(lesen(p))) });
 }
 
 /* The readers tools/core-literals.js uses: there is no second parser. */

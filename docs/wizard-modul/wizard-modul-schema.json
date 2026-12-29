@@ -22,7 +22,7 @@
       "propertyNames": { "pattern": "^[a-z][a-z0-9-]{1,39}$" },
       "additionalProperties": { "$ref": "#/$defs/wizard" }
     },
-    "appVersion": { "description": "Vom Einlass gesetzt.", "type": "string" },
+    "appVersion": { "description": "Vom Autor: kleinste Fassung der Anwendung, die das Modul braucht, ganzzahlig ab 1. Eine ältere Anwendung nimmt es nicht an.", "type": "integer", "minimum": 1 },
     "ungeprueft": { "description": "Vom Einlass gesetzt.", "type": "boolean" },
     "eingelassenAm": { "description": "Vom Einlass gesetzt.", "type": "string" },
     "anbieterId": { "description": "Vom Einlass gesetzt.", "type": "string" },

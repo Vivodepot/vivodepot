@@ -80,7 +80,7 @@
   }
 
   function dateiKnopf(text, name, inhalt) {
-    var b = document.createElement('button'); b.type = 'button'; b.textContent = text;
+    var b = document.createElement('button'); b.type = 'button'; b.className = 'vd-knopf--neben'; b.textContent = text;
     b.addEventListener('click', function () {
       var url = URL.createObjectURL(new Blob([JSON.stringify(inhalt, null, 2)], { type: D.MEDIENTYP }));
       var a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();

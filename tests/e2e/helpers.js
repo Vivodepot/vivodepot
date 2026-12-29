@@ -268,6 +268,17 @@ async function inDateiSichern(page) {
   await page.evaluate(() => window.__vdOeffentlich.depotInDateiSichern());
 }
 
+/* Sicherungskopie über das Depot-Menü, wie von Hand: danach steht die Speicheranzeige im Ruhezustand. Ohne Sicherungskopie steht sie rot
+   (Entscheidung 17.11.2026). Für Proben, die ausdrücklich den Ruhezustand des Kopfs messen; die Speicher-Attrappe richtet oeffneApp ein. */
+async function sicherungskopieAnlegen(page) {
+  await page.click('#tb-depot-pille');
+  await page.locator('#tb-depot-menue-sicherungskopie').click();
+  await page.waitForSelector('#wiedereinstieg-hinweis', { state: 'visible' });
+  await page.click('#m-ok');
+  await page.waitForSelector('#tb-save-status.ist-gespeichert', { state: 'attached' });
+  await page.waitForSelector('#toast-host .toast', { state: 'detached', timeout: 15000 });
+}
+
 /* Nach dem Anlegen können EINMAL-Dialoge anfallen, die keine Reise erwartet: der
    Wiedereinstiegs-Hinweis (beim ersten Datei-Sichern) und seit U2-ADR-095 das
    Notfall-Blatt-Angebot, seit U2-ADR-430 davor das Angebot des Wiederherstellungs-Codes. Seit S2 (31.10.2026) ist der Code
@@ -881,7 +892,7 @@ module.exports = {
   dateiNamenDialogBestaetigen, schubfachOeffnen, mappeOeffnen, eintragDetailOeffnenMobil, rubrikZeileTippen, profilTraegtGlas, baubar, inLeisteKlicken, listenDialogOeffnen, eintragDialogOeffnen, eintragVerlassen, listenEintragAnlegen, listenEintraegeLesen, ausgabeWegHerunterladen,
   unterDerNotiz, notizVerborgen, streifenUeberdeckt,
   KERN_URL, KERN_URL_NACKT, kernUrlNacktMitKatalog, KERN_URL_PRIVAT_DE, KERN_URL_PRIVAT_EN, KERN_URL_PRO_DE, KERN_URL_PRO_EN, KERN_URL_PRIVAT_DE_OHNE_BEREICHE,
-  oeffneApp, depotAnlegen, depotAnlegenSchnell, anlegeEndzustand, inDateiSichern, eigenesPasswortWaehlen, datumSetzen, ANLEGE_WEG, ANLEGE_WEG_KANON, WILLKOMMEN_ALTSTAND, einmalDialogeSchliessen, oeffneSektor, setzeFeld, setzeModus,
+  oeffneApp, depotAnlegen, depotAnlegenSchnell, anlegeEndzustand, inDateiSichern, sicherungskopieAnlegen, eigenesPasswortWaehlen, datumSetzen, ANLEGE_WEG, ANLEGE_WEG_KANON, WILLKOMMEN_ALTSTAND, einmalDialogeSchliessen, oeffneSektor, setzeFeld, setzeModus,
   fsaStandardAttrappeEinrichten, wizardStarten, assistentWeiter, assistentFertig, feldgruppenKartenOeffnen, rubrikOeffnen, einstellungenAbschnittOeffnen,
   erweiterungEinlesenBestaetigen, erweiterungenWaehlen,
   starteLokalenServer,

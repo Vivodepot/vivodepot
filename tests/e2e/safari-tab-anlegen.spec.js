@@ -98,7 +98,7 @@ for (const slug of ['privat-de', 'privat-en', 'pro-de', 'pro-en']) {
     await page.fill('#whc-kontrolle', code);
     await page.click('#m-ok');
     await expect(page.locator('#modal-rueck.an #safari-datei-nach-anlegen'), 'nach dem Code der Datei-Schritt').toBeVisible({ timeout: 15000 });
-    await page.click('#m-ok');                                          // „Als Datei ablegen“: die erste Datei
+    await page.click('#m-ok');                                          // „Als Datei sichern“: die erste Datei
     await expect.poll(() => page.evaluate(() => window.__sicherungBytes && window.__sicherungBytes.includes('"wiederherstellung"')), { timeout: 15000 }).toBe(true);
     expect(await page.evaluate(() => window.__whcAngebote), 'genau ein Code-Angebot je Anlegen').toBe(1);
     // Danach folgen wie immer Notfall-Blatt (U2-ADR-095 B) bzw. sein Angebot — an den festen Griffen schließen.

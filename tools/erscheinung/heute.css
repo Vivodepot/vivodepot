@@ -311,10 +311,10 @@
   --banner-x-flaeche: rgba(0,0,0,0.10); --banner-x-rand: rgba(0,0,0,0.2); --banner-x-hover: rgba(0,0,0,0.2);
   --banner-x-hell-flaeche: rgba(255,255,255,0.15); --banner-x-hell-rand: rgba(255,255,255,0.3);
   --banner-x-hell-hover: rgba(255,255,255,0.25);
-  --feld-leer-linie: rgba(99, 117, 104, 0.12);
+  --feld-leer-linie: rgba(79,101,57,.07);
   --situationen-leer-schrift: rgba(255,255,255,0.5);
-  --diktier-hinweis-flaeche: rgba(35,71,49,0.06);
-  --einfuehrung-flaeche: rgba(35, 71, 49, 0.05);
+  --diktier-hinweis-flaeche: rgba(79,101,57,.07);
+  --einfuehrung-flaeche: rgba(79,101,57,.07);
   --schalter-knopf-flaeche: #fff;
   --deckblatt-platzhalter-nacht: var(--warten-text);
   --export-zurueck-schrift: var(--warten-text);
@@ -355,6 +355,8 @@ html.high-contrast {
 }
 
 html.dark-mode {
+  /* Tönung des Designhandbuchs (--feld-toenung), nachts die Nachtfassung. */
+  --feld-leer-linie: rgba(255,255,255,.07); --diktier-hinweis-flaeche: rgba(255,255,255,.07); --einfuehrung-flaeche: rgba(255,255,255,.07);
   --vollmacht-pause: #9fb0b0; --menue-hover: #dfe8d6;
   --notfall-flaeche: #2b1a17; --notfall-schrift: #ff9d8f; --fehler-flaeche: #3a1d1a; --feld-fehler-schrift: #ff9a7a;
   --link: #9fb6d4; --btn-sek-hover: #26301f;
@@ -373,4 +375,16 @@ html.dark-mode {
      --error) kippen nachts nicht, also darf ihre Beschriftung es auch nicht. Nicht
      reines Weiß, sondern das Nacht-Ink: derselbe Ton wie der übrige helle Text. */
   --auf-akzent: #e9ede7;
+}
+
+/* Nacht und hoher Kontrast zugleich (Gerät oder beide Schalter): dunkle Flächen der Nacht, verstärkte Schrift und Linien.
+   Ziel: Text mindestens 7:1, Bedienelemente mindestens 3:1 auf --cream, --white und --salbei-light. Was hier fehlt, gilt wie nachts
+   bzw. im hohen Kontrast (--salbei-dunkel, dort mit weißer Schrift 7,0:1). Der Erzeuger legt den Block als Stilteil „doppelmodus“
+   ans Ende des Moduls; seine Spezifität schlägt beide Einzelebenen. */
+html.high-contrast.dark-mode {
+  --ink: #ffffff; --ink2: #e9ede7; --ink3: #d4d7d1; --link: #d4d7d1; --auf-akzent: #ffffff;
+  --line: #d4d7d1; --line-feiner: #2f3236; --feld-kante: #f0f3ee; --feld-flaeche: #0e1012; --salbei-mid: #8eab77; --salbei-rand: #8eab77;
+  --salbei-nacht: #d4d7d1; --success: #d4d7d1; --vollmacht-pause: #d4d7d1;
+  --error: #963426; --modus-notfall: #a02819; --feld-fehler-schrift: #ffb39c;   /* Fehlerfläche mit weißer Schrift, Fehlerschrift auf dunkler Fläche */
+  --verwaltet-nacht: #c3d2e8; --dezent-nacht: #c3ccd8; --notfall-schrift: #ffa99c;
 }

@@ -79,7 +79,7 @@ test.describe('T-CROSS-31 Schlüssel im Speicher', () => {
     const { ctx, p } = await bisZumPaketKnopf(browser);
     // Ein Skript löst den Knopf aus: isTrusted ist false — abgewiesen, und der Schlüssel bleibt
     await p.evaluate(() => document.getElementById('pr-submit').click());
-    await expect(p.locator('#pr-ergebnis')).toContainText(/echten Klick/);
+    await expect(p.locator('#pr-ergebnis')).toContainText('Klicken Sie auf den Knopf, der das Paket oder Bündel erzeugt');
     expect(await p.evaluate(() => SCHLUESSEL_TRESOR.vorhanden())).toBe(true);
     expect(await p.evaluate(() => STATE.letzteSubmission)).toBeNull();
     // Der echte Klick geht durch
@@ -116,7 +116,7 @@ test.describe('T-CROSS-31 Schlüssel im Speicher', () => {
     await p.evaluate(() => window.dispatchEvent(new Event('pagehide')));
     expect(await p.evaluate(() => SCHLUESSEL_TRESOR.vorhanden())).toBe(false);
     await H.mehrOeffnen(p);
-    await expect(p.locator('#sk-status')).toContainText(/Kein Schlüssel im Speicher/);
+    await expect(p.locator('#sk-status')).toContainText(/Kein Schlüssel geladen/);
     await ctx.close();
   });
 
@@ -177,7 +177,7 @@ test.describe('T-CROSS-31 Schlüssel im Speicher', () => {
     expect(await p.evaluate(() => EMPFANGS_TRESOR.vorhanden())).toBe(true);
     await p.click('#anf-schluessel-fertig');            // die Institution bestätigt: beide Teile gesichert
     expect(await p.evaluate(() => EMPFANGS_TRESOR.vorhanden())).toBe(false);
-    await expect(p.locator('#anf-schluessel-status')).toContainText(/aus dem Speicher entfernt/);
+    await expect(p.locator('#anf-schluessel-status')).toContainText('Beide Teile sind gespeichert. Der private Schlüssel ist nicht mehr geladen');
     await expect(p.locator('#anf-schluessel-fertig')).toBeHidden();
     await ctx.close();
   });
@@ -197,7 +197,7 @@ test.describe('T-CROSS-31 Schlüssel im Speicher', () => {
     await p.fill('#ia-zeilen input >> nth=1', 'Notariat');
     // ein von einem Skript ausgelöster Klick signiert nicht, und fällt nicht auf „unsigniert“ zurück
     await p.evaluate(() => document.getElementById('ia-erzeugen').click());
-    await expect(p.locator('#ia-ergebnis')).toContainText(/echten Klick/);
+    await expect(p.locator('#ia-ergebnis')).toContainText('Klicken Sie auf „Modul erzeugen“');
     expect(await p.evaluate(() => SCHLUESSEL_TRESOR.vorhanden())).toBe(true);
     // der echte Klick signiert, und der Schlüssel ist danach fort. Heraus geht die Antragsdatei an die Signierstelle (29.11.2026,
     // Einlass nur signiert): das signierte Modul als vorlageJws, mit Besitznachweis.

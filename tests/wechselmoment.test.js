@@ -106,6 +106,17 @@ test('[Negativprobe] u2-111-Waechter: ein nicht erfasstes Feld faellt auf', () =
     'ein sichtbares Feld darf NICHT gemeldet werden');
 });
 
+/* Der Inhalt des Hinweises (U2-ADR-111, Nachtrag 28.12.2026): jede betroffene Angabe ist benannt, der Verbleib steht da,
+   höchstens drei kurze Sätze. */
+function hinweisInhaltVerstoesse(text, labels) {
+  const fehler = [];
+  for (const l of labels) if (!text.includes(l)) fehler.push('die Angabe fehlt im Hinweis: ' + l);
+  if (!/Sie bleiben gespeichert\./.test(text)) fehler.push('der Text sagt nicht, dass die Angaben gespeichert bleiben');
+  const saetze = text.split(/(?<=\.)\s+/).filter(Boolean);
+  if (saetze.length > 3) fehler.push('der Hinweis hat ' + saetze.length + ' Sätze statt höchstens drei');
+  return fehler;
+}
+
 /* ── Probe 2 · der Wechsel nimmt nichts weg, und fragt nur bei Betroffenen ── */
 function wechselVerstoesse(V) {
   const fehler = [];
@@ -124,10 +135,7 @@ function wechselVerstoesse(V) {
   // (c) Der Text nennt Labels, keine Feld-ids — Bürgerinnen-Sprache
   const text = V.wechselmomentText(feld, mit, v);
   if (/centralRegisterOfPowersOf|typ:|\{art\}|\{felder\}/.test(text)) fehler.push('der Text zeigt Datenmodell-Vokabular: ' + text);
-  if (!/gehen nicht verloren/.test(text)) fehler.push('der Text sagt nicht, dass nichts verlorengeht');
-  // Zwei Sätze — der Prüfstein aus dem Auftrag.
-  const saetze = text.split(/(?<=\.)\s+/).filter(Boolean);
-  if (saetze.length !== 2) fehler.push('der Hinweis hat ' + saetze.length + ' Sätze statt zwei');
+  fehler.push(...hinweisInhaltVerstoesse(text, v.map((u) => u.label)));
   return fehler;
 }
 
@@ -136,6 +144,20 @@ test('u2-111-wechsel-nimmt-nichts-weg-und-fragt-nur-bei-betroffenen', () => {
   assert.deepEqual(wechselVerstoesse(V), [],
     'Der Wechselmoment fragt nur, wenn wirklich etwas aus der Anzeige fällt — und er nimmt in '
     + 'keinem Fall etwas weg. Die Rückfrage ist eine Sichtbarkeits-Ankündigung.');
+});
+
+test('[Negativprobe] u2-111-Hinweis: fehlt der Verbleib, eine Angabe oder ist er zu lang, faellt es auf', () => {
+  const { V } = ladeKern();
+  const feld = feldVon(V, INSTR[0], INSTR[1]);
+  const zeile = { instrument: 'will', centralRegisterOfPowersOf: 'ZVR-9' };
+  const v = V.zeileVerwaisteFelder(feld, zeile);
+  const text = V.wechselmomentText(feld, zeile, v);
+  const labels = v.map((u) => u.label);
+  assert.ok(labels.length > 0 && labels.every(Boolean), 'Vorbedingung: benannte Angaben');
+  assert.deepEqual(hinweisInhaltVerstoesse(text, labels), []);
+  assert.equal(hinweisInhaltVerstoesse(text.replace('Sie bleiben gespeichert.', ''), labels).length, 1, 'ohne den Satz zum Verbleib');
+  assert.equal(hinweisInhaltVerstoesse(text.replace(labels[0], ''), labels).length, 1, 'ohne die Angabe');
+  assert.equal(hinweisInhaltVerstoesse(text + ' Noch ein Satz.', labels).length, 1, 'mit einem vierten Satz');
 });
 
 /* ── Probe 3 · Import: melden, nicht normalisieren ────────────────────────── */
@@ -150,7 +172,7 @@ function importVerstoesse(V) {
   const hinweise = V.importSichtbarkeitsHinweise(plan);
   if (hinweise.length !== 1) fehler.push('erwartet GENAU einen Hinweis (nur die inkonsistente Zeile), gefunden ' + hinweise.length);
   if (JSON.stringify(plan) !== vorher) fehler.push('der Plan wurde VERÄNDERT — es darf nichts normalisiert werden');
-  if (hinweise.length && !/gehen nicht verloren/.test(hinweise[0])) {
+  if (hinweise.length && !/Sie bleiben gespeichert/.test(hinweise[0])) {
     fehler.push('der Import-Hinweis sagt nicht, dass nichts verlorengeht');
   }
   return fehler;

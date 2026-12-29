@@ -736,6 +736,130 @@
           }
         }
       }
+    },
+    "outputStructure": {
+      "description": "What a screen reader is told about the parts of a PDF (PDF/UA-1, ISO 14289-1): the structure type of ISO 32000-1, 14.8.4, per part, and the key of the text that stands for a picture. Names from fixed lists, never a wording. The level of a heading follows from its depth on the sheet, so no level is skipped.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "headings",
+        "blocks",
+        "alternatives"
+      ],
+      "properties": {
+        "headings": {
+          "const": [
+            "H1",
+            "H2",
+            "H3",
+            "H4",
+            "H5",
+            "H6"
+          ]
+        },
+        "blocks": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "root",
+            "group",
+            "paragraph",
+            "list",
+            "item",
+            "itemSign",
+            "itemText",
+            "table",
+            "row",
+            "head",
+            "cell",
+            "image",
+            "part"
+          ],
+          "properties": {
+            "root": {
+              "const": "Document"
+            },
+            "group": {
+              "enum": [
+                "Sect",
+                "Div",
+                "Art",
+                "Part"
+              ]
+            },
+            "paragraph": {
+              "const": "P"
+            },
+            "list": {
+              "const": "L"
+            },
+            "item": {
+              "const": "LI"
+            },
+            "itemSign": {
+              "const": "Lbl"
+            },
+            "itemText": {
+              "const": "LBody"
+            },
+            "table": {
+              "const": "Table"
+            },
+            "row": {
+              "const": "TR"
+            },
+            "head": {
+              "const": "TH"
+            },
+            "cell": {
+              "const": "TD"
+            },
+            "image": {
+              "const": "Figure"
+            },
+            "part": {
+              "const": "Span"
+            }
+          }
+        },
+        "alternatives": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "code",
+            "boxes"
+          ],
+          "properties": {
+            "code": {
+              "type": "string",
+              "pattern": "^[a-z][A-Za-z0-9]*$"
+            },
+            "boxes": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "empty",
+                "check",
+                "cross"
+              ],
+              "properties": {
+                "empty": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9]*$"
+                },
+                "check": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9]*$"
+                },
+                "cross": {
+                  "type": "string",
+                  "pattern": "^[a-z][A-Za-z0-9]*$"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "properties": {
@@ -851,6 +975,25 @@
                 "$ref": "#/$defs/cardSheet"
               }
             }
+          }
+        }
+      }
+    },
+    {
+      "if": {
+        "required": [
+          "inhalt"
+        ],
+        "properties": {
+          "inhalt": {
+            "const": "output-structure"
+          }
+        }
+      },
+      "then": {
+        "properties": {
+          "eintraege": {
+            "$ref": "#/$defs/outputStructure"
           }
         }
       }

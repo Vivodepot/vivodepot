@@ -728,7 +728,7 @@ const TEXT_FOR_NUMBER = null;
       v.forEach(function (e) {
         var li = document.createElement('li');
         li.textContent = artText(e.art) + e.adresse + (e.bis ? ' · ' + satz('liste-bis', { datum: new Date(e.bis).toLocaleDateString(K.gebietsschema) }) : '');
-        var k = document.createElement('button'); k.type = 'button'; k.textContent = satz('liste-zurueck');
+        var k = document.createElement('button'); k.type = 'button'; k.className = 'vd-knopf--neben'; k.textContent = satz('liste-zurueck');
         k.onclick = function () { zuruecknehmen(e.adresse).then(verzeichnisZeigen, function (x) { fehler(x && x.message || 'unbekannt'); }); };
         li.appendChild(k); ul.appendChild(li);
       });
@@ -736,7 +736,7 @@ const TEXT_FOR_NUMBER = null;
       ausOrdner.filter(function (a) { return da.indexOf(a) < 0; }).forEach(function (a) {
         var li = document.createElement('li');
         li.textContent = a.slice(a.lastIndexOf('/') + 1);   // nur der Name, nie HTML aus der Liste
-        var k = document.createElement('button'); k.type = 'button'; k.textContent = satz('liste-zurueck');
+        var k = document.createElement('button'); k.type = 'button'; k.className = 'vd-knopf--neben'; k.textContent = satz('liste-zurueck');
         k.onclick = function () { zuruecknehmenImOrdner(a).then(verzeichnisZeigen, function (x) { fehler(x && x.message || 'unbekannt'); }); };
         li.appendChild(k); ul.appendChild(li);
       });

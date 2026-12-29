@@ -36,7 +36,7 @@ gleichlaufProben({
       logo: 'data:image/png;base64,' + 'A'.repeat(273066 - 22) })],
     ['Modell white-label', mit({ modell: 'white-label' })],
     ['Modell branding', mit({ modell: 'branding' })],
-    ['mit Einlass-Marken', mit({ appVersion: 'v1', ungeprueft: false, eingelassenAm: '2026-09-26T00:00:00Z',
+    ['mit Einlass-Marken', mit({ appVersion: 1, ungeprueft: false, eingelassenAm: '2026-09-26T00:00:00Z',
       anbieterId: 'a', anbieterIdGeprueft: true })],    ['v2 nur Profil', v2({ '--radius-karte': '20px', '--label-schreibung': 'none' })],
     ['v2 Profil neben Farbe und Name, mit Nacht', mit({ moduleVersion: 2, name: 'Musterverein', erscheinung: { tokens: {
       basis: { '--ink': '#111111', '--cream': '#fafafa', '--shadow-soft': '0 1px 2px rgba(0,0,0,.06)' },

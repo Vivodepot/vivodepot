@@ -551,6 +551,7 @@ function main(argv) {
   const fassung = _arg(argv, '--fassung');
   const produktText = fs.readFileSync(produkt, 'utf8');
   require('./lib/erscheinungsbild-zustand.js').keinGeruest(produktText, 'demo-bauen');   // v894: nie das nackte Gerüst
+  require('./lib/area-texts-covered.js').stopUnlessAppCovered(produkt, 'demo-bauen, keine Demo gebaut');   // the given file itself, whatever state it comes from
   const lesenText = require('./lib/lese-fertigen.js').leseFertigen(fs.readFileSync(lesen, 'utf8'));   // mit ihren Modulen, wie ausgeliefert
   lesenOhneProTexte(lesenText, lesen);
   const sz = szenarioLaden(name);

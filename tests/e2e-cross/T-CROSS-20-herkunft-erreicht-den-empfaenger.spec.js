@@ -117,14 +117,14 @@ test.describe('T-CROSS-20 die Herkunft eines Moduls übersteht die Datei', () =>
     await H.lesen.dateiOeffnen(b, datei, PW);
     const marke = b.locator('#herkunft-marke');
     await expect(marke).toBeVisible();
-    await expect(marke).toContainText('ganz aus Vivodepot selbst');
+    await expect(marke).toContainText('Keine Erweiterungen enthalten');
 
     // Rot-Beweis: ohne gezeichnetes Manifest kennt die Lese-App die Module von heute nicht und sagt den Satz mit den Erweiterungen.
     const c = await ctxB.newPage();
     await H.lesen.oeffnen(c);
     await H.lesen.dateiOeffnen(c, datei, PW);
     await expect(c.locator('#herkunft-marke')).toContainText('stammt aus eingelassenen Erweiterungen');
-    await expect(c.locator('#herkunft-marke')).not.toContainText('ganz aus Vivodepot selbst');
+    await expect(c.locator('#herkunft-marke')).not.toContainText('Keine Erweiterungen enthalten');
     await ctxB.close();
   });
 });

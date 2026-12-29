@@ -1,0 +1,522 @@
+<script id="erscheinungsbild">
+/* AB_WERK_ERSCHEINUNGSBILD_PRODUKT:BEGIN */
+const AB_WERK_ERSCHEINUNGSBILD_PRODUKT = null;
+/* AB_WERK_ERSCHEINUNGSBILD_PRODUKT:END */
+/* ERSCHEINUNGSBILD_REGELN — die Schutzregeln des Gerüsts als Daten, reines JSON zwischen `Object.freeze(` und `);`. In der
+   Quelldatei leer: der Bau setzt sie vom festen Pfad ein (tools/lib/ab-werk-listen.js), nie aus einem Rezept, einem Depot oder dem Modul,
+   das sie prüfen. Ohne Regeln wird kein Erscheinungsbild angenommen.
+   produktTextErzeugen liest genau diese Form (JSON.parse, keine Ausführung) — nicht umformatieren, ohne dort nachzusehen.
+     schluessel   die einzigen Modul-Schlüssel; jeder andere wird abgewiesen
+     ebenen       Ebene → Selektor, unter dem ihre Werte gelten
+     token        die Namen, die ein Erscheinungsbild setzen darf — das Vokabular des Gerüsts. Gleich der Menge, die
+                  „heute“ setzt (tests/erscheinungsbild-pruefung.test.js): ein neuer Name braucht einen Ab-Werk-Wert.
+     geschuetzt   nie aus einem Modul: Laufzeit-Überschreibung bzw. eigener Schreibweg (= DESIGN_TOKEN_RESERVIERT)
+     kontrast     Text auf Fläche, je Ebene mindestens `kontrastMindest` (WCAG 1.4.3). Die Paare halten heute in allen drei
+                  Ebenen; ein Paar, dessen Farbe sich nicht zu #rrggbb auflösen lässt, ist ein Verstoß, kein Durchwinken.
+     schriftMindestPx  jede --fs-*-Größe in px/rem (16 px je rem); em/% sind relativ und werden nicht gemessen
+     mindestPx    feste Untergrenzen: Fließtext, Zielgröße (WCAG 2.5.8), Fokusbreite (WCAG 2.4.13)
+     pflicht      LAYOUT_PFLICHT (W3, U2-ADR-473): die Bausteine, die jede Layout-Beschreibung tragen muss, weil ein Mensch sie
+                  in jeder Lage braucht (Notfall, Hilfe, Ausgang, Bedienhilfen, Sicherungsanzeige, Warnungen, Herkunft). Fehlt
+                  einer, ist das der Fund `pflicht-fehlt`, nicht bloß `baustein-fehlt`.
+     layout       das Vokabular der Layout-Beschreibung (W3): `faecher` (die festen Fächer des Gerüsts), `bausteine` (je Baustein
+                  die Fächer, in denen er stehen darf, und je Fach seine Formen; [] = ohne Form), `parameter` (je Name die
+                  erlaubten Werte, der erste ist die Vorgabe) und `optional` (Bausteine, die fehlen dürfen). Jeder andere
+                  Baustein steht genau einmal — eine Beschreibung kann umstellen, aber keinen Weg verlieren.
+     schrift*     der Abschnitt `schriften` (v896): eingebettete OFL-Schriften als Dateien des Moduls — WOFF2 für den Bildschirm,
+                  TTF mit `pdf: true` für jsPDF. Erlaubte Lizenzen, Obergrenze je Schnitt und gesamt (Bytes nach dem Dekodieren).
+     pdfPflicht   die Zeichen, die die Ab-Werk-Inter als PDF-Schrift tragen muss (Bereiche minus Lücken plus Einzelne) — dieselbe Menge,
+                  die die PDF-Inter bis v895 zusagte (PDF_INTER_*). Der Bau prüft sie; ohne PDF-Schrift baut kein Produkt. Eine
+                  Profilschrift braucht nur die Latein-Grunddeckung (tools/lib/produkt-text-erzeugen.js, PDF_PROFIL_LATEIN).
+     stil*        der Abschnitt `stil` (Lesart B, 02.10.2026; Auflagen der Gegenlesung): CSS-Text je Teil. Erlaubte At-Regeln, erlaubte url(-
+                  Anfänge, die Zeichen, die `content:` tragen darf (keine Buchstaben, kein erfundener Text), und das Muster der
+                  geschützten Selektoren — die gehören ins Schutz-CSS des Gerüsts (dem style-Element „schutz-stil"), nie in ein Modul.
+     schutzElemente / ueberdeckenErlaubt   die Laufzeitprobe (Auflage der Gegenlesung 4): diese Elemente müssen sichtbar, deckend, nicht
+                  überdeckt (außer von einem Dialog, Menü oder Hinweis) und lesbar sein, sonst fällt der Kern auf den
+                  Browser-Standard plus Schutz zurück. Die drei Ebenen der Vorführung (#vorfuehrung-schleife, -wechsel, -warnung)
+                  sind Kern-Container wie #overlay und #hilfe-overlay und dürfen überdecken, aber nur unter html.vorfuehrung; im
+                  Normalmodus gilt jede Überdeckung (Browser-Spec zum Schutz, Vorführung). Das Menü am schmalen
+                  Bildschirm (Seitenleiste als Schublade und ihr Hintergrund) darf überdecken, aber nur solange es offen ist
+                  (html.menue-auf); sonst fiel die ganze Anwendung beim Öffnen des Menüs über der Notfall-Ansicht zurück
+                  (Browser-Spec zum Menü). Die untere Tableiste am Handy (#bottom-tabs) gehört zum Rahmen
+                  der App und darf überdecken, aber nur in Leistenform (`leistenform`): unten bündig und höchstens `hoechstPx` bzw.
+                  `hoechstAnteil` der Fensterhöhe hoch, der kleinere Wert zählt. Zieht ein Modul sie größer, gilt die Überlagerung wieder
+                  (Browser-Spec zur Tableiste). Weitere Container nur mit eigener Begründung. */
+/* ERSCHEINUNGSBILD-REGELN:BEGIN — in der Quelldatei leer; vom Bau gefüllt aus tools/ab-werk-listen-modul.json (erscheinungsbildRegeln) */
+const ERSCHEINUNGSBILD_REGELN = Object.freeze({
+});
+/* Ende ERSCHEINUNGSBILD_REGELN */
+/* ERSCHEINUNGSBILD-REGELN:END */
+const _EB_WERT_ZEICHEN = /^[#a-zA-Z0-9 .,%()'"+\-*\/]{1,300}$/;
+const _EB_WERT_VERBOTEN = /url\(|expression\(|image-set\(|attr\(|\/\*|@|!|\\|[;{}<>]/i;
+function _ebAufloesen(wert, tokens, tiefe) {
+  if ((tiefe || 0) > 12) return null;
+  let offen = false;
+  const aus = wert.replace(/var\(\s*(--[a-z0-9-]+)\s*(?:,([^()]*(?:\([^()]*\))?[^()]*))?\)/g, function (_, name, rueckfall) {
+    if (Object.prototype.hasOwnProperty.call(tokens, name)) return _ebAufloesen(tokens[name], tokens, (tiefe || 0) + 1) || (offen = true, '');
+    if (rueckfall !== undefined) return _ebAufloesen(rueckfall.trim(), tokens, (tiefe || 0) + 1) || (offen = true, '');
+    offen = true; return '';
+  });
+  return offen ? null : aus.trim();
+}
+function _ebHex(wert) {
+  if (typeof wert !== 'string') return null;
+  const w = wert.trim();
+  if (/^#[0-9a-fA-F]{6}$/.test(w)) return w.toLowerCase();
+  if (/^#[0-9a-fA-F]{3}$/.test(w)) return ('#' + w[1] + w[1] + w[2] + w[2] + w[3] + w[3]).toLowerCase();
+  return null;
+}
+function _ebLeuchtdichte(hex) {
+  const k = [1, 3, 5].map(function (i) {
+    const c = parseInt(hex.slice(i, i + 2), 16) / 255;
+    return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
+  });
+  return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2];
+}
+function _ebKontrast(a, b) {
+  const x = _ebLeuchtdichte(a), y = _ebLeuchtdichte(b);
+  return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05);
+}
+function _ebPx(wert) {
+  const m = /^(-?[0-9]+(?:\.[0-9]+)?)(px|rem)$/.exec(String(wert).trim());
+  if (!m) return null;
+  return m[2] === 'rem' ? parseFloat(m[1]) * 16 : parseFloat(m[1]);
+}
+/* SCHRIFTEN IM MODUL (v896, U2-ADR-473). Das Gerüst trägt keine Schrift; ein Erscheinungsbild bringt seine Schriften als Dateien
+   mit (`schriften[]`): WOFF2 für den Bildschirm (FontFace), TTF mit `pdf: true` für jsPDF. HIER nur die FORM (Felder, Lizenz,
+   Signatur-Anfang, Größe aus der base64-Länge) und das Anwenden. Die Tiefenprüfung (Bytes dekodiert, WOFF2-Längenfeld, TTF-fsType,
+   cmap) steht im Hauptskript (_ebSchriftenTiefePruefen) — dort ist sie testbar und für die PDF-Schrift erreichbar; der Bau fährt
+   beide Teile aus dem Kerntext (tools/lib/schriften-pruefen.js). Keine Wert-Zeichenkette außerhalb der Region (tests/erscheinungsbild-waechter.test.js).
+   K10a, 17.12.2026: `ergaenzung: true` macht den Schnitt zur Ergänzungsschrift — er wird im PDF nur für die Textläufe gesetzt, die
+   die gewählte Schrift nicht trägt (Rückfallkette im Hauptskript, _PDF_ERGAENZUNGEN), nie für das ganze Dokument. `schriftsysteme`
+   nennt die Schriftsysteme des Schnitts als Kennungen nach ISO 15924 (vier Buchstaben, der erste groß); der Kern liest daraus keinen
+   Wert, die Rolle steht allein in `ergaenzung`. */
+const _EB_SCHRIFT_FELDER = Object.freeze(['familie', 'gewicht', 'stil', 'woff2', 'ttf', 'pdf', 'lizenz', 'quelle', 'schriftsysteme', 'ergaenzung']);
+function _ebB64Laenge(s) {
+  const ende = s.length && s.charCodeAt(s.length - 1) === 61 ? (s.length > 1 && s.charCodeAt(s.length - 2) === 61 ? 2 : 1) : 0;
+  return s.length / 4 * 3 - ende;
+}
+/* Prüft die Form von `schriften[]`. Liefert die Funde [{ schluessel: Index oder null, grund }] — leer = gültig. */
+function _ebSchriftenFormPruefen(liste, R) {
+  const funde = [];
+  if (!Array.isArray(liste) || !liste.length) return [{ schluessel: null, grund: 'schriften-keine-liste' }];
+  const gesehen = {};
+  let gesamt = 0;
+  liste.forEach(function (e, i) {
+    const f = function (g) { funde.push({ schluessel: i, grund: g }); };
+    if (!e || typeof e !== 'object' || Array.isArray(e)) return f('schrift-form');
+    if (Object.keys(e).some(function (k) { return _EB_SCHRIFT_FELDER.indexOf(k) < 0; })) return f('schrift-form');
+    if (typeof e.familie !== 'string' || !/^[A-Za-z0-9][A-Za-z0-9 -]{0,47}$/.test(e.familie)) return f('schrift-form');
+    const g = e.gewicht;
+    const gOk = (typeof g === 'number' && g >= 100 && g <= 900 && g % 100 === 0)
+      || (typeof g === 'string' && /^[1-9]00 [1-9]00$/.test(g) && Number(g.slice(0, 3)) < Number(g.slice(4)));
+    if (!gOk || (e.stil !== 'normal' && e.stil !== 'italic')) return f('schrift-form');
+    if (typeof e.quelle !== 'string' || !/^https:\/\/\S{1,290}$/.test(e.quelle)) return f('schrift-form');
+    if (typeof e.lizenz !== 'string' || !(R.schriftLizenzen || []).includes(e.lizenz.toLowerCase())) return f('schrift-lizenz');
+    const ss = e.schriftsysteme;
+    if (ss !== undefined && (!Array.isArray(ss) || !ss.length || ss.length > 16
+      || ss.some(function (k, j) { return typeof k !== 'string' || !/^[A-Z][a-z]{3}$/.test(k) || ss.indexOf(k) !== j; }))) return f('schrift-form');
+    if (e.ergaenzung !== undefined && e.ergaenzung !== true) return f('schrift-form');
+    const istTtf = e.ttf !== undefined, istWoff2 = e.woff2 !== undefined;
+    if (istTtf === istWoff2 || istTtf !== (e.pdf === true) || (e.pdf !== undefined && e.pdf !== true)) return f('schrift-form');
+    const s = istTtf ? e.ttf : e.woff2;
+    if (typeof s !== 'string' || s.length % 4 || !/^[A-Za-z0-9+/]+={0,2}$/.test(s)) return f(istTtf ? 'schrift-kein-ttf' : 'schrift-kein-woff2');
+    // Signatur am Anfang des base64-Texts: wOF2 = d09GMg, TrueType 0x00010000 = AAEAAA.
+    if (istWoff2 && !/^d09GMg/.test(s)) return f('schrift-kein-woff2');
+    if (istTtf && !/^AAEAAA/.test(s)) return f('schrift-kein-ttf');   // exakt: base64 unterscheidet Groß und Klein
+    const n = _ebB64Laenge(s);
+    if (!(n <= R.schriftenMaxBytesJeSchnitt)) return f('schrift-zu-gross');
+    gesamt += n;
+    const schl = [e.familie.toLowerCase(), e.stil, String(e.gewicht), istTtf ? 'pdf' : 'bild'].join('|');
+    if (gesehen[schl]) return f('schrift-doppelt');
+    gesehen[schl] = true;
+  });
+  if (!(gesamt <= R.schriftenMaxBytesGesamt)) funde.push({ schluessel: null, grund: 'schriften-zu-gross' });
+  return funde;
+}
+/* Registriert die Bildschirm-Schriften (WOFF2) eines geprüften Erscheinungsbilds als FontFace. Ohne FontFace/atob (sehr alte
+   Browser, Node) bleibt es beim Schriftstapel des Moduls und damit beim Browser-Standard. */
+function _ebSchriftenAnwenden(liste, doc) {
+  if (!Array.isArray(liste) || typeof FontFace !== 'function' || typeof atob !== 'function' || !doc || !doc.fonts) return 0;
+  let n = 0;
+  for (const s of liste) {
+    if (!s.woff2) continue;
+    try {
+      const f = new FontFace(s.familie, Uint8Array.from(atob(s.woff2), function (c) { return c.charCodeAt(0); }), { weight: String(s.gewicht), style: s.stil, display: 'swap' });
+      doc.fonts.add(f);
+      if (typeof f.load === 'function') f.load().catch(function () {});
+      n++;
+    } catch (e) { /* eine unlesbare Schrift kostet nur sich */ }
+  }
+  return n;
+}
+/* Prüft ein Erscheinungsbild-Modul gegen ERSCHEINUNGSBILD_REGELN. Reine Funktion, kein DOM (läuft auch in Node). Liefert
+   { gueltig, ebenen, verworfene, verstoesse }: `verworfene` sind Einträge, die die Form nicht erfüllen (Schlüssel, Name,
+   Grammatik), `verstoesse` die Schutzregeln. Gültig ist ein Modul nur ohne beides — kein Teil-Anwenden. */
+function erscheinungsbildPruefen(modul, regeln) {
+  const R = regeln || ERSCHEINUNGSBILD_REGELN;
+  const verworfene = [], verstoesse = [];
+  if (!R || !Array.isArray(R.token) || !Array.isArray(R.geschuetzt) || !R.ebenen) return { gueltig: false, grund: 'keine-regeln', ebenen: null, verworfene, verstoesse };
+  if (modul === null || modul === undefined) return { gueltig: false, grund: 'kein-modul', ebenen: null, verworfene, verstoesse };
+  if (typeof modul !== 'object' || Array.isArray(modul)) return { gueltig: false, grund: 'kein-objekt', ebenen: null, verworfene, verstoesse };
+  for (const s of Object.keys(modul)) if (R.schluessel.indexOf(s) < 0) verworfene.push({ ebene: null, schluessel: s, grund: 'unbekannter-schluessel' });
+  /* Signatur der Anwendung (17.12.2026: Module an der eigenen Signatur erkennen): R.modulTyp nennt den Typ der prüfenden Anwendung,
+     ohne Angabe „erscheinungsbild“ (Haupt-App); Lese-App und Studio prüfen ihren eigenen Typ. */
+  if (modul.modulTyp !== (R.modulTyp || 'erscheinungsbild')) verworfene.push({ ebene: null, schluessel: 'modulTyp', grund: 'falscher-modultyp' });
+  /* `layout` (Entscheidung vom 02.10.2026): die Layout-Beschreibung eines Profils gehört ins Erscheinungsbild. Geprüft gegen
+     R.layout und R.pflicht (W3, LAYOUT_PFLICHT); ein leeres Objekt heißt „keine Beschreibung" — dann gilt die Bauform des Gerüsts. */
+  if (modul.layout !== undefined) for (const f of _ebLayoutPruefen(modul.layout, R)) verworfene.push(f);
+  const bekannt = function (n) { return R.token.indexOf(n) >= 0 || R.geschuetzt.indexOf(n) >= 0; };
+  const ebenen = {};
+  for (const ebene of Object.keys(R.ebenen)) {
+    const roh = modul[ebene];
+    ebenen[ebene] = {};
+    if (roh === undefined && ebene !== 'basis') continue;
+    if (!roh || typeof roh !== 'object' || Array.isArray(roh)) { verworfene.push({ ebene, schluessel: null, grund: 'ebene-kein-objekt' }); continue; }
+    for (const name of Object.keys(roh)) {
+      const wert = roh[name];
+      if (R.geschuetzt.indexOf(name) >= 0) { verworfene.push({ ebene, schluessel: name, grund: 'geschuetzt' }); continue; }
+      if (R.token.indexOf(name) < 0) { verworfene.push({ ebene, schluessel: name, grund: 'unbekannt' }); continue; }
+      if (typeof wert !== 'string' || !_EB_WERT_ZEICHEN.test(wert) || _EB_WERT_VERBOTEN.test(wert)) { verworfene.push({ ebene, schluessel: name, grund: 'grammatik' }); continue; }
+      const verweise = wert.match(/var\(\s*--[a-z0-9-]+/g) || [];
+      if (!verweise.every(function (v) { return bekannt(v.replace(/^var\(\s*/, '')); })) { verworfene.push({ ebene, schluessel: name, grund: 'unbekannter-verweis' }); continue; }
+      ebenen[ebene][name] = wert;
+    }
+  }
+  if (!Object.keys(ebenen.basis).length) verworfene.push({ ebene: 'basis', schluessel: null, grund: 'basis-leer' });
+  const stil = {};
+  if (modul.stil !== undefined) {
+    if (!modul.stil || typeof modul.stil !== 'object' || Array.isArray(modul.stil)) verworfene.push({ ebene: 'stil', schluessel: null, grund: 'stil-kein-objekt' });
+    else for (const teil of Object.keys(modul.stil)) {
+      const funde = _ebStilPruefen(teil, modul.stil[teil], R);
+      for (const g of funde) verworfene.push({ ebene: 'stil', schluessel: teil, grund: g });
+      if (!funde.length) stil[teil] = modul.stil[teil];
+    }
+  }
+  if (modul.schriften !== undefined) for (const fund of _ebSchriftenFormPruefen(modul.schriften, R)) verworfene.push({ ebene: 'schriften', schluessel: fund.schluessel, grund: fund.grund });
+  for (const ebene of Object.keys(R.ebenen)) {
+    const t = Object.assign({}, ebenen.basis, ebene === 'basis' ? {} : ebenen[ebene]);
+    for (const paar of R.kontrast) {
+      const a = _ebHex(_ebAufloesen(t[paar[0]] || '', t)), b = _ebHex(_ebAufloesen(t[paar[1]] || '', t));
+      if (!a || !b) { verstoesse.push({ regel: 'kontrast-unbestimmbar', ebene, schluessel: paar[0] + '/' + paar[1] }); continue; }
+      const k = _ebKontrast(a, b);
+      if (k < R.kontrastMindest) verstoesse.push({ regel: 'kontrast', ebene, schluessel: paar[0] + '/' + paar[1], wert: Number(k.toFixed(2)) });
+    }
+    for (const name of Object.keys(t)) {
+      const grenze = Object.prototype.hasOwnProperty.call(R.mindestPx, name) ? R.mindestPx[name]
+        : (name.indexOf('--fs-') === 0 ? R.schriftMindestPx : null);
+      if (grenze === null) continue;
+      const aufgeloest = _ebAufloesen(t[name], t);
+      if (aufgeloest === null) { verstoesse.push({ regel: 'groesse-unbestimmbar', ebene, schluessel: name }); continue; }
+      const px = _ebPx(aufgeloest);
+      if (px !== null && px < grenze) verstoesse.push({ regel: 'mindestgroesse', ebene, schluessel: name, wert: px });
+    }
+  }
+  const gueltig = !verworfene.length && !verstoesse.length;
+  return { gueltig, grund: gueltig ? null : 'verstoss', ebenen: gueltig ? ebenen : null, stil: gueltig ? stil : null,
+    schriften: gueltig && Array.isArray(modul.schriften) ? modul.schriften : null,
+    pdf: (gueltig && modul.pdf) || null, farbwerte: (gueltig && modul.farbwerte) || null,
+    zeichen: (gueltig && modul.zeichen) || null, symbols: (gueltig && modul.symbols) || null,
+    glyphs: (gueltig && modul.glyphs) || null, measures: (gueltig && modul.measures) || null, verworfene, verstoesse };
+}
+/* Die Layout-Beschreibung (W3, U2-ADR-473) gegen R.layout und R.pflicht. Reine Funktion; liefert die Funde in der Form der
+   `verworfene` ({ ebene: 'layout', schluessel, grund }), leer = gültig. Der Bauweg führt dieselbe Funktion
+   (tools/lib/produkt-text-erzeugen.js); tests/erscheinungsbild-pruefung.test.js hält beide am selben Satz von Fällen gleich.
+   Form: { faecher: { <fach>: [{ baustein, form? }, …] }, <parameter>: <wert> }. */
+function _ebLayoutPruefen(layout, R) {
+  const L = R.layout, funde = [];
+  const fund = function (schluessel, grund) { funde.push({ ebene: 'layout', schluessel: schluessel, grund: grund }); };
+  const objekt = function (o) { return !!o && typeof o === 'object' && !Array.isArray(o); };
+  const eigen = function (o, k) { return Object.prototype.hasOwnProperty.call(o, k); };
+  if (!objekt(layout)) { fund(null, 'layout-kein-objekt'); return funde; }
+  if (!Object.keys(layout).length) return funde;
+  for (const k of Object.keys(layout)) {
+    if (k === 'faecher') continue;
+    if (!eigen(L.parameter, k)) fund(k, 'layout-schluessel-unbekannt');
+    else if (L.parameter[k].indexOf(layout[k]) < 0) fund(k, 'parameter-unbekannt');
+  }
+  if (!objekt(layout.faecher)) { fund('faecher', 'faecher-kein-objekt'); return funde; }
+  const gezaehlt = {};
+  for (const fach of Object.keys(layout.faecher)) {
+    if (L.faecher.indexOf(fach) < 0) { fund(fach, 'fach-unbekannt'); continue; }
+    const liste = layout.faecher[fach];
+    if (!Array.isArray(liste)) { fund(fach, 'fach-keine-liste'); continue; }
+    for (const e of liste) {
+      if (!objekt(e) || typeof e.baustein !== 'string') { fund(fach, 'eintrag-kein-objekt'); continue; }
+      if (Object.keys(e).some(function (k) { return k !== 'baustein' && k !== 'form'; })) fund(e.baustein, 'eintrag-schluessel-unbekannt');
+      if (!eigen(L.bausteine, e.baustein)) { fund(e.baustein, 'baustein-unbekannt'); continue; }
+      const def = L.bausteine[e.baustein];
+      gezaehlt[e.baustein] = (gezaehlt[e.baustein] || 0) + 1;
+      if (gezaehlt[e.baustein] === 2) fund(e.baustein, 'baustein-doppelt');
+      if (!eigen(def, fach)) { fund(e.baustein, 'baustein-falsches-fach'); continue; }
+      const formen = def[fach];
+      if (formen.length ? formen.indexOf(e.form === undefined ? formen[0] : e.form) < 0 : e.form !== undefined) fund(e.baustein, 'form-unbekannt');
+    }
+  }
+  for (const name of Object.keys(L.bausteine)) {
+    if (gezaehlt[name] || L.optional.indexOf(name) >= 0) continue;
+    fund(name, R.pflicht.indexOf(name) >= 0 ? 'pflicht-fehlt' : 'baustein-fehlt');
+  }
+  return funde;
+}
+/* Die Grammatik eines `stil`-Teils (Lesart B, Auflagen der Gegenlesung 1–3). Liefert die Gründe, leer = gültig. Kommentare kommen nicht vor:
+   tools/erscheinungsbild-modul.js streicht sie beim Bau. */
+function _ebStilPruefen(teil, text, R) {
+  const g = [];
+  if (!/^[a-z][a-z0-9-]{0,40}$/.test(teil)) g.push('stil-teilname');
+  if (typeof text !== 'string' || text.length > 600000) { g.push('stil-kein-text'); return g; }
+  if (/<|\\|!important|expression\(|behavior\s*:|-moz-binding|javascript:|\/\*/i.test(text)) g.push('stil-verboten');
+  const at = text.match(/@[a-zA-Z-]+/g) || [];
+  if (!at.every(function (a) { return R.stilAtRegeln.indexOf(a.slice(1).toLowerCase()) >= 0; })) g.push('stil-at-regel');
+  const urls = text.match(/url\(\s*["']?[^"')\s]*/gi) || [];
+  if (!urls.every(function (u) { const ziel = u.replace(/^url\(\s*["']?/i, ''); return R.stilUrlErlaubt.some(function (p) { return ziel.indexOf(p) === 0; }); })) g.push('stil-url');
+  const inhalte = text.match(/(^|[;{\s])content\s*:[^;}]*/g) || [];
+  if (!inhalte.every(function (c) {
+    const w = c.replace(/^[;{\s]*content\s*:/, '').trim();
+    if (/^(none|normal|counters?\([^)]*\))$/.test(w)) return true;
+    const m = /^(["'])([^"']*)\1$/.exec(w);
+    return !!m && Array.from(m[2]).every(function (z) { return R.inhaltZeichen.indexOf(z) >= 0; });
+  })) g.push('stil-content');
+  let tiefe = 0, start = 0;
+  const muster = new RegExp(R.geschuetztMuster, 'i');
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (c === '{') {
+      const sel = text.slice(start, i).trim();
+      if (sel && sel[0] !== '@' && !/^(from|to|[0-9.]+%)(\s*,\s*(from|to|[0-9.]+%))*$/.test(sel)
+        && sel.split(',').some(function (x) { return muster.test(x.trim().replace(/\s+/g, ' ')); })) { if (g.indexOf('stil-geschuetzt') < 0) g.push('stil-geschuetzt'); }
+      tiefe++; start = i + 1;
+    } else if (c === '}') { tiefe--; start = i + 1; if (tiefe < 0) break; }
+    else if (c === ';') start = i + 1;
+  }
+  if (tiefe !== 0) g.push('stil-klammern');
+  return g;
+}
+function erscheinungsbildCss(geprueft, regeln) {
+  const R = regeln || ERSCHEINUNGSBILD_REGELN;
+  if (!geprueft || !geprueft.gueltig) return '';
+  return Object.keys(R.ebenen).map(function (ebene) {
+    const t = geprueft.ebenen[ebene];
+    const zeilen = Object.keys(t).map(function (n) { return n + ':' + t[n]; });
+    return zeilen.length ? R.ebenen[ebene] + '{' + zeilen.join(';') + '}' : '';
+  }).join('') + Object.keys(geprueft.stil || {}).map(function (teil) { return geprueft.stil[teil]; }).join('\n');
+}
+/* Die Regeln eines Stylesheet-Texts auf oberster Ebene (für den Rückfall über insertRule). */
+function _ebRegelnOben(css) {
+  const raus = []; let tiefe = 0, start = 0;
+  for (let i = 0; i < css.length; i++) {
+    if (css[i] === '{') tiefe++;
+    else if (css[i] === '}' && --tiefe === 0) { raus.push(css.slice(start, i + 1).trim()); start = i + 1; }
+  }
+  return raus.filter(Boolean);
+}
+/* Angewandt in zwei Blättern (Auflage der Gegenlesung 2): das Erscheinungsbild (Token-Ebenen + `stil`), danach das Schutz-CSS als LETZTES
+   Blatt — eine Kopie des Texts aus dem style-Element „schutz-stil", das ohnehin im Dokument wirkt; als letztes konstruiertes Blatt
+   steht es auch in der Reihenfolge hinter dem Modul. Rückfall ohne konstruierte Stylesheets (Safari vor 16.4): insertRule in
+   das Gerüst-Stylesheet (CSSOM, kein neues Element); das Schutz-CSS steht dann im Dokument dahinter. */
+let _ebModulBlatt = null;
+function erscheinungsbildAnwenden(geprueft, doc) {
+  if (!geprueft || !geprueft.gueltig || !doc) return false;
+  // Ohne CSSOM (kein CSSRule: Node, ein DOM-Stub) wird nichts angewandt und nichts vorgetäuscht — geprüft ist das Modul trotzdem
+  // (ERSCHEINUNGSBILD). Jeder Browser, der ein Stylesheet trägt, kennt CSSRule.
+  if (typeof CSSRule === 'undefined') return false;
+  _ebSchriftenAnwenden(geprueft.schriften, doc);
+  const css = erscheinungsbildCss(geprueft);
+  const schutzEl = doc.getElementById && doc.getElementById('schutz-stil');
+  // Ohne Schutz-CSS (nacktes Gerüst) wird kein Modul angewandt: die Browser-Vorgabe zeigt Notfall und Warnungen, ein ungeschütztes Modul könnte sie verbergen.
+  if (schutzEl && !String(schutzEl.textContent || '').trim()) return false;
+  try {
+    if (typeof CSSStyleSheet === 'function' && 'adoptedStyleSheets' in doc) {
+      _ebModulBlatt = new CSSStyleSheet();
+      _ebModulBlatt.replaceSync(css);
+      const schutz = new CSSStyleSheet();
+      schutz.replaceSync(schutzEl ? schutzEl.textContent : '');
+      doc.adoptedStyleSheets = doc.adoptedStyleSheets.concat([_ebModulBlatt, schutz]);
+      return true;
+    }
+  } catch (e) { _ebModulBlatt = null; }
+  const ziel = doc.getElementById && doc.getElementById('design-system');
+  if (!ziel || !ziel.sheet) return false;
+  for (const regel of _ebRegelnOben(css)) { try { ziel.sheet.insertRule(regel, ziel.sheet.cssRules.length); } catch (e) { /* eine unlesbare Regel kostet nur sich */ } }
+  _ebModulBlatt = ziel.sheet;
+  return true;
+}
+/* LAUFZEITPROBE (Auflage der Gegenlesung 4): an den geschützten Elementen, die gerade gezeigt werden — sichtbar, deckend, nicht überdeckt
+   (außer von Dialog, Menü, Hinweis), Schrift lesbar (Kontrast ≥ 4,5:1 gegen den ersten deckenden Grund). Bei einem Verstoß fällt
+   der Kern auf Browser-Standard plus Schutz zurück: das Modulblatt geht, <html data-erscheinungsbild="rueckfall">, Meldung in der
+   Konsole und in ERSCHEINUNGSBILD_RUECKFALL. Läuft nach dem Laden und nach Änderungen am Dokument, gebündelt. */
+let ERSCHEINUNGSBILD_RUECKFALL = null;
+/* Eine berechnete CSS-Farbe als [r, g, b, a] in sRGB (r/g/b 0–255, a 0–1) — oder null, nie geratene Zahlen.
+   Befund 04.10.2026: die frühere Fassung zog aus dem Text nur die Zahlen und nahm sie als 0–255. `color-mix(…)` liefert der Browser
+   aber als `color(srgb 0.85 0.83 0.89)` (0–1): der Grund galt als fast Schwarz — falscher Rückfall bei dunklem Text auf hellem
+   Grund, falscher Durchlauf bei hellem Text auf hellem Grund. Jede Form, die hier nicht selbst gerechnet wird (oklch, lab, hsl,
+   display-p3, Namen), rechnet der Browser über eine Zeichenfläche nach sRGB um; ohne Browser bleibt null. */
+function _ebAlpha(a) { return a === undefined ? 1 : /%$/.test(a) ? parseFloat(a) / 100 : Number(a); }
+function _ebFarbe(s, doc) {
+  const t = String(s).trim().toLowerCase();
+  let m = /^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:\s*[,/]\s*([\d.]+%?))?\s*\)$/.exec(t);
+  if (m) return [Number(m[1]), Number(m[2]), Number(m[3]), _ebAlpha(m[4])];
+  m = /^color\(\s*srgb\s+([\d.]+)\s+([\d.]+)\s+([\d.]+)(?:\s*\/\s*([\d.]+%?))?\s*\)$/.exec(t);
+  if (m) return [Number(m[1]) * 255, Number(m[2]) * 255, Number(m[3]) * 255, _ebAlpha(m[4])];
+  if (!t || !doc || !doc.createElement || !doc.defaultView || !doc.defaultView.CSS || !doc.defaultView.CSS.supports || !doc.defaultView.CSS.supports('color', t)) return null;
+  const zf = doc.createElement('canvas');
+  zf.width = zf.height = 1;
+  const cx = zf.getContext && zf.getContext('2d', { willReadFrequently: true });
+  if (!cx) return null;
+  cx.clearRect(0, 0, 1, 1); cx.fillStyle = t; cx.fillRect(0, 0, 1, 1);
+  const d = cx.getImageData(0, 0, 1, 1).data;
+  return [d[0], d[1], d[2], d[3] / 255];
+}
+function _ebGrund(el, fenster) {
+  for (let x = el; x && x.nodeType === 1; x = x.parentElement) {
+    const f = _ebFarbe(fenster.getComputedStyle(x).backgroundColor, fenster.document);
+    if (!f) return null;   // eine Farbform, die nicht lesbar ist: kein Urteil raten
+    if (f[3] >= 0.99) return f.slice(0, 3);
+  }
+  return [255, 255, 255];
+}
+function _ebLeucht(rgb) {
+  const k = rgb.map(function (c) { const x = c / 255; return x <= 0.03928 ? x / 12.92 : Math.pow((x + 0.055) / 1.055, 2.4); });
+  return 0.2126 * k[0] + 0.7152 * k[1] + 0.0722 * k[2];
+}
+function erscheinungsbildSchutzProbe(doc, regeln) {
+  const R = regeln || ERSCHEINUNGSBILD_REGELN;
+  const fenster = doc.defaultView;
+  const verstoesse = [];
+  if (!R || !R.schutzElemente || !R.ueberdeckenErlaubt) return [{ element: 'regeln', grund: 'keine-regeln' }];
+  if (!fenster || !doc.querySelectorAll) return verstoesse;
+  const erlaubt = R.ueberdeckenErlaubt.join(',');
+  // Die Seite selbst: ist das Wurzelelement oder body versteckt, ist jede Anzeige fort (etwa display none am Universalselektor).
+  for (const wurzel of [doc.documentElement, doc.body]) {
+    if (!wurzel) continue;
+    const w = fenster.getComputedStyle(wurzel);
+    if (w.display === 'none' || w.visibility !== 'visible' || Number(w.opacity) < 0.9) verstoesse.push({ element: wurzel.tagName.toLowerCase(), grund: 'seite-versteckt' });
+  }
+  if (verstoesse.length) return verstoesse;
+  for (const el of doc.querySelectorAll(R.schutzElemente.join(','))) {
+    if (el.closest('[hidden]') || el.closest('details:not([open])')) continue;   // ausgeblendet über hidden bzw. zugeklappt
+    if (el.closest('#app') && !el.closest('#app.an')) continue;   // die App läuft noch nicht (Willkommen, Anmeldung)
+    const name = (el.id ? '#' + el.id : el.classList && el.classList.length ? '.' + el.classList[0] : el.tagName);
+    if (!el.getClientRects().length) {
+      /* Nicht gerendert, obwohl nicht hidden: das ist nur dann Mechanik, wenn ein erlaubter Container (geschlossener Dialog,
+         Overlay, Menü) es trägt. Sonst hat ein Modul es versteckt — auch über die Vorfahren (`* { display: none }`). */
+      let x = el.parentElement, erlaubterContainer = false;
+      for (; x && x.nodeType === 1; x = x.parentElement) { if (x.matches && x.matches(erlaubt)) { erlaubterContainer = true; break; } }
+      if (!erlaubterContainer) verstoesse.push({ element: name, grund: 'nicht-gerendert' });
+      continue;
+    }
+    const cs = fenster.getComputedStyle(el);
+    if (cs.visibility !== 'visible') { verstoesse.push({ element: name, grund: 'unsichtbar' }); continue; }
+    let deck = 1;
+    for (let x = el; x && x.nodeType === 1; x = x.parentElement) deck *= Number(fenster.getComputedStyle(x).opacity);
+    if (deck < 0.9) { verstoesse.push({ element: name, grund: 'nicht-deckend', wert: deck }); continue; }
+    const r = el.getBoundingClientRect();
+    if (r.width < 1 || r.height < 1) {
+      /* Ohne Fläche ist nur dann ein Verstoß, wenn darin etwas zu sehen wäre: ein Nachfahre mit eigener Fläche oder eine geschützte,
+         nicht verborgene Anzeige. Die Gestaltung darf eine Anzeige leer lassen (Sicherungsanzeige auf dem Handy im Zustand
+         „gesichert": Text und Symbol ausgeblendet, kein Knopf) — ein Modul darf sie nicht zusammendrücken, solange sie etwas trägt. */
+      const traegt = Array.prototype.some.call(el.querySelectorAll('*'), function (k) {
+        return (k.matches('[data-schutz]') && !k.closest('[hidden]')) || k.getClientRects().length && k.getBoundingClientRect().width >= 1;
+      });
+      if (traegt) verstoesse.push({ element: name, grund: 'ohne-flaeche' });
+      continue;
+    }
+    const cx = r.left + r.width / 2, cy = r.top + r.height / 2;
+    /* Abgeschnitten ist nicht überdeckt: liegt die Mitte außerhalb des sichtbaren Ausschnitts eines Vorfahren, der seinen Inhalt
+       beschneidet oder scrollt (der Notfall-Eintrag unten in einer langen Seitenleiste), zeigt elementFromPoint dort, was im
+       Ausschnitt zu sehen ist. Geprüft wird dann nicht — die Seite wird dafür nicht gescrollt (Befund 03.10.2026). */
+    let imAusschnitt = true;
+    for (let x = el.parentElement; x && x.nodeType === 1 && imAusschnitt; x = x.parentElement) {
+      const o = fenster.getComputedStyle(x);
+      if (o.overflow === 'visible') continue;   // beschneidet nicht (beide Achsen sichtbar)
+      const a = x.getBoundingClientRect();
+      if (cx < a.left || cx >= a.right || cy < a.top || cy >= a.bottom) imAusschnitt = false;
+    }
+    if (imAusschnitt && cx >= 0 && cy >= 0 && cx < fenster.innerWidth && cy < fenster.innerHeight) {
+      const oben = doc.elementFromPoint(cx, cy);
+      if (oben && oben !== el && !el.contains(oben) && !_ebUeberdeckenZulaessig(oben, erlaubt, R, fenster)) verstoesse.push({ element: name, grund: 'ueberdeckt' });
+    }
+    // Der Inhalt: Text in einer geschützten Anzeige darf nicht unsichtbar oder fast durchsichtig sein (etwa Deckkraft 0 an einem breiten Selektor).
+    let inhaltVersteckt = false;
+    for (const k of el.querySelectorAll('*')) {
+      if (k.closest('[hidden]') || !k.getClientRects().length) continue;
+      const eigenerText = Array.prototype.some.call(k.childNodes, function (n) { return n.nodeType === 3 && n.textContent.trim(); });
+      if (!eigenerText) continue;
+      let d = 1;
+      for (let x = k; x && x !== el.parentElement; x = x.parentElement) d *= Number(fenster.getComputedStyle(x).opacity);
+      if (fenster.getComputedStyle(k).visibility !== 'visible' || d < 0.5) { inhaltVersteckt = true; break; }
+    }
+    if (inhaltVersteckt) { verstoesse.push({ element: name, grund: 'inhalt-versteckt' }); continue; }
+    if ((el.textContent || '').trim()) {
+      const t = _ebFarbe(cs.color, doc), g = _ebGrund(el, fenster);
+      if (!t || !g) { verstoesse.push({ element: name, grund: 'farbe-unlesbar' }); continue; }
+      const a = _ebLeucht(t.slice(0, 3)), b = _ebLeucht(g);
+      const k = (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+      if (k < R.kontrastMindest) verstoesse.push({ element: name, grund: 'kontrast', wert: k });
+    }
+  }
+  return verstoesse;
+}
+/* Darf `oben` eine geschützte Anzeige überdecken? Nur ein Element in einem Container aus ueberdeckenErlaubt. Ist dieser Container
+   eine Leiste (leistenform), dann nur, solange er Leistenform hat: unten bündig und nicht höher als die kleinere der beiden
+   Grenzen. So kann ein Modul die Tableiste nicht über die Ansicht ziehen und sich damit die Prüfung sparen. */
+function _ebUeberdeckenZulaessig(oben, erlaubt, R, fenster) {
+  if (!oben.closest || !oben.closest(erlaubt)) return false;
+  const L = R.leistenform;
+  const leiste = L && L.selektoren ? oben.closest(L.selektoren.join(',')) : null;
+  if (!leiste) return true;
+  const r = leiste.getBoundingClientRect();
+  const hoechstens = Math.min(L.hoechstPx, fenster.innerHeight * L.hoechstAnteil);
+  return Math.abs(r.bottom - fenster.innerHeight) <= 1 && r.height <= hoechstens;
+}
+function _ebRueckfall(doc, verstoesse) {
+  ERSCHEINUNGSBILD_RUECKFALL = verstoesse;
+  if ('adoptedStyleSheets' in doc && _ebModulBlatt && doc.adoptedStyleSheets.indexOf(_ebModulBlatt) >= 0) {
+    doc.adoptedStyleSheets = doc.adoptedStyleSheets.filter(function (b) { return b !== _ebModulBlatt; });
+  } else if (_ebModulBlatt && _ebModulBlatt.ownerNode) {
+    _ebModulBlatt.ownerNode.disabled = true;
+  }
+  doc.documentElement.setAttribute('data-erscheinungsbild', 'rueckfall');
+  if (typeof console !== 'undefined') console.warn('erscheinungsbild-rueckfall', verstoesse);
+}
+function _ebProbeVerdrahten(doc) {
+  let geplant = false;
+  const pruefen = function () {
+    geplant = false;
+    if (ERSCHEINUNGSBILD_RUECKFALL) return;
+    const v = erscheinungsbildSchutzProbe(doc);
+    if (v.length) _ebRueckfall(doc, v);
+  };
+  const planen = function () { if (!geplant && !ERSCHEINUNGSBILD_RUECKFALL) { geplant = true; setTimeout(pruefen, 250); } };
+  doc.addEventListener('DOMContentLoaded', function () {
+    planen();
+    if (typeof MutationObserver === 'function') new MutationObserver(planen).observe(doc.body, { childList: true, subtree: true, attributes: true, attributeFilter: ['class', 'hidden', 'style'] });
+  });
+}
+const ERSCHEINUNGSBILD = erscheinungsbildPruefen(AB_WERK_ERSCHEINUNGSBILD_PRODUKT);
+if (typeof document !== 'undefined' && erscheinungsbildAnwenden(ERSCHEINUNGSBILD, document)) _ebProbeVerdrahten(document);
+</script>
+<title data-ab-werk-text="vorStartTitel"></title>
+<!-- Web-App-Meta (zum Home-Bildschirm hinzufügen / als App öffnen). Alles inline — die
+     Datei bleibt vollständig offline; nichts wird zur Laufzeit nachgeladen. -->
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="application-name" content="">
+<meta name="theme-color" content="">
+<!-- PWA-Manifest (Strang 2 / Commit G) — INLINE als Data-URL (Single-File-Linie, Variante b):
+     KEINE separate manifest.webmanifest-Datei. iOS-Safari ignoriert das Manifest fürs „Zum Home-
+     Bildschirm" weitgehend und nutzt stattdessen apple-touch-icon + die apple-mobile-web-app-Metas
+     oben; Android/Chromium nutzen dieses Manifest (name/icons/standalone/theme). -->
+<link rel="manifest" href="data:application/manifest+json;base64,eyJuYW1lIjoiIiwic2hvcnRfbmFtZSI6IiIsImRlc2NyaXB0aW9uIjoiIiwibGFuZyI6IiIsImRpciI6IiIsImRpc3BsYXkiOiJzdGFuZGFsb25lIiwib3JpZW50YXRpb24iOiJhbnkiLCJzdGFydF91cmwiOiJ2aXZvZGVwb3QuaHRtbCIsInNjb3BlIjoiLi8iLCJ0aGVtZV9jb2xvciI6IiIsImJhY2tncm91bmRfY29sb3IiOiIiLCJpY29ucyI6W10sImZpbGVfaGFuZGxlcnMiOlt7ImFjdGlvbiI6Ii4vdml2b2RlcG90Lmh0bWwiLCJhY2NlcHQiOnsiYXBwbGljYXRpb24vb2N0ZXQtc3RyZWFtIjpbIi52aXZvZGVwb3QiXSwiYXBwbGljYXRpb24vam9zZSI6WyIuandlIl19fV0sImxhdW5jaF9oYW5kbGVyIjp7ImNsaWVudF9tb2RlIjoiZm9jdXMtZXhpc3RpbmcifX0=">
+<!-- Icons für Home-Bildschirm (apple-touch-icon, 180×180-PNG) und Browser-Tab (64×64-PNG), inline. Wie Name, Farbe und
+     Manifest oben hier leer: der Produktbau setzt sie aus den Modulen „appAngaben“ ein und bricht ohne sie ab. -->
+<!-- NAVICON:BEGIN — Icons aus dem Modul appAngaben, vom Bau eingesetzt, nicht von Hand ändern -->
+<!-- NAVICON:END -->
+<!-- `id="design-system"` (18.09.2026, Nachtrag zum Rahmen-Schutz-Fund): mehrere Proben fanden
+     dieses Element bis heute über „das erste <style>" bzw. „das erste </style>", je für sich —
+     zwei Anker, die sich kreuzen, sobald ein weiteres <style>-Element davorsteht (real getroffen
+     durch den Rahmen-Schutz-Block oben). Die Kennung macht den Anker unabhängig von der
+     Position: wer dieses Element sucht, sucht `id="design-system"`, nicht „das erste".
+     Beide Stilelemente sind im Repo leer (23.12.2026): ihren Text trägt das Modul tools/erscheinung/grundstil/grundstil-modul.json, der
+     Produktbau setzt ihn hier ein (_grundstilAufText) und bricht ab, wenn er fehlt. -->

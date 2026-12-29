@@ -67,7 +67,7 @@ test('[Feld-Eigenschaften·Rot-Beweis] kein Feld, das der Kern ganz verwirft: ab
     assert.equal(b.feld[k], undefined, k + ' reist nicht mehr mit');
     assert.ok(b.angeglichen.some((a) => a.was === k && /^ACHTUNG/.test(a.klartext)), k + ' laut gemeldet');
     assert.deepEqual(j(G.fehlstellenAuskunft({ felder: [b.feld] }).feldVerworfen), [], k + ': das Feld kommt an');
-    assert.ok(konformitaet(basis(zusatz)).warnungen.some((w) => new RegExp('^ACHTUNG .*„' + k + '"').test(w)));
+    assert.ok(konformitaet(basis(zusatz)).warnungen.some((w) => new RegExp('^ACHTUNG .*„' + k + '“').test(w)));
   }
   // Die Auskunft selbst sieht ein rohes Feld mit fremder Eigenschaft weiterhin als „kommt NICHT an".
   const a = G.fehlstellenAuskunft({ felder: [basis({ quelle: 'neu' })] });

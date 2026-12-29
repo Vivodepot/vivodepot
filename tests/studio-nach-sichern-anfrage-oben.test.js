@@ -68,14 +68,14 @@ test('[Anfrage oben · 2] mit signierter Anfrage: „Link kopieren“ kopiert de
   assert.ok(!/share\.vivodepot\.de\/anfrage\.html/.test(kopiert), 'der Link der Anfrage führt über die Abholseite statt direkt in die Anwendung');
 });
 
-test('[Anfrage oben · 3] zwei Gruppen wie im Dummy: „Vorlage an Personen geben“, „Vorlage aufbewahren“ mit Datei und PDF', () => {
+test('[Anfrage oben · 3] zwei Gruppen wie im Dummy: „Vorlage weitergeben“, „Vorlage aufbewahren“ mit Datei und PDF', () => {
   const { gebaut, pos } = seite(false);
   const pe = pos('ns-liste-personen'), sp = pos('ns-liste-aufbewahren');
   assert.ok(pe >= 0 && sp > pe, 'die Reihenfolge der Gruppen stimmt nicht');
   assert.ok(pos('ns-weg-datei') > sp && pos('ns-weg-pdf') > sp);
   assert.equal(pos('ns-liste-stellen'), -1, 'die dritte Gruppe steht noch da');
   const koepfe = gebaut.filter((b) => b.attrs.class === 'gruppe-kopf').map(text);
-  assert.deepEqual(koepfe, ['Vorlage an Personen geben', 'Vorlage aufbewahren']);
+  assert.deepEqual(koepfe, ['Vorlage weitergeben', 'Vorlage aufbewahren']);
 });
 
 test('[Anfrage oben · 4] entsteht die signierte Anfrage nach dem Sichern, kopiert „Link kopieren“ ihren Link', async () => {

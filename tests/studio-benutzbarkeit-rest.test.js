@@ -7,7 +7,7 @@ const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-
        signiert war“; keine Dateiendungen in den Beschriftungen.
    M8  Englisch: ein Beispiel trägt die englischen Namen der Katalogfelder; das Depot findet sie weiter.
    M9  Auswahllisten zeigen ohne „Technische Begriffe anzeigen“ je Antwort nur ihren Text, mit dem Schalter Code und Synonym.
-   M10 Die Kachel „Anfrage an Personen“ sagt, dass über sie die Antworten kommen.
+   M10 Die Kachel „Anfrage an Personen“ sagt, dass die Person ihre Angaben sendet.
    M11 Reiter wechseln mit Pfeiltasten.
    N1  „Daten bereitstellen · in Arbeit“ ist abgeschaltet.  N2  Der Wortlaut-Reiter sagt, wann die Sterne gelten.
    N3  Die Seite „Vorlage gesichert“ ist keine Statusregion; der Fokus geht auf ihre Überschrift.
@@ -59,7 +59,7 @@ function befunde(html) {
     if (!gebaut.some((b) => b.attrs.placeholder === 'Code')) f.push('M9: Code mit Schalter nicht sichtbar');
   } catch (e) { f.push('M9: ' + e.message); }
   // M10
-  if (!/id="ein-anfrage">[^]*?<span class="ek-text"[^>]*>So empfangen Sie Antworten\./.test(h)) f.push('M10: Kachel nennt die Antworten nicht');
+  if (!/id="ein-anfrage">[^]*?<span class="ek-text"[^>]*>Die Person entscheidet, welche Angaben sie Ihnen sendet\./.test(h)) f.push('M10: Kachel nennt die Antworten nicht');
   // M11
   if (!/document\.addEventListener\('keydown', reiterPfeile\);/.test(h) || !/function reiterPfeile\(e\)/.test(h)) f.push('M11: keine Pfeiltasten für Reiter');
   // N1–N4
@@ -82,7 +82,7 @@ test('[Studio · Benutzbarkeit · Rot-Beweis] jede Stelle zurückgesetzt wird ro
   // M8: das englische Beispiel mit deutschem Feldnamen (das englische Beispielmodul steht nach dem deutschen im gefertigten Studio).
   fall(mut('{"feldname":"First name"', '{"feldname":"Vorname"'), 'M8');
   fall(mut('  const technisch = !!paletteKennungenZeigen;', '  const technisch = true;'), 'M9');
-  fall(mut('>So empfangen Sie Antworten. Sie sagen,', '>Sie sagen,'), 'M10');
+  fall(mut('>Die Person entscheidet, welche Angaben sie Ihnen sendet.', '>Die Person entscheidet.'), 'M10');
   fall(mut("document.addEventListener('keydown', reiterPfeile);", 'void 0;'), 'M11');
   fall(mut('aria-disabled="true" disabled>', 'aria-disabled="true">'), 'N1');
   fall(mut('id="wortlaut-sterne"', 'id="wortlaut-x"'), 'N2');

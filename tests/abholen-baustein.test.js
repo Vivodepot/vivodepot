@@ -321,7 +321,7 @@ function seitePruefen(html, s) {
   const fehler = [];
   const csp = (html.match(/http-equiv="Content-Security-Policy" content="([^"]+)"/) || [])[1];
   if (csp !== CSP_RAND.replace('{connect}', s.connect)) fehler.push('CSP ' + csp);
-  if (!html.includes('<body data-art="' + s.art + '">')) fehler.push('data-art');
+  if (!html.includes('<body class="vd-formate" data-art="' + s.art + '">')) fehler.push('data-art');
   if (!html.includes('id="' + s.hat + '"')) fehler.push('fehlt ' + s.hat);
   if (html.includes('id="' + s.ohne + '"')) fehler.push('fremdes Feld ' + s.ohne);
   if (!html.includes('<a id="anderer-weg" href="' + s.link + '">')) fehler.push('Verweis');

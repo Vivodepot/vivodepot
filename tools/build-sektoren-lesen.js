@@ -130,9 +130,7 @@ const PEOPLE_ZWISCHENSPEICHER_AUSGESCHLOSSEN = Object.freeze([
 // Handbestand vor diesem Werkzeug, hier als einzige feste Ausnahme fortgeführt.
 const MENSCHEN_REGISTER_SEKTION = Object.freeze({
   id: 'menschen-liste', label: 'Menschen',
-  hint: 'Menschen, die Ihnen wichtig sind. Manche kennt jeder, manche kennt sonst niemand — alle '
-    + 'gehören hierher: auch nicht-verheiratete Partnerinnen und Partner, beste Freundinnen und '
-    + 'Freunde, wichtige Bezugspersonen.',
+  hint: 'Auch nicht verheiratete Partnerinnen und Partner, Freundinnen, Freunde und Bezugspersonen.',
   felder: [
     // `kennung`: der Textsatz-Stamm des Personenregisters im Kern (MENSCHEN_REGISTER_FELD, 'menschenRegister'); die Lese-App sucht
     // Beschriftung und Unterfeld-Beschriftungen darunter, damit ein Sprachmodul sie übersetzt (sonst blieb die Überschrift deutsch).

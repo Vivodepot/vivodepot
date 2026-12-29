@@ -99,6 +99,32 @@ wäre eine Entry-Matching-Frage (welcher Eintrag auf Seite A entspricht welchem 
 damit ein eigener, größerer Bau. Keine Änderung an `standKonfliktModell`/
 `flowStandKonfliktDialog` — die bleiben, was sie waren, ein orthogonaler Mechanismus.
 
+## Nachtrag 29.12.2026: Gleich lautende Angaben mit Codes werden ohne Frage vereint
+
+Zwei codierte Angaben, die gleich lauten, sind für die Person eine Angabe. Welcher Code dahinter steht, ordnet das Depot. Für den Import einer Datei
+und für das Zusammenführen zweier Fassungen gilt darum dieselbe Regel, für jedes codierte Feld, an einer Stelle (`_codedUnited`):
+
+1. Hat nur eine Seite einen Code oder eine Einzelheit, wird ergänzt, ohne Frage.
+2. Haben beide verschiedene Codes, bleibt ein Eintrag mit beiden Codes (`weitereCodes`, der vorhandene zuerst), ohne Frage. Das gilt für Codes aus
+   verschiedenen Systemen, für Codes mit gleicher Bezeichnung, für einen Code und seinen Obercode und für Codes, deren Bezeichnung keine Liste kennt.
+3. Widersprechen sich zwei Einzelheiten (500 mg und 850 mg), fragt die Anwendung und nennt den Unterschied in Worten. Ebenso bei zwei Codes desselben
+   Systems, deren amtliche Bezeichnungen verschieden sind; genannt werden die Bezeichnungen, nie der Code. Jeder Code zählt für sich, auch neben einem
+   gemeinsamen. Ebenso, wenn der gespeicherte Text etwas anderes sagt („5 mg“, „10 mg“), obwohl die Code-Liste für beide denselben Namen führt.
+4. Zwei Personen, Institutionen oder Dokumente gleichen Namens werden weiter gefragt. Die Frage nennt, was sie unterscheidet, sonst, dass eine andere
+   Person, eine andere Institution oder ein anderes Dokument gemeint ist.
+
+Zwei Einträge, die sich widersprechen, bleiben je als Ganzes: Die Dosis des einen kommt nicht zur Stärke des anderen. Die Frage nennt alles, worin sie sich
+unterscheiden. Was an den übrigen Einträgen desselben Felds nur dazukommt, wird bei jeder Antwort ergänzt, auch ohne Antwort. Die Reihenfolge der Einträge
+spielt keine Rolle. Passt eine Angabe auf mehrere gleich lautende Einträge, wird nicht geraten, sondern gefragt. Ein Eintrag ohne Text wird nicht übergangen.
+
+Verschiedene Packungsnummern bleiben zwei Einträge, ohne Frage (U2-ADR-524, Nachtrag 23.12.2026, Nr. 4). Welche Einzelheit so unterscheidet, sagt das Modul
+der Eintragsarten (`apart`); ob ein längerer Code der Untercode eines kürzeren ist, sagt die Code-Liste (`nestedByPrefix`). Der Kern nennt kein System.
+
+Kommt beim Import nur ein Code dazu, steht die Zeile in der Vorschau unter dem schon Vorhandenen, bei einer lesbaren Einzelheit unter dem Neuen. Ergänztes gilt
+nicht als geprüft, auch wenn es aus einem geprüften Nachweis kommt. Wählt die Person bei einer Frage den Nachweis, gilt der Inhalt nur als geprüft, wenn er
+genau der des Nachweises ist. Eine Schutzmarke der Datei gilt auch für das ergänzte Feld.
+Damit gilt nicht mehr, dass bei gleichem Text und anderem Code gefragt wird. Probe: `tests/codes-united-without-question.test.js`.
+
 ---
 
 *Vivodepot GmbH · 23.08.2026*

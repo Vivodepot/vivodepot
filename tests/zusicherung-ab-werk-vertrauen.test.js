@@ -44,7 +44,7 @@ test('[ZS1·Rot-Beweis 1·Gegenrichtung] ohne Vertrauens-Flag bleibt derselbe Au
   const { V: L } = ladeLesen();
   const r = L.textsatzModulPruefen({
     modulTyp: 'textsatz', sprache: 'en', moduleVersion: 1,
-    texte: { 'strings:herkunftSatzKeine.text': 'This information comes entirely from Vivodepot itself. No extension has been added.' },
+    texte: { 'strings:herkunftSatzKeine.text': 'No extensions included.' },
   });
   const verworfen = r.verworfene.find((v) => v.kennung === 'strings:herkunftSatzKeine.text');
   assert.ok(verworfen && verworfen.grund === 'zusicherung',

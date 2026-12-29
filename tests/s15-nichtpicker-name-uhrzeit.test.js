@@ -123,7 +123,7 @@ test('[S15] der tatsächliche Nicht-Picker-Schreibweg (_depotBlobSpeichern über
   // Wie A1/D46 (tests/topbar-sichern-einzeln-d46.test.js): Verdrahtung am Quelltext prüfen, weil
   // der Node-Testkern kein echtes DOM ist (U2-ADR-091 Event-Blindzone) und dateiAusgeben() eine
   // frische Closure-Referenz ist, keine über V spionierbare Eigenschaft.
-  const start = html.indexOf('async function _depotBlobSpeichern(blob) {');
+  const start = html.indexOf('async function _depotBlobSpeichern(blob, target) {');
   assert.ok(start > -1, '_depotBlobSpeichern gefunden');
   const ende = html.indexOf('\nasync function _dateiHandleBerechtigungPruefen', start);
   assert.ok(ende > start, 'Funktionsende gefunden');

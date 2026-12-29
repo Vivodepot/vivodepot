@@ -166,7 +166,7 @@ function kennung(env = process.env) {
   return env.VD_HOOK_SPERRE_JE_PID ? ' (Probe eines Tests, kein Befund dieses Laufs)' : '';
 }
 
-function bewachterLauf(befehl, { repo = REPO, platz = false, temp = false, tempBasis, stdio = 'inherit' } = {}) {
+function bewachterLauf(befehl, { repo = REPO, platz = false, temp = false, ablage = false, tempBasis, stdio = 'inherit' } = {}) {
   const pfad = geteilteConfigPfad(repo);
   const vorher = userAbschnitt(pfad ? inhaltLesen(pfad) : null);
 
@@ -198,6 +198,17 @@ function bewachterLauf(befehl, { repo = REPO, platz = false, temp = false, tempB
   }
   const env = laufTmp ? { ...process.env, TMPDIR: laufTmp, TMP: laufTmp, TEMP: laufTmp } : process.env;
 
+  /* ABLAGE DES GEBAUTEN TESTPRODUKTS (25.12.2026): jede Testdatei baute in ihrem Prozess dasselbe Produkt. Hier, vor dem ersten Test, baut es ein eigener
+     Prozess einmal; die Testprozesse lesen nur. Nach dem letzten Test wird jede Prüfsumme nachgerechnet, eine Abweichung macht den Lauf rot. Regeln im Kopf
+     von tests/product-store.js. Nur der CLI-Aufruf um `node --test` setzt `ablage`; VD_PRODUCT_STORE=off fährt ohne. */
+  const S = ablage && laufTmp && befehl.includes('--test') && !kennung() && fs.existsSync(path.join(repo, 'tests', 'product-store-start.js'))
+    ? require(path.join(repo, 'tests', 'product-store-start.js')) : null;
+  const store = S ? S.begin(laufTmp, { env }) : null;
+  let storeFound = [];
+  // Ein Stück der Suite nennt seine Dateien einzeln, und die Gegenprobe kann im Stück eines anderen Geräts liegen: dann fährt sie hier als eigener Schritt
+  // vor dem ersten Test. Die ganze Suite (Muster mit *) trägt sie als Probe tests/product-store.test.js.
+  const storeProved = !store || befehl.some((a) => a.includes('*')) || S.prove(store, { env });
+
   /* BAUM-ABDRUCK ÜBER DIE GANZE SUITE (28.09.2026, Befund KONFORMITAET-ARTEFAKTE-IM-BAUM): ein Lauf, der
      etwas im Arbeitsbaum anlegt, macht später einen anderen Lauf rot (dort: den Wächter-Selbsttest im pre-push). Zuerst
      NUR MELDEND, weil nicht gemessen ist, was die Suite heute alles in den Baum legt; wird zur Ratsche,
@@ -214,15 +225,16 @@ function bewachterLauf(befehl, { repo = REPO, platz = false, temp = false, tempB
      FESTAUFWAND_HINWEIS_MS über ihrer Testzeit lag — ein offener Zeitgeber oder ein schwerer Modulkopf. Noch ohne Abbruch:
      Schwellenwert und Grundlinie folgen nach einem vollen Messlauf. Nur mit `temp` (der CLI-Aufruf um npm test). */
   const wandDatei = temp && !env.VD_DATEI_WANDZEIT ? path.join(require('node:os').tmpdir(), 'vd-datei-wandzeit-' + process.pid + '.json') : null;
-  const envLauf = Object.assign({}, env, roteDatei ? { VD_ROTE_DATEIEN: roteDatei } : {}, wandDatei ? { VD_DATEI_WANDZEIT: wandDatei } : {});
+  const envLauf = Object.assign({}, env, store ? store.env : {}, roteDatei ? { VD_ROTE_DATEIEN: roteDatei } : {}, wandDatei ? { VD_DATEI_WANDZEIT: wandDatei } : {});
 
   const [cmd, ...args] = befehl;
   let ergebnis;
   let tempRest = null;
   try {
-    ergebnis = spawnSync(cmd, args, { stdio, cwd: repo, env: envLauf });
+    ergebnis = storeProved ? spawnSync(cmd, args, { stdio, cwd: repo, env: envLauf }) : { status: 1 };
   } finally {
     if (geholt && geholt.geholt && !geholt.geerbt) require('./lib/suite-platz.js').platzFreigeben({ pid: process.pid });
+    if (store) storeFound = S.end(store);
     if (laufTmp) {
       tempRest = T.reste(laufTmp);
       T.laufVerzeichnisRaeumen(laufTmp);
@@ -269,6 +281,11 @@ function bewachterLauf(befehl, { repo = REPO, platz = false, temp = false, tempB
       }
     } catch (_) { /* Messung ist Zugabe */ }
     try { fs.rmSync(wandDatei, { force: true }); } catch (_) { /* weg */ }
+  }
+  if (storeFound.length) {
+    console.error('\n[product-store] ABBRUCH — die Ablage des gebauten Testprodukts wurde während des Laufs verändert: ' + storeFound.join(', '));
+    console.error('  Die Testprozesse lesen dort nur; ein Lauf auf einem veränderten Text belegt nichts (tests/product-store.js).\n');
+    if (laufExit === 0) laufExit = 1;
   }
   if (tempRest && tempRest.anzahl > 0) {
     const liste = Object.entries(tempRest.praefixe).sort((a, b) => b[1] - a[1]).map(([p, n]) => n + '× ' + p).join(', ');
@@ -344,7 +361,7 @@ function main() {
     const w1 = require('./lib/suite-platz.js').volllaufPruefen({ env: process.env });
     if (!w1.ok) { console.error('[geteilte-git-config-wache] ABBRUCH: ' + w1.grund); process.exit(1); }
   }
-  process.exit(bewachterLauf(befehl, { repo, platz: true, temp: true }));
+  process.exit(bewachterLauf(befehl, { repo, platz: true, temp: true, ablage: true }));
 }
 
 if (require.main === module) main();

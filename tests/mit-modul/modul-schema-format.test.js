@@ -52,7 +52,7 @@ gleichlaufProben({
       zuordnung: [{ feld: 'accounts', ziel: 'x', alsListe: false }] })],
     ['erkennen leer und Freiwillige null', mit({ erkennen: [], akzeptiert: null, quelle: null, rechtsraum: null, schreiber: null })],
     ['Pfad mit Leerzeichen-Teilen', mit({ quelle: ' . ' })],
-    ['Einlass-Marken', mit({ appVersion: 'v1', ungeprueft: true, eingelassenAm: '2026-09-26T00:00:00Z' })],
+    ['Einlass-Marken', mit({ appVersion: 1, ungeprueft: true, eingelassenAm: '2026-09-26T00:00:00Z' })],
     ['U2-ADR-465: xml@1 mit Werteabbildung und Datumsteil', mitXml({ zuordnung: [{ feld: 'accounts', ziel: 'Konto.art', werte: { a: 'A', b: 1 } },
       { bereich: 'identity', feld: 'birthDate', ziel: 'Person.jahr', teil: 'jahr' }] })],
     ['U2-ADR-482: Eingabe mit codeliste am Rechtsraum-Codefeld', mit({ sektor: 'identity', zuordnung: [{ feld: 'givenName', ziel: 'given_name' },

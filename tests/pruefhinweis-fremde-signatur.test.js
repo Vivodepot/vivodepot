@@ -68,7 +68,7 @@ test('[Prüfhinweis] ein FHIR-Dokument MIT Signatur im Bündel bekommt den Satz 
   const html = modal(document);
   assert.ok(html.includes(V.escapeHTML(V.STRINGS.mappeFremdPruefHinweis)), 'der Satz zur Signatur steht da');
   assert.doesNotMatch(html, /europa\.eu|vc\.1ed\.tech|digital-building-blocks/, 'keine Adresse bei FHIR');
-  assert.match(html, /das übliche Prüfwerkzeug Ihrer Stelle/, 'der Text zum Kopieren sagt „das übliche Prüfwerkzeug“');
+  assert.match(html, /das übliche Prüfwerkzeug Ihrer Institution/, 'der Text zum Kopieren sagt „das übliche Prüfwerkzeug“');
 });
 
 test('[Prüfhinweis] ein PDF mit Signaturfeld bekommt den Satz, ein PDF ohne nicht', async () => {

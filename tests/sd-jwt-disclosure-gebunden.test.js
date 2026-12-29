@@ -175,7 +175,7 @@ test('[SD-JWT·gebunden·§7.1] verschachtelte Offenlegung in innerem _sd: eigen
   assert.equal(V.importUngueltigNachricht(plan), V.STRINGS.importSdJwtVerschachtelt);
   assert.ok(V.STRINGS.importSdJwtVerschachtelt && V.STRINGS.importSdJwtVerschachtelt !== V.STRINGS.importUngueltig, 'eigener Satz');
   const en = require('../tools/textsatz-en-modul.json').texte['strings:importSdJwtVerschachtelt.text'];
-  assert.ok(typeof en === 'string' && /nested/.test(en), 'englischer Satz im Sprachmodul');
+  assert.ok(typeof en === 'string' && /not yet supported\. Nothing was imported\./.test(en), 'englischer Satz im Sprachmodul');
 });
 
 test('[SD-JWT·gebunden·§7.1] verschachtelte Offenlegung als Array-Element {"...": d}: eigener Grund', async () => {

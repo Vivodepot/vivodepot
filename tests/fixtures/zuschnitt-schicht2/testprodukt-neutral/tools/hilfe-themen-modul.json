@@ -59,6 +59,10 @@
     {
       "id": "vorbereitungsauszuege",
       "anzahlAbschnitte": 3
+    },
+    {
+      "id": "barrierefreiheit",
+      "anzahlAbschnitte": 4
     }
   ],
   "fragenLeseApp": [

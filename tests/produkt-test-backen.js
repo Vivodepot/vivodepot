@@ -38,7 +38,13 @@ function vorbereitungsZaehler() { return _vorbereitungsZaehler; }
 function _gleichGelesen(eintrag, lesen) {
   return eintrag.gelesen.every(([pfad, inhalt]) => lesen(pfad) === inhalt);
 }
-function _gemerkt(schritt, text, wurzel, rechnen) {
+/* Aus der Ablage des Laufs (tests/product-store.js), oder null: dann rechnet dieser Prozess selbst und legt nichts ab. Nur ladeKern() fragt dort. */
+function _ausAblage(schluessel) {
+  const S = require('./product-store.js');
+  const from = S.store();
+  return from ? S.fetch(schluessel(S), { from }) : null;
+}
+function _gemerkt(schritt, text, wurzel, rechnen, ablage) {
   const lesen = (pfad) => { const p = path.join(wurzel, pfad); return fs.existsSync(p) ? fs.readFileSync(p, 'utf8') : null; };
   if (!_vorbereitet.has(schritt)) _vorbereitet.set(schritt, []);
   const liste = _vorbereitet.get(schritt);
@@ -48,6 +54,12 @@ function _gemerkt(schritt, text, wurzel, rechnen) {
     liste.push(eintrag);
     return eintrag.ergebnis;
   }
+  const fertig = ablage && wurzel === REPO ? _ausAblage((S) => S.keyOf(schritt, [text])) : null;
+  if (fertig) {
+    liste.push({ wurzel, text, gelesen: fertig.read.map((pfad) => [pfad, lesen(pfad)]), ergebnis: fertig.text });
+    if (liste.length > VORBEREITET_HOECHSTENS) liste.shift();
+    return fertig.text;
+  }
   const gelesen = [];
   const ergebnis = rechnen((pfad) => { const inhalt = lesen(pfad); gelesen.push([pfad, inhalt]); return inhalt; });
   _vorbereitungsZaehler++;
@@ -55,17 +67,17 @@ function _gemerkt(schritt, text, wurzel, rechnen) {
   if (liste.length > VORBEREITET_HOECHSTENS) liste.shift();
   return ergebnis;
 }
-function mitBibliothekenGemerkt(text, wurzel = REPO) {
+function mitBibliothekenGemerkt(text, wurzel = REPO, ablage = false) {
   const { kernMitBibliotheken } = require(path.join(REPO, 'tools', 'lib', 'bibliotheken-einsetzen.js'));
-  return _gemerkt('bibliotheken', text, wurzel, (lesen) => kernMitBibliotheken(text, { holen: Object.assign((name) => lesen('bibliotheken/' + name + '.js'), { datei: lesen }) }));
+  return _gemerkt('bibliotheken', text, wurzel, (lesen) => kernMitBibliotheken(text, { holen: Object.assign((name) => lesen('bibliotheken/' + name + '.js'), { datei: lesen }) }), ablage);
 }
-function listenFuellenGemerkt(text, wurzel = REPO) {
+function listenFuellenGemerkt(text, wurzel = REPO, ablage = false) {
   const { listenFuellen, zustand, MODUL_REL } = require(path.join(REPO, 'tools', 'lib', 'ab-werk-listen.js'));
   return _gemerkt('listen', text, wurzel, (lesen) => {
     if (!zustand(text).leer.length) return text;   // schon gefüllt: der Schritt liest das Modul nicht
     const roh = lesen(MODUL_REL);
     return listenFuellen(text, roh === null ? { repo: wurzel } : { modul: JSON.parse(roh) });
-  });
+  }, ablage);
 }
 
 function _gleicheEingabe(eintrag, wahl, html, inhalte) {
@@ -75,7 +87,8 @@ function _gleicheEingabe(eintrag, wahl, html, inhalte) {
 
 // `entwicklerleiste: false` (31.10.2026): für Bildaufnahmen ohne die Leiste, sonst unverändert.
 // `ohneFormatModule: true` (05.12.2026, U2-ADR-530): das Produkt ohne die Format-Module ab Werk, für Proben des Wegs ohne Modul.
-function testProduktText(html, { slug = 'privat-de', ohneBereiche = false, entwicklerleiste = true, ohneFormatModule = false, ...modulOptionen } = {}) {
+// `ausAblage: true` (nur ladeKern): der Text darf aus der Ablage des Laufs kommen; gleiche Eingaben, gleicher Text.
+function testProduktText(html, { slug = 'privat-de', ohneBereiche = false, entwicklerleiste = true, ohneFormatModule = false, ausAblage = false, ...modulOptionen } = {}) {
   const { PRODUKTE, modulDateienFuer } = require(path.join(REPO, 'tools', 'lib', 'vier-produkte.js'));
   const produkt = PRODUKTE.find((p) => p.slug === slug);
   if (!produkt) throw new Error('Test-Backen: unbekanntes Produkt „' + slug + '"');
@@ -87,6 +100,12 @@ function testProduktText(html, { slug = 'privat-de', ohneBereiche = false, entwi
     const [eintrag] = _gebacken.splice(stelle, 1);
     _gebacken.push(eintrag);   // wieder der jüngste
     return eintrag.text;
+  }
+  const fertig = ausAblage ? _ausAblage((S) => S.keyOf('produkt', [html, ...inhalte], wahl)) : null;
+  if (fertig) {
+    _gebacken.push({ wahl, html, inhalte, text: fertig.text });
+    if (_gebacken.length > GEBACKEN_HOECHSTENS) _gebacken.shift();
+    return fertig.text;
   }
   const text = _backen(html, { ohneBereiche, entwicklerleiste, ohneFormatModule, dateien, inhalte });
   _backZaehler++;
@@ -123,6 +142,23 @@ function _backen(html, { ohneBereiche, entwicklerleiste, ohneFormatModule, datei
   }).text);
 }
 
+/* Die drei Schritte von ladeKern() für die vier Standardprodukte, gerechnet wie immer; `ablegen(schlüssel, text, gelesene Pfade)` je Ergebnis.
+   Ruft der eigene Prozess, den der Start des Testlaufs für tests/product-store.js startet. */
+function standardProduktSchritte(ablegen) {
+  const { keyOf } = require('./product-store.js');
+  const roh = fs.readFileSync(path.join(REPO, 'vivodepot.html'), 'utf8');
+  const gelesen = (schritt) => _vorbereitet.get(schritt).at(-1).gelesen.map(([pfad]) => pfad);
+  const mitBibliotheken = mitBibliothekenGemerkt(roh);
+  ablegen(keyOf('bibliotheken', [roh]), mitBibliotheken, gelesen('bibliotheken'));
+  const gefuellt = listenFuellenGemerkt(mitBibliotheken);
+  ablegen(keyOf('listen', [mitBibliotheken]), gefuellt, gelesen('listen'));
+  for (const { slug } of require(path.join(REPO, 'tools', 'lib', 'vier-produkte.js')).PRODUKTE) {
+    const text = testProduktText(gefuellt, { slug });
+    const { wahl, inhalte } = _gebacken.at(-1);
+    ablegen(keyOf('produkt', [gefuellt, ...inhalte], wahl), text, []);
+  }
+}
+
 /* Das nackte Gerüst mit allein den Modulen ab Werk der genannten Arten (`modulTyp`), sonst nichts gebacken. Welche Dateien das sind und wo sie
    liegen, sagt derselbe Weg wie im Bau (modulDateienFuer): öffentlich tritt für eine zurückgehaltene Datei ihr erfundenes Gegenstück ein. */
 function geruestMitModulArten(html, arten, slug = 'privat-de') {
@@ -136,5 +172,5 @@ function geruestMitModulArten(html, arten, slug = 'privat-de') {
   return _abWerkModuleAufText(html, module, 'vivodepot.html').quelle;
 }
 
-module.exports = { testProduktText, geruestMitModulArten, backZaehler, zwischenspeicherLeeren, GEBACKEN_HOECHSTENS,
+module.exports = { testProduktText, standardProduktSchritte, geruestMitModulArten, backZaehler, zwischenspeicherLeeren, GEBACKEN_HOECHSTENS,
   mitBibliothekenGemerkt, listenFuellenGemerkt, vorbereitungsZaehler, VORBEREITET_HOECHSTENS };

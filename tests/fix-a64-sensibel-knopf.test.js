@@ -96,6 +96,7 @@ const SENSIBEL_VERBRAUCHER = /\b(feldIstSensibel|feldSensibelMarkiert)\s*\(([^()
 // weiterhin nur an Bereichs-Feldern wirksam.
 const A64_BEWUSSTE_SIT_AUFRUFE = new Set([
   "feldIstSensibel(def, 'sit:' + sitId)",
+  "feldIstSensibel(def, 'sit:' + sitId, quelle)",   // the same reading for the part of a circle, from the depot it is made for (27.12.2026)
   'feldIstSensibel(f, _sitNs(sitId))',
 ]);
 

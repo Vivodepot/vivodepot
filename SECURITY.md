@@ -307,6 +307,16 @@ weitere Quelldateien, Listen, Lizenzangaben und Bildmarke. Sie liegen unter dems
 
 | Fassung | Datum | Produkt | SHA-256 |
 |---|---|---|---|
+| v1121 | 2026-12-29 | kern | `e0136e41f08b7de40d0f028ee6ec3e90dca7857445adb2ada02f587a809b630e` |
+| v1121 | 2026-12-29 | privat-de | `c1ef2dabaa999ba04db8240109ad63920c1165df94411ba40ef6320febdc2659` |
+| v1121 | 2026-12-29 | privat-en | `0844c54f006b9d1a74d4a6eb1d5e583e5600346da36bf79e3744f447f7967577` |
+| v1121 | 2026-12-29 | pro-de | `6cd7b543786c27f0c315f8e668f4f773e583bd87ad75220ef8873dffa74d2f4d` |
+| v1121 | 2026-12-29 | pro-en | `178247059b0cc6f16cf24fcde392388257ffd6fa7cc4b045c8c833eea9bcfa04` |
+| v1121 | 2026-12-29 | pro-de-kanzlei | `5620296d92aab79929bbbe9e5412b3a57e88832d219186ef7a8024f8d101dda4` |
+| v1121 | 2026-12-29 | pro-en-kanzlei | `f184391a6bb420facfd73a2e6fb08cf99c35427343165e67b1569027036558f4` |
+| v1121 | 2026-12-29 | pro-de-steuerberatung | `f390eb9fb5ff9325b5ee978fb9d7400ec54506bdb9d794fc870d4e9db1f05049` |
+| v1121 | 2026-12-29 | pro-en-steuerberatung | `b45209d0bcb340d972cf4d6154c6858892cd06bbffeb7df534035d7360c07c1b` |
+| v1121 | 2026-12-29 | service-worker | `890e51725e958308cbe87ef5253851412ddf823bdc2047831c4a2bd6a48b0ad4` |
 | v1118 | 2026-12-27 | kern | `70154ee8e084306962f08b1e8a70263a664fc855b8b61bda9fc818cecfcf72b6` |
 | v1118 | 2026-12-27 | privat-de | `f52c640836e6b61713a68d06cacc6a8522401fc1d0e7bb5c8d5a94384c862f22` |
 | v1118 | 2026-12-27 | privat-en | `4bcbf4c6fefe1bbbb7340c5a584c15a7ae66b43b6b6672ba6f0c5629e97e3963` |

@@ -185,14 +185,87 @@ test('[Nr1·Datei·Negativkontrolle] unveränderte Datei → zweites Speichern f
   assert.equal(typeof erste, 'string');
 });
 
-test('[Nr1·Datei] gelöschte oder unlesbare Datei blockiert das Speichern nicht', async () => {
-  const { kiste, picker } = dateiKiste();
+/* Finding EIGENE-DATEI-STILL-UEBERSCHRIEBEN (27.12.2026): what cannot be read is not "nothing there". A handle as the browser gives it back after a
+   restart: `permission` is what it answers before the person is asked, `answer` what the person says, `fails` what reading does. */
+function guardedFile() {
+  const file = { content: null, permission: 'granted', answer: 'granted', asked: 0, fails: null };
+  const refusal = (name) => Object.assign(new Error(name), { name });
+  const handle = {
+    name: 'Mein-Vivodepot.vivodepot',
+    queryPermission: async () => file.permission,
+    requestPermission: async () => { file.asked++; file.permission = file.answer; return file.answer; },
+    getFile: async () => {
+      if (file.permission !== 'granted') throw refusal('NotAllowedError');
+      if (file.fails) throw refusal(file.fails);
+      return { size: file.size, text: async () => { if (file.size) throw new Error('read in spite of its size'); return file.content; } };
+    },
+    createWritable: async () => {
+      if (file.permission !== 'granted') throw refusal('NotAllowedError');
+      return { write: async (blob) => { file.content = typeof blob === 'string' ? blob : await blob.text(); }, close: async () => {} };
+    },
+  };
+  return { file, picker: async () => handle };
+}
+async function changedElsewhere() {
+  const { file, picker } = guardedFile();
   const k = ladeKern({ showSaveFilePicker: picker, Blob });
   await k.V.depotAnlegen(PW);
   await k.V.depotInDateiSichern();
-  kiste.inhalt = 'kein JSON, sondern Bruch';              // Datei fremd überschrieben/beschädigt
-  assert.equal(await k.V.zielStandDatei(), null,
-    'was sich nicht lesen lässt, meldet keinen Stand — und blockiert darum nicht');
+  const envelope = ausKiste(file.content);
+  file.content = inKiste({ ...envelope, stand_marke: envelope.stand_marke.split('').reverse().join('') });
+  return { V: k.V, file, foreign: file.content };
+}
+const UNREADABLE = {
+  'the browser has not yet allowed the access again': (file) => { file.permission = 'prompt'; },
+  'reading fails': (file) => { file.fails = 'NotReadableError'; },
+  'half of the file is there': (file) => { file.content = file.content.slice(0, file.content.length / 2); },
+  'larger than any depot, not read at all': (file) => { file.size = Infinity; },
+  'no JSON': (file) => { file.content = 'kein JSON, sondern Bruch'; },
+};
+for (const [name, spoil] of Object.entries(UNREADABLE)) {
+  test('[Nr1·Datei·Unlesbar] ' + name + ': asked, nothing written; the automatic saving writes nothing either', async () => {
+    for (const options of [undefined, { ohneToast: true, still: true }]) {
+      const { V, file } = await changedElsewhere();
+      spoil(file);
+      const before = file.content;
+      assert.equal(await V.depotInDateiSichern(options), 'konflikt', JSON.stringify(options));
+      assert.equal(file.content, before, 'the file is as it was');
+    }
+  });
+}
+
+test('[Nr1·Datei·Unlesbar] the change of the password does not begin either', async () => {
+  const { V, file } = await changedElsewhere();
+  file.fails = 'NotReadableError';
+  const before = file.content;
+  assert.equal(await V.passwortWechselDurchfuehren(PW, 'ein-anderes-passwort-888'), 'konflikt-datei');
+  assert.equal(file.content, before);
+});
+
+test('[Nr1·Datei] the own state, a deleted and an empty file do not ask; the access is asked for once', async () => {
+  for (const [name, prepare] of Object.entries({
+    own: (file) => { file.permission = 'prompt'; },
+    deleted: (file) => { file.fails = 'NotFoundError'; },
+    empty: (file) => { file.content = ''; },
+  })) {
+    const { file, picker } = guardedFile();
+    const k = ladeKern({ showSaveFilePicker: picker, Blob });
+    await k.V.depotAnlegen(PW);
+    await k.V.depotInDateiSichern();
+    prepare(file);
+    assert.equal(await k.V.depotInDateiSichern(), 'datei', name);
+    assert.equal(typeof ausKiste(file.content).stand_marke, 'string', name);
+    assert.equal(file.asked, name === 'own' ? 1 : 0, name);
+  }
+});
+
+test('[Nr1·Datei] a refused access is not asked for a second time, and nothing is written to that place', async () => {
+  const { V, file } = await changedElsewhere();
+  const before = file.content;
+  file.permission = 'prompt'; file.answer = 'prompt';
+  await V.depotInDateiSichern();
+  assert.equal(file.asked, 1, 'a second question could be allowed, and then nothing would have been compared');
+  assert.equal(file.content, before);
 });
 
 test('[Nr1·Datei] ohne Bindung gibt es nichts zu überschreiben', async () => {

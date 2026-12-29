@@ -10,10 +10,15 @@
 
    DIE QUELLE IST CSS, DAS MODUL IST JSON. Die Werte von „heute" tragen Begründungen (Kontrastzahlen,
    Entscheidungsdaten), die in JSON verlorengingen. Darum ist `tools/erscheinung/heute.css` die Quelle,
-   mit Kommentaren, und dieses Werkzeug baut daraus das Modul. Gelesen werden genau drei Blöcke:
+   mit Kommentaren, und dieses Werkzeug baut daraus das Modul. Gelesen werden genau diese Blöcke:
      :root               → basis
      html.high-contrast  → hochkontrast
      html.dark-mode      → dunkel
+     html.high-contrast.dark-mode → Stilteil „doppelmodus“ (freiwillig): beide Modi zugleich. Kein eigenes Feld im Modul, denn der Kern kennt
+                           drei Ebenen; als letzter Stilteil schlägt der Block beide Einzelebenen, ohne dass der Kern ihn kennen muss.
+   DRUCK (22.12.2026): Gedruckt wird immer dunkle Schrift auf Weiß. Der Bau stellt jede Nachtregel des Stils unter „@media not print“ und
+   legt den Stilteil „druck“ ans Ende: Auf dem Blatt gelten die Tageswerte, bei beiden Modi die des hohen Kontrasts, der Seitengrund ist
+   weiß. Die CSS-Quellen bleiben davon frei; ein neues Profil bekommt den Druck ohne Zutun.
    Jeder andere Block, jede Deklaration ohne `--`-Namen und jeder doppelte Name ist ein Fehler, keine
    stille Auslassung.
 
@@ -119,6 +124,83 @@ function _abschnitteAus(quellen) {
 
 const EBENE_JE_SELEKTOR = Object.freeze({ ':root': 'basis', 'html.high-contrast': 'hochkontrast', 'html.dark-mode': 'dunkel' });
 
+/* Nacht und hoher Kontrast zugleich (22.12.2026): der vierte Block der Quelle reist als Stilteil. Leser holen ihn mit doppelmodusLesen,
+   nie über den Text. */
+const SELEKTOR_DOPPELMODUS = 'html.high-contrast.dark-mode';
+const TEIL_DOPPELMODUS = 'doppelmodus';
+function doppelmodusLesen(modul) {
+  const css = ((modul && modul.stil) || {})[TEIL_DOPPELMODUS];
+  if (css === undefined) return {};
+  const m = /^\s*([^{}]+)\{([^{}]*)\}\s*$/.exec(css);
+  if (!m || m[1].trim() !== SELEKTOR_DOPPELMODUS) throw new Error('Stilteil „' + TEIL_DOPPELMODUS + '“ ist nicht genau ein Block ' + SELEKTOR_DOPPELMODUS);
+  return _deklarationen(m[2], SELEKTOR_DOPPELMODUS);
+}
+
+/* ── Druck ── Die Ebenen des Kerns (html.dark-mode mit den Tokens) gelten auch auf dem Blatt; der Kern weiß vom Druck nichts. Darum setzt der
+   letzte Stilteil dort jedes Token, das die Nacht ändert, auf den Tageswert zurück. */
+const TEIL_DRUCK = 'druck';
+const SEITENGRUND = Object.freeze(['--cream', '--papier-bereich']);
+const NICHT_NACHT = ':not(.dark-mode)';
+const _nachtSelektor = (s) => /\.dark-mode\b/.test(s.replace(/:not\([^()]*\)/g, ''));
+/* Trennt eine Selektorliste an Kommas außerhalb von Klammern. */
+function _selektoren(liste) {
+  const aus = []; let tiefe = 0, start = 0;
+  for (let i = 0; i < liste.length; i++) {
+    if (liste[i] === '(' || liste[i] === '[') tiefe++; else if (liste[i] === ')' || liste[i] === ']') tiefe--;
+    else if (liste[i] === ',' && !tiefe) { aus.push(liste.slice(start, i).trim()); start = i + 1; }
+  }
+  return aus.concat(liste.slice(start).trim()).filter(Boolean);
+}
+/* Stellt jede Regel mit Nacht-Selektor unter „@media not print“. Eine gemischte Selektorliste wird geteilt, die Reihenfolge bleibt.
+   Eine Tagregel, die die Nacht ausschließt (:not(.dark-mode)), gilt auf dem Blatt auch bei eingeschalteter Nacht, mit gleicher Spezifität.
+   Text ohne Kommentare; Klammern in Anführungszeichen (Bilder als data:-Adresse) zählen nicht. */
+function nachtNurAmSchirm(css) {
+  let aus = '', start = 0, i = 0;
+  const ende = (von) => { let t = 0, z = null; for (let j = von; j < css.length; j++) { const c = css[j]; if (z) { if (c === z) z = null; } else if (c === '"' || c === "'") z = c; else if (c === '{') t++; else if (c === '}' && --t === 0) return j; } throw new Error('Klammer nicht geschlossen'); };
+  const blattKopie = (selektoren, block) => {
+    const nurTag = selektoren.filter((s) => s.includes(NICHT_NACHT));
+    return nurTag.length ? '\n@media print { ' + nurTag.map((s) => s.split(NICHT_NACHT).join('.dark-mode')).join(', ') + ' ' + block + ' }' : '';
+  };
+  while (i < css.length) {
+    const auf = css.indexOf('{', i);
+    if (auf < 0) break;
+    const zu = ende(auf), kopf = css.slice(start, auf), sel = kopf.trim(), block = css.slice(auf, zu + 1);
+    if (/^@(media|supports)\b/.test(sel)) aus += kopf + '{' + nachtNurAmSchirm(css.slice(auf + 1, zu)) + '}';
+    else if (sel[0] === '@') aus += kopf + block;
+    else if (!_nachtSelektor(sel)) aus += kopf + block + blattKopie(_selektoren(sel), block);
+    else {
+      const alle = _selektoren(sel), tag = alle.filter((s) => !_nachtSelektor(s)), vor = /^\s*/.exec(kopf)[0];
+      aus += vor + (tag.length ? tag.join(', ') + ' ' + block + '\n' : '') + '@media not print { ' + alle.filter(_nachtSelektor).join(', ') + ' ' + block + ' }' + blattKopie(tag, block);
+    }
+    start = i = zu + 1;
+  }
+  return aus + css.slice(start);
+}
+/* Der Stil, wie er am Schirm gilt: für Leser, die Nachtregeln im Modul suchen. „@media not print“ ist ausgepackt, was nur gedruckt gilt, fehlt. */
+function amSchirm(stil) {
+  const lesen = (css) => {
+    let aus = '', i = 0;
+    for (const re = /@media (not )?print \{/g; ;) {
+      re.lastIndex = i; const m = re.exec(css);
+      if (!m) return aus + css.slice(i);
+      let t = 1, z = null, j = re.lastIndex;
+      for (; t && j < css.length; j++) { const c = css[j]; if (z) { if (c === z) z = null; } else if (c === '"' || c === "'") z = c; else if (c === '{') t++; else if (c === '}') t--; }
+      aus += css.slice(i, m.index) + (m[1] ? css.slice(re.lastIndex, j - 1).trim() : ''); i = j;
+    }
+  };
+  return Object.fromEntries(Object.entries(stil).filter(([teil]) => teil !== TEIL_DRUCK).map(([teil, css]) => [teil, lesen(css)]));
+}
+function druckTeil(modul, doppel) {
+  const namen = [...new Set(Object.keys(modul.dunkel).concat(Object.keys(doppel || {})))];
+  const block = (sel, werte) => (werte.length ? sel + ' { ' + werte.map(([n, w]) => n + ': ' + w + ';').join(' ') + ' }\n' : '');
+  const ohne = namen.filter((n) => modul.basis[n] === undefined);
+  if (ohne.length) throw new Error('Druck: ohne Tageswert in :root: ' + ohne.join(', '));
+  return '@media print {\n' + block('html.dark-mode:root', namen.map((n) => [n, modul.basis[n]]))
+    + block('html.high-contrast.dark-mode:root', namen.filter((n) => modul.hochkontrast[n] !== undefined).map((n) => [n, modul.hochkontrast[n]]))
+    + block('html:root:root:root', SEITENGRUND.map((n) => [n, 'var(--dok-papier)']))
+    + 'html:root:root body { background: var(--dok-papier); }\n}\n';
+}
+
 function _ohneKommentare(text) {
   return text.replace(/\/\*[\s\S]*?\*\//g, '');
 }
@@ -170,13 +252,20 @@ function cssZuModul(cssText, id, { stil, schriften, modulTyp, abschnitte, zustan
   const css = _ohneKommentare(cssText);
   const modul = Object.assign({ modulTyp: modulTyp || 'erscheinungsbild', id }, zustandAnzeige ? { zustandAnzeige } : {}, { basis: {}, hochkontrast: {}, dunkel: {} });
   const gesehen = new Set();
+  let doppel = null;
   const re = /([^{}]+)\{([^{}]*)\}/g;
   let m;
   let rest = css;
   while ((m = re.exec(css))) {
     const selektor = m[1].trim().replace(/\s+/g, ' ');
     const ebene = EBENE_JE_SELEKTOR[selektor];
-    if (!ebene) throw new Error('Unbekannter Block „' + selektor + '" — erlaubt sind ' + Object.keys(EBENE_JE_SELEKTOR).join(', '));
+    if (selektor === SELEKTOR_DOPPELMODUS) {
+      if (doppel) throw new Error('Block „' + selektor + '" doppelt');
+      doppel = _deklarationen(m[2], selektor);
+      rest = rest.replace(m[0], '');
+      continue;
+    }
+    if (!ebene) throw new Error('Unbekannter Block „' + selektor + '" — erlaubt sind ' + Object.keys(EBENE_JE_SELEKTOR).concat(SELEKTOR_DOPPELMODUS).join(', '));
     if (gesehen.has(selektor)) throw new Error('Block „' + selektor + '" doppelt');
     gesehen.add(selektor);
     modul[ebene] = _deklarationen(m[2], selektor);
@@ -186,6 +275,11 @@ function cssZuModul(cssText, id, { stil, schriften, modulTyp, abschnitte, zustan
   if (!Object.keys(modul.basis).length) throw new Error('Kein :root-Block — ein Erscheinungsbild ohne Basis ist keines');
   abWerkEinsetzen(modul);
   if (stil) modul.stil = stil;
+  if (doppel) modul.stil = Object.assign({}, modul.stil, { [TEIL_DOPPELMODUS]: SELEKTOR_DOPPELMODUS + ' { ' + Object.keys(doppel).map((n) => n + ': ' + doppel[n] + ';').join(' ') + ' }\n' });
+  if (modul.stil && Object.keys(modul.dunkel).length && modul.basis['--dok-papier'] !== undefined) {
+    for (const teil of Object.keys(modul.stil)) if (teil !== TEIL_DOPPELMODUS) modul.stil[teil] = nachtNurAmSchirm(modul.stil[teil]);
+    modul.stil = Object.assign({}, modul.stil, { [TEIL_DRUCK]: druckTeil(modul, doppel) });
+  }
   if (schriften) modul.schriften = schriften;
   if (abschnitte) Object.assign(modul, abschnitte);
   return modul;
@@ -230,6 +324,6 @@ function main(argv) {
   return 0;
 }
 
-module.exports = { cssZuModul, abWerkEinsetzen, modulText, stilBauen, schriftenBauen, abschnitteBauen, breakpointMeasures, ABSCHNITT_QUELLEN, STUDIO_SECTION_SOURCES, SCHRIFTEN_HEUTE, QUELLE_HEUTE, ZIEL_HEUTE, STIL_REIHENFOLGE, EBENE_JE_SELEKTOR, PROFIL_SALBEI_GLAS, PROFIL_DUMMY };
+module.exports = { cssZuModul, abWerkEinsetzen, modulText, stilBauen, schriftenBauen, abschnitteBauen, breakpointMeasures, ABSCHNITT_QUELLEN, STUDIO_SECTION_SOURCES, SCHRIFTEN_HEUTE, QUELLE_HEUTE, ZIEL_HEUTE, STIL_REIHENFOLGE, EBENE_JE_SELEKTOR, PROFIL_SALBEI_GLAS, PROFIL_DUMMY, doppelmodusLesen, SELEKTOR_DOPPELMODUS, TEIL_DOPPELMODUS, amSchirm, nachtNurAmSchirm, druckTeil, TEIL_DRUCK };
 
 if (require.main === module) process.exit(main(process.argv.slice(2)));

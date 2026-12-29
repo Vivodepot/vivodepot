@@ -182,7 +182,7 @@ test('[PKA·Klartext-Hinweis] vor dem Speichern steht „nicht verschlüsselt“
   let gespeichert = 0;
   assert.equal(V.klartextHinweisVorSpeichern('Titel', () => { gespeichert++; }), 'hinweis');
   assert.equal(gespeichert, 0, 'vor der Bestätigung keine Datei');
-  assert.match(modale[0].koerperHTML, /Diese Datei ist nicht verschlüsselt\. Geben Sie sie nur direkt an die Person oder Stelle, für die sie bestimmt ist\./);
+  assert.match(modale[0].koerperHTML, /Diese Datei ist nicht verschlüsselt\. Geben Sie sie nur direkt an die Person oder Institution, für die sie bestimmt ist\./);
   modale[0].onPrimaer(() => {});
   assert.equal(gespeichert, 1);
   assert.ok(V.ZUSICHERUNGS_SCHLUESSEL_KERN.includes('klartextNichtVerschluesselt'), 'der Satz steht auf der Schutzliste');

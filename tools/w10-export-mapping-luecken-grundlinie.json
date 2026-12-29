@@ -38,7 +38,7 @@
   "format": "xoev-fim-verwaltung",
   "sektorId": "administration",
   "mappingName": "XOEV_VERWALTUNG_MAPPING",
-  "gesamt": 23,
+  "gesamt": 25,
   "gedeckt": 5,
   "ungedeckt": [
    "changingUtilityProviders",
@@ -58,8 +58,14 @@
    "alarmSystemCodeStorageLocation",
    "seedPhraseStorageLocation",
    "hardwareWallet",
-   "olderInheritedCryptoAccess"
-  ]
+   "olderInheritedCryptoAccess",
+   "digitalEstateWish",
+   "digitalEstateRecipient"
+  ],
+  "grundJeFeld": {
+   "digitalEstateWish": "Wunsch für die Online-Konten nach dem Tod (U2-ADR-410, Nachtrag): die Verwaltungsausgabe hat dafür kein Ziel.",
+   "digitalEstateRecipient": "Wunsch für die Online-Konten nach dem Tod (U2-ADR-410, Nachtrag): die Verwaltungsausgabe hat dafür kein Ziel."
+  }
  },
  {
   "format": "bildungsangaben",

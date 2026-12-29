@@ -165,7 +165,7 @@ test('[2c] die vier Sätze sind verschieden und benennen ihren Zustand im Text',
   const s = V.STRINGS;
   const saetze = [s.vorlageGeprueft, s.vorlageAbgelaufen, s.vorlageUngueltig, s.vorlageNichtPruefbar];
   assert.equal(new Set(saetze).size, 4, 'kein Satz doppelt — sonst unterscheidet nur die Farbe (WCAG 1.4.1)');
-  assert.match(s.vorlageNichtPruefbar, /kein Fehler/,
+  assert.match(s.vorlageNichtPruefbar, /bei älteren Einträgen normal/,
     'ein fehlender Beleg ist kein Verdacht, und der Satz sagt es');
   assert.match(s.vorlageGeprueft, /\{anbieter\}/, 'der Anbieter wird genannt, nicht behauptet');
   for (const t of saetze) assert.ok(t.length > 20, 'ein Zustandssatz, kein Etikett');

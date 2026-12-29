@@ -133,7 +133,7 @@ test('[Bereichs-PDF·Klasse] kein Ausgabe-Helfer für Listen bekommt inklSensibe
 });
 test('[Bereichs-PDF·Klasse·Rot-Beweis] der alte Aufruf im Bereichs-PDF fiele dem Wächter auf', () => {
   const q = fs.readFileSync(HTML, 'utf8');
-  const alt = q.replace(NEU, ALT).replace('_wertTextMenschlich(f, roh, opt)', '_wertTextMenschlich(f, roh, { sektorId: s.id, inklSensibel })');
+  const alt = q.replace(NEU, ALT).replace('_wertTextMenschlich(f, entries, opt)', '_wertTextMenschlich(f, roh, { sektorId: s.id, inklSensibel })');
   assert.ok(aufrufeOhneFreigabe(alt).includes('_wertTextMenschlich(f, roh, { sektorId: s.id, inklSensibel })'));
 });
 

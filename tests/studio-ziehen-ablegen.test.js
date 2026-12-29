@@ -106,7 +106,7 @@ test('[Ziehen · Finger · Rot-Beweis] eine nicht gebundene Fingerbedienung fäl
 /* ── (4) Wörter ─────────────────────────────────────────────────────────────────────────────────────────────── */
 const WORTE = [
   ['Baustein vorschlagen', 'Suggest a building block'], ['Fehlt etwas?', 'Is something missing?'],
-  ['Antworten zur Auswahl', 'Answers to choose from'], ['+ Wert in der Liste', '+ Value in the list'],   // seit S-3 aus Sicht der Stelle (16.11.2026)
+  ['Antworten zur Auswahl', 'Answers to choose from'], ['Wert zur Liste hinzufügen', 'Add value to the list'],   // seit S-3 aus Sicht der Stelle (16.11.2026)
   ['Nach Themen ordnen', 'Sort by topic'],   // „Für Fachleute: alle Einstellungen.“ stand auf der Kachel „Etwas anderes“, die mit S-1 entfällt
 ];
 const ALT = ['>Werte in der Liste<', '>Kennung vorschlagen<', '>Code-Werte<', '>+ Code-Wert<', 'Für IT-Fachleute: Bausteine', 'Nach Bereichen ordnen'];

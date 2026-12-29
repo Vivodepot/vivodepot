@@ -304,7 +304,7 @@ test('[Zugang·Klasse] jeder Zugangswechsel ruft den einen Datei-Weg: Code (Eins
   assert.match(rumpf('function flowEmpfaengerkreisFach('), /kreiseFachGesetztToast[\s\S]*zugangGeaendertDateiFuehren\(flowEinstellungen\)/);
   assert.match(rumpf('function flowEmpfaengerkreisFachEntfernen('), /kreiseFachEntferntToast[\s\S]*zugangGeaendertDateiFuehren\(flowEinstellungen\)/);
   // Der Passwortwechsel schreibt die Datei selbst, vor dem internen Speicher.
-  assert.match(rumpf('async function passwortWechselDurchfuehren('), /weg = await depotHerunterladen\(\);/);
+  assert.match(rumpf('async function passwortWechselDurchfuehren('), /weg = await depotHerunterladen\(\{ mark \}\);/);
   // Rot-Beweis im Test: ein Fach-Weg ohne den Datei-Weg fiele auf.
   assert.doesNotMatch(rumpf('function flowEmpfaengerkreisFach(').replace('zugangGeaendertDateiFuehren(flowEinstellungen)', 'flowEinstellungen()'), /zugangGeaendertDateiFuehren/);
 });

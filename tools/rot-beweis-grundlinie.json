@@ -113,7 +113,6 @@
   "jws-fundament.test.js",
   "k1-zeilenkomponente.test.js",
   "k7-import-ein-weg.test.js",
-  "k8-byte-gleichheit.test.js",
   "ki-generator.test.js",
   "ki-ort-block-e.test.js",
   "kind-subdepot-link.test.js",

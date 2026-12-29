@@ -128,7 +128,7 @@
         {
           "typ": "immer",
           "texte": [
-            "Diese Angaben stehen schon in Ihrem Depot. Der Auszug enthält sie, damit die Stelle nicht noch einmal danach fragen muss."
+            "Diese Angaben stehen schon in Ihrem Depot. Der Auszug enthält sie, damit die Institution nicht noch einmal danach fragen muss."
           ]
         },
         {
@@ -181,7 +181,7 @@
         {
           "typ": "immer",
           "texte": [
-            "Beratungshilfe und Prozesskostenhilfe verlangen dieselbe Erklärung über die persönlichen und wirtschaftlichen Verhältnisse. Hier stehen Ihre eigenen Depot-Angaben, damit Sie sich vorbereiten können. Das ist kein Antrag und keine amtliche Erklärung."
+            "Beratungshilfe und Prozesskostenhilfe verlangen Angaben zu Ihren persönlichen und wirtschaftlichen Verhältnissen, in der Regel jeweils auf einem eigenen amtlichen Formular. Hier stehen Ihre eigenen Depot-Angaben, damit Sie sich vorbereiten können. Das ist kein Antrag und keine amtliche Erklärung."
           ]
         },
         {
@@ -251,7 +251,7 @@
         {
           "typ": "immer",
           "texte": [
-            "Kontostände speichert diese Anwendung bewusst nicht. Die Kontenliste zeigt Ihre Konten, nicht wie viel Geld darauf liegt. Diese Angabe bleibt deshalb immer offen. Ergänzen Sie sie beim Antrag selbst."
+            "Kontostände ergänzen Sie beim Antrag selbst."
           ]
         }
       ]
@@ -277,7 +277,7 @@
         {
           "typ": "frageAntwortOderLuecke",
           "feldId": "vorgang_stellen",
-          "frage": "Bei welcher Stelle läuft der Vorgang?",
+          "frage": "Bei welcher Institution läuft der Vorgang?",
           "format": {
             "typ": "liste"
           },
@@ -309,11 +309,11 @@
     "klasse": "zugang-recht-dok",
     "herkunftText": "Diese Anwendung hat das Blatt aus Ihren Depot-Angaben zusammengestellt. Es ist keine amtliche Vorlage, kein Antrag.",
     "unterschrift": false,
-    "unterschriftErsatzHinweis": "Dieser Auszug ist kein Antrag. Den Antrag auf Beratungshilfe stellen Sie beim Amtsgericht, mit dessen eigenem Formular und Ihrer eigenen Unterschrift.",
+    "unterschriftErsatzHinweis": "Dieser Auszug ist kein Antrag. Den Antrag auf Beratungshilfe stellen Sie beim Amtsgericht, mit dessen eigenem Formular und Ihrer eigenen Unterschrift. In Hamburg und Bremen gibt es statt der Beratungshilfe die öffentliche Rechtsberatung; in Berlin können Sie wählen.",
     "fussText": " · Vorbereitungshilfe, kein amtliches Dokument",
     "knopfAttr": "zugang-recht-dokument",
     "dateiBasis": "Beratungshilfe-Vorbereitung",
-    "toolbarHinweis": "Dieser Auszug hilft Ihnen, die Erklärung über Ihre persönlichen und wirtschaftlichen Verhältnisse vorzubereiten. Er ersetzt das amtliche Formular nicht und wird an keine Stelle übermittelt.",
+    "toolbarHinweis": "Dieser Auszug hilft Ihnen, die Erklärung über Ihre persönlichen und wirtschaftlichen Verhältnisse vorzubereiten. Er ersetzt das amtliche Formular nicht und wird an keine Institution übermittelt.",
     "karte": {
       "klasse": "zugang-recht-auszug-karte",
       "hinweisKennung": "zugangRechtAuszugHint",

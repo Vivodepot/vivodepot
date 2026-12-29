@@ -11,10 +11,6 @@
   },
   {
    "datei": "vivodepot.html",
-   "text": "var roh = JSON.parse(magicStrippen(await datei.text()).json);"
-  },
-  {
-   "datei": "vivodepot.html",
    "text": "const bytes = new Uint8Array(await blob.arrayBuffer());"
   },
   {

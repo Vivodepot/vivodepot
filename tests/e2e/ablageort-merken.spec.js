@@ -65,6 +65,32 @@ test('[Ablageort] merken nur mit Zustimmung, nach dem Neustart ohne Dateidialog 
     await expect.poll(() => page.evaluate(async (n) => (await (await (await navigator.storage.getDirectory()).getFileHandle(n)).getFile()).lastModified, NAME)).toBeGreaterThan(vorher);
     expect(await page.evaluate(() => window.__pickerAufrufe)).toBe(0);
 
+    /* Finding EIGENE-DATEI-STILL-UEBERSCHRIEBEN (27.12.2026): another device has written into the same file, and the browser wants the access allowed
+       again before it reads. The private file system never asks, so the question and the refusal are set here; handle, file and dialog are real. */
+    const andere = await page.evaluate(async (n) => {
+      const h = await (await navigator.storage.getDirectory()).getFileHandle(n);
+      const text = (await (await h.getFile()).text()).replace(/("stand_marke":\s*")([^"]+)/, (m, a, b) => a + b.split('').reverse().join(''));
+      const w = await h.createWritable(); await w.write(text); await w.close();
+      const P = FileSystemFileHandle.prototype, getFile = P.getFile;
+      let zugriff = 'prompt';
+      window.__gefragt = 0;
+      window.__inDerDatei = async () => (await getFile.call(h)).text();
+      P.queryPermission = async () => zugriff;
+      P.requestPermission = async () => { window.__gefragt++; zugriff = 'granted'; return zugriff; };
+      P.getFile = function () { return zugriff === 'granted' ? getFile.call(this) : Promise.reject(new DOMException('nicht erlaubt', 'NotAllowedError')); };
+      return text;
+    }, NAME);
+    expect(andere).toContain('stand_marke');
+    await page.click('#tb-depot-pille');
+    await page.waitForSelector('#tb-depot-menue', { state: 'visible' });
+    await page.click('#tb-depot-menue-sicherungskopie');
+    const ueberschreiben = page.locator('#m-zweit');
+    await expect(ueberschreiben).toBeVisible({ timeout: 10000 });
+    expect(await page.evaluate(() => window.__gefragt)).toBe(1);
+    expect(await page.evaluate(() => window.__inDerDatei())).toBe(andere);
+    await ueberschreiben.click();   // the person decides: only then is it written
+    await expect.poll(() => page.evaluate(() => window.__inDerDatei())).not.toBe(andere);
+
     // Neustart ohne Gerätespeicher-Weg: der Startschirm bietet die Datei an.
     await page.goto(url);
     await page.click('#co-neu');

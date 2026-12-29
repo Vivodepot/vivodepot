@@ -1275,6 +1275,16 @@ const STUFEN = [
     nachher: (d) => d.schemaVersion >= 116
                  && JSON.stringify(d.sektoren.health.allergiesMedicationFoodOther) === JSON.stringify([{ id: 'a1', text: 'Beispielpollen' }])
                  && JSON.stringify(d.sektoren.health.vaccinations) === JSON.stringify([{ id: 'z1', vaccine: 'Beispielstoff' }]) },
+  { nach: 117, was: 'An entry of the provision documents can carry further details and finance has the list of medical invoices, both by the template (29.12.2026); '
+                 + 'the stage changes no value, an older core opens the file read-only.',
+    baue: () => basis(116, { ...sek('advanceCare', { provisionInstruments: [{ id: 'p1', instrument: 'will', custodyAt: 'amtsgericht', executor: 'Beispielperson',
+                              rechtsraum: 'DE', rechtsraumAngenommen: true, katalogStand: null }] }),
+                              ...sek('finance', { medicalInvoices: [{ id: 'r1', invoiceIssuer: 'Beispielpraxis', invoiceAmount: '45,00' }] }) }),
+    vorher:  (d) => d.schemaVersion === 116,
+    nachher: (d) => d.schemaVersion >= 117
+                 && JSON.stringify(d.sektoren.advanceCare.provisionInstruments) === JSON.stringify([{ id: 'p1', instrument: 'will', custodyAt: 'amtsgericht', executor: 'Beispielperson',
+                              rechtsraum: 'DE', rechtsraumAngenommen: true, katalogStand: null }])
+                 && JSON.stringify(d.sektoren.finance.medicalInvoices) === JSON.stringify([{ id: 'r1', invoiceIssuer: 'Beispielpraxis', invoiceAmount: '45,00' }]) },
 ];
 
 module.exports = { STUFEN, basis };

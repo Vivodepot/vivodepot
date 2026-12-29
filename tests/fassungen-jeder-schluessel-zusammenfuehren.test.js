@@ -18,6 +18,7 @@ const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { ladeKern, _standardProduktBaken } = require('./load-kern.js');
+const { ohneZufallsKennungen } = require('./ohne-zufallskennungen.js');
 const H = require('./helfer/modul-signiert-einlassen.js');
 
 const PW = 'jeder-schluessel-pw';
@@ -203,6 +204,46 @@ test('[Schutz·Rücknahme] „nicht weitergeben" gilt aus jeder Fassung; eine Fr
   assert.deepEqual({ ...neu.getData().sensibelFelder.identity }, { telephone: true, email: true });
 });
 
+// Eine Rücknahme gilt auch, wenn die Person sie auf dem anderen Gerät bewusst aufgehoben hat: darum steht jede Angabe beim Namen da.
+const zurueckgenommen = async () => {
+  const stand = await gemeinsamerStand();
+  const alt = await fassung(stand, (V) => { V.sensibelFeldSetzen('identity', 'telephone', true); });
+  return { stand, alt, neu: await fassung(stand, (V) => { V.sensibelFeldSetzen('identity', 'telephone', false); }) };
+};
+test('[Schutz·Rücknahme·Hinweis] der Satz nennt jede übernommene Rücknahme beim Namen, nie bei der Kennung; ohne Rücknahme steht nichts da', async () => {
+  const { stand, alt, neu } = await zurueckgenommen();
+  const name = neu.feldDefFuer('identity', 'telephone').label;
+  const v = neu.fassungenVergleichen(KOPIE(alt.getData()), neu.getData());
+  assert.equal(neu._fassungenRuecknahmeText(v), neu.STRINGS.fassungenRuecknahmeHinweis.replace('{angaben}', name));
+  const gleich = await fassung(stand);
+  assert.equal(neu._fassungenRuecknahmeText(neu.fassungenVergleichen(KOPIE(gleich.getData()), neu.getData())), '');
+  // Ein Feld, das kein Katalog mehr kennt, trägt den Sammelnamen; eine Lebenslage wird in ihrem eigenen Katalog gesucht.
+  const fremd = { eintraege: [['identity', 'gibt-es-nicht'], ['sit:gibt-es-nicht', 'feld']].map(([s, f]) => ({ schutz: true, withheld: true, ort: { pfad: ['sensibelFelder', s, f] } })) };
+  const text = neu._fassungenRuecknahmeText(fremd);
+  assert.ok(text.includes(neu.STRINGS.anzeigeSammelFeld));
+  assert.doesNotMatch(text, /gibt-es-nicht/);
+});
+test('[Schutz·Rücknahme·Hinweis] ohne Rückfrage erscheint er als Meldung, die stehen bleibt; mit Rückfrage steht er im Dialog', async () => {
+  for (const mitFrage of [false, true]) {
+    const stand = await gemeinsamerStand();
+    const alt = await fassung(stand, (V) => { V.sensibelFeldSetzen('identity', 'telephone', true); if (mitFrage) V.sektorFeldSetzen('identity', 'email', 'datei@example.org'); });
+    const neu = await fassung(stand, mitFrage ? geraetAendert : undefined);
+    const satz = neu._fassungenRuecknahmeText(neu.fassungenVergleichen(KOPIE(alt.getData()), neu.getData()));
+    assert.ok(satz, 'Vorbedingung: es gibt eine Rücknahme');
+    const toasts = [], dialoge = [];
+    neu.ui.toast = (text, art, knopf) => { toasts.push({ text: String(text), knopf }); };
+    neu.ui.modal = (m) => { dialoge.push(m.koerperHTML); };
+    neu._fassungenNachOeffnenPruefen(KOPIE(alt.getData()), neu._aktuelleDepotUUID());
+    for (let i = 0; i < 100 && !toasts.some((t) => t.text === satz) && !dialoge.length; i++) await new Promise((r) => setTimeout(r, 20));
+    if (mitFrage) assert.ok(dialoge.length === 1 && dialoge[0].includes(neu.escapeHTML(satz)), 'der Dialog nennt sie');
+    else {
+      const m = toasts.find((t) => t.text === satz);
+      assert.ok(m, 'die Meldung nennt sie: ' + JSON.stringify(toasts.map((t) => t.text)));
+      assert.equal(m.knopf.bleibt, true, 'sie bleibt, bis die Person sie schließt');
+    }
+  }
+});
+
 test('[Schutz·Marke] „Privat" an einer Person und „sensibel" an einer Datei gelten, gleich welche Fassung gewählt wird', async () => {
   const stand = await gemeinsamerStand((V) => { FAELLE.menschen.setzen(V); FAELLE.mappe.setzen(V); });
   for (const wahl of ['alt', 'neu']) {
@@ -256,7 +297,8 @@ test('[Schutz·Dialogtext] der Dialog nennt nie Schlüssel, Umschlag oder Lösch
     const d = V.getData();
     await V.empfaengerkreisFachEinrichten(V.empfaengerkreiseListe()[0], 'Zugang-Anja-' + n + '-Wolke-Kiesel-2026', 'Ablage ' + n);   // der echte Weg
     d.empfaengerkreise[0].fachSeit = '203' + n + '-05-05T00:00:00.000Z';
-    d.empfaengerkreise[0].giltBis = '2027-0' + n + '-01';
+    d.empfaengerkreise[0].giltBis = '2028-0' + n + '-01';
+    d.empfaengerkreise[0].stand = '2027-0' + n + '-01T00:00:00.000Z';
     d.verwalteteDepots[0].umschlag = { ct: 'UMSCHLAG-INHALT-' + n, salt: 'UMSCHLAG-SALZ-' + n };
     d.verwalteteDepots[0].umschlagRoh = 'UMSCHLAG-ROH-' + n;
     V.uebergabeAblageVermerken({ kennung: 'ue-1', host: 'ablage.example', loesch: n === 1 ? LOESCH_A : LOESCH_B });
@@ -276,7 +318,8 @@ test('[Schutz·Dialogtext] der Dialog nennt nie Schlüssel, Umschlag oder Lösch
   }
   assert.notEqual(alt.getData().empfaengerkreise[0].fachKeyRoh, neu.getData().empfaengerkreise[0].fachKeyRoh, 'Vorbedingung: verschiedene Zugänge');
   assert.deepEqual(geheim.filter((g) => text.includes(g)).length, 0, 'Schlüsselmaterial oder Lösch-Code im Dialogtext');
-  assert.doesNotMatch(text, /203[12]/, 'fachSeit');
+  assert.doesNotMatch(ohneZufallsKennungen(text), /203[12]/, 'fachSeit');
+  assert.doesNotMatch(ohneZufallsKennungen(text), /2028/, 'the end date belongs to the access, which is not asked');
   assert.doesNotMatch(text, /UMSCHLAG-/); assert.doesNotMatch(text, /UNBEKANNT-/);
 });
 
@@ -365,7 +408,8 @@ test('[Dialog·Unterschied] Art, Notariatsnummer und Geburtsjahr stehen lesbar d
     assert.ok(lesbar[0] && lesbar[0] !== lesbar[1], 'Aufbau: ' + feld);
     texte.forEach((t, i) => assert.ok(t.includes(lesbar[i]), feld + ': ' + t));
     for (const t of texte) { assert.ok(!t.includes(feld), 'der Feldname steht nicht da: ' + t); if (feld === 'art') for (const a of arten) if (!lesbar.includes(a)) assert.ok(!t.includes(a), 'die Kennung steht nicht da: ' + t); }
-    assert.match(neu._eintragFrageHTML(z, 'DATEI', 'GERAET', ' checked'), /type="checkbox"/);
+    // Every answer names its side, none is given beforehand (tests/fassungen-wahl-nennt-die-seite.test.js).
+    assert.match(neu._eintragFrageHTML(z, 'DATEI', 'GERAET', ' checked'), /<option value="">[^<]+<\/option><option value="alt">DATEI<\/option><option value="neu">GERAET<\/option>/);
   }
 });
 

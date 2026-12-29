@@ -160,6 +160,21 @@ test('[Assistent · Karte · Rot-Beweis] ein „Geprüft“-Siegel, ein erfunden
   assert.equal(kartenBefunde(kopie).length, 3);
 });
 
+/* Ein Beispiel vom Start ersetzt vorhandene Datenfelder erst nach der Rückfrage (27.12.2026); vorher gingen sie ohne Frage verloren. */
+test('[Assistent · Beispiel] stehen schon Datenfelder da, fragt der erste Klick und lässt alles stehen, der zweite ersetzt', () => {
+  const { V } = ladeGenerator(FX);
+  V.STATE.felder = [{ feldname: 'Eigenes Feld', feldtyp: 'text' }]; V.STATE.vorlageName = 'Meine Vorlage';
+  const [art] = Object.keys(V.ASSISTENT_BEISPIELE);
+  V.startBeispielLaden(art);
+  assert.deepEqual(nativ(V.STATE.felder.map((f) => f.feldname)), ['Eigenes Feld']);
+  V.startBeispielLaden(art);
+  assert.deepEqual(nativ(V.STATE.felder.map((f) => f.feldname)), nativ(V.beispielFelder(art).map((f) => f.feldname)));
+  assert.equal(V.STATE.vorlageName, 'Meine Vorlage');
+  V.STATE.felder = [];
+  V.startBeispielLaden(art);
+  assert.ok(V.STATE.felder.length > 0, 'ohne Datenfelder lädt der erste Klick');
+});
+
 /* ── (6) Übergabe in die Einreichung ─────────────────────────────────────── */
 test('[Assistent · Übergabe] ein Beispiel legt die Felder an; „Fertigstellen“ belegt den Namen vor; Rechtsform nur, wo das Modul sie der Art zuordnet', () => {
   assert.match(rumpf(HTML, 'startBeispielLaden'), /STATE\.felder = beispielFelder\(art\);/);

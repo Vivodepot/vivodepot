@@ -97,7 +97,7 @@ test('[S-D · Hilfe · Rot-Beweis] ein Fachwort ohne nur-fach-Klasse wird gefund
 
 test('[S-D · Einreichen] der Dialog nennt in der Einfach-Sicht weder öffentlichen noch privaten Schlüssel', () => {
   assert.deepEqual(schluesselBefunde(HTML), []);
-  assert.match(dialog(HTML, 'dlg-fertig'), /class="nur-einfach" data-en="What Vivodepot needs to recognise your signature goes with the submission\."/);
+  assert.match(dialog(HTML, 'dlg-fertig'), /class="nur-einfach" data-en="What Vivodepot needs to recognise your signature is sent to Vivodepot with the submission\."/);
 });
 test('[S-D · Einreichen · Rot-Beweis] ein Schlüssel-Hinweis ohne nur-fach-Klasse wird gefunden', () => {
   assert.equal(schluesselBefunde(rueckbau(HTML, 'hint')).length, 1);

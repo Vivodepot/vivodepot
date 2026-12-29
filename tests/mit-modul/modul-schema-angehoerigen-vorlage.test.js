@@ -22,7 +22,7 @@ gleichlaufProben({
       dokumenttypen: ['testament', 'patienten_verfuegung'], dokumenttypenVorschlag: true })],
     ['Eintrag mit Dokumentarten', b({ bloecke: [{ eintraege: [{ quelle: 'advanceCare', feld: 'provisionInstruments', arten: ['living-will', 'ki-verfuegung'] }] }] })],
     ['Baustein knapp, Dokumenttypen leer', b({ baustein: { id: 'ab', label: 'x' }, dokumenttypen: [] })],
-    ['ohne modulTyp, mit Einlass-Marken', { ...ohne('modulTyp'), appVersion: 'v1', ungeprueft: false,
+    ['ohne modulTyp, mit Einlass-Marken', { ...ohne('modulTyp'), appVersion: 1, ungeprueft: false,
       eingelassenAm: '2026-09-26T00:00:00Z', anbieterId: 'a', anbieterIdGeprueft: true, pruefstufe: 'intern', beleg: null }],
   ],
   negativ: [

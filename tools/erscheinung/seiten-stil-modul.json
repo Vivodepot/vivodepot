@@ -2,7 +2,7 @@
   "modulTyp": "erscheinungsbild-seiten",
   "moduleVersion": 1,
   "id": "seiten",
-  "zweck": "Gestaltung der eigenständigen Seiten: je Seite die Datei mit der Anordnung und die Schnitte der Schrift aus dem Ab-Werk-Erscheinungsbild. Pfade relativ zu dieser Datei. `dienstseiten`: die Seiten mit eigener Herkunft (Pod, Austausch, Abholen), ihr Stilblatt aus den genannten Teilen, ohne Schrift und ohne Token. `symbole`: Formen, Größe und Strichstärke der Symbole auf diesen Seiten; Raster und Linienenden kommen aus dem Ab-Werk-Erscheinungsbild.",
+  "zweck": "Gestaltung der eigenständigen Seiten: je Seite die Datei mit der Anordnung und die Schnitte der Schrift aus dem Ab-Werk-Erscheinungsbild. Pfade relativ zu dieser Datei. `dienstseiten`: die Seiten mit eigener Herkunft (Pod, Austausch, Abholen), ihr Stilblatt aus Token und Formatvorlagen des Ab-Werk-Erscheinungsbilds und den genannten Teilen, ohne Schrift. `symbole`: Formen, Größe und Strichstärke der Symbole auf diesen Seiten; Raster und Linienenden kommen aus dem Ab-Werk-Erscheinungsbild.",
   "seiten": {
     "anfrage": {
       "stil": "seiten/anfrage.css",

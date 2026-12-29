@@ -41,6 +41,9 @@ am Empfängergerät in NFD-Form ankommt, öffnet den QR deshalb nicht.
    er nicht. **Vollzug:** Die Kern-Fassung mit v2 ist seit v923 ausgeliefert (09.10.2026), ein Verschieben war nicht nötig. Der v1-Zweig entfällt
    im ersten Zug mit `BUILD_DATUM` ab `2026-11-16`; v1 wird danach wie jede unbekannte Version benannt abgelehnt.
 4. **Die Lese-App normalisiert das Passwort vor der Ableitung auf NFC**, wie der Kern.
+   **Nachtrag 27.12.2026** (Befund SECHS-WOERTER-QR-NUR-WIE-GETIPPT): Bei sechs Wörtern probiert die Lese-App dieselben Schreibweisen wie bei der Datei
+   für den Kreis (`_empfaengerPasswortFormenLesen`), jede mit eigener Ableitung. Die nächste Form kommt nur, wenn die Entschlüsselung am Passwort scheitert;
+   ein abgelaufener oder unbekannter Code wird wie bisher benannt abgelehnt. Format, Zusatzdaten, Salz und Runden bleiben.
 5. **Was gleich bleibt:** PBKDF2-Parameter (`PBKDF2_ITERATIONS`), Salz- und IV-Längen, 24 Stunden Ablauf im Chiffrat, Größengrenze,
    Zuschnitt (`empfaengerZuschnittModell`). Ein externer Krypto-Review ist für diesen Pfad weiter nötig; er steht im Review-Umfang, gleichrangig
    mit dem Pfad aus U2-ADR-062. Dieser Nachtrag ersetzt ihn nicht.

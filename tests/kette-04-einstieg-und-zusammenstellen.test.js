@@ -232,10 +232,13 @@ const ZUS_TEXTE = {
   zusNameLabel: 'Name der Zusammenstellung', zusBehalten: 'Speichern', zusBehaltenOk: '„{name}“ ist gespeichert.',
   zusBehaltene: 'Gespeicherte Zusammenstellungen', zusBehaltenLeer: 'Wählen Sie zuerst Angaben aus.',
 };
-const zusAbweichend = (texte) => Object.keys(ZUS_TEXTE).filter((k) => texte['strings:' + k + '.text'] !== ZUS_TEXTE[k])
+// Die Schweizer Fassung setzt die Anführungszeichen ihres eigenen Regelsatzes („…“ wird «…»), der Wortlaut ist derselbe.
+const zusSoll = (k, regeln) => { const z = String((regeln || {}).anfuehrungszeichen || '„…“').split('…').map((x) => x.trim()); return ZUS_TEXTE[k].replace('„', z[0]).replace('“', z[1]); };
+const zusAbweichend = (texte, regeln) => Object.keys(ZUS_TEXTE).filter((k) => texte['strings:' + k + '.text'] !== zusSoll(k, regeln))
   .concat('strings:zusSucheHint.text' in texte ? ['zusSucheHint'] : []);
 const ZUS_TOOLS = require('node:path').join(__dirname, '..', 'tools');
-const zusTextsatz = (d) => JSON.parse(fs.readFileSync(require('node:path').join(ZUS_TOOLS, d), 'utf8')).texte;
+const zusModul = (d) => JSON.parse(fs.readFileSync(require('node:path').join(ZUS_TOOLS, d), 'utf8'));
+const zusTextsatz = (d) => zusModul(d).texte;
 
 test('[Kette 04 · Texte] „Selbst zusammenstellen“ trägt die beschlossenen Sätze, der Suchhinweis fehlt in jeder Sprache', () => {
   // Alle Sprachmodule, die in dieser Fassung liegen; welche das sind, hängt am Zuschnitt.
@@ -243,7 +246,7 @@ test('[Kette 04 · Texte] „Selbst zusammenstellen“ trägt die beschlossenen 
   assert.ok(module.includes('textsatz-de-modul.json'), 'kein deutsches Sprachmodul gefunden');
   for (const d of module) {
     const t = zusTextsatz(d);
-    if (/^textsatz-de-/.test(d) && 'strings:zusTitel.text' in t) assert.deepEqual(zusAbweichend(t), [], d);   // das Studio hat dieses Fenster nicht
+    if (/^textsatz-de-/.test(d) && 'strings:zusTitel.text' in t) assert.deepEqual(zusAbweichend(t, zusModul(d).regeln), [], d);   // das Studio hat dieses Fenster nicht
     assert.ok(!('strings:zusSucheHint.text' in t), d);
   }
 });
@@ -261,7 +264,7 @@ test('[Kette 04 · Zug 3] „Eingegangene Anfragen" steht NEBEN „Wem haben Sie
   const html = document.getElementById('content').innerHTML;
   assert.match(html, /id="anfragen-ort"/, 'der Ort entsteht hier');
   assert.match(html, /Eingegangene Anfragen/);
-  assert.match(html, /Es hat Sie noch niemand gefragt/, 'mit ehrlichem Leerzustand statt erfundener Zeilen');
+  assert.match(html, /Noch keine Anfragen\./, 'der Leerzustand steht da, keine erfundenen Zeilen');
 });
 
 test('[Kette 04 · Zug 3] die drei Zustände sind benannt, und der Ort zählt sie', async () => {

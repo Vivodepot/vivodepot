@@ -432,11 +432,43 @@
             },
             {
               "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:will:custodyOffice"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:will:centralWillRegisterNumber"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:will:executor"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:will:executorSubstitute"
+            },
+            {
+              "quelle": "advanceCare",
               "feld": "instrument:contract-of-inheritance"
             },
             {
               "quelle": "advanceCare",
               "feld": "liste:provisionInstruments:contract-of-inheritance:storageLocation"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:contract-of-inheritance:custodyOffice"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:contract-of-inheritance:centralWillRegisterNumber"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:contract-of-inheritance:executor"
+            },
+            {
+              "quelle": "advanceCare",
+              "feld": "liste:provisionInstruments:contract-of-inheritance:executorSubstitute"
             },
             {
               "quelle": "advanceCare",
@@ -567,6 +599,14 @@
             {
               "quelle": "sit:erbfall",
               "feld": "erb_digitales"
+            },
+            {
+              "quelle": "administration",
+              "feld": "digitalEstateWish"
+            },
+            {
+              "quelle": "administration",
+              "feld": "digitalEstateRecipient"
             }
           ]
         },

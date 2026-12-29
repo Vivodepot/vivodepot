@@ -119,8 +119,7 @@ test('[Spiegel·am Tag] Anlage weicht vom signierten Tag ab → nichts hochgelad
   assert.match(r.hinweise.join('\n'), /Pro-Texte am signierten Tag geprüft/);
   const quelle = fs.readFileSync(path.join(__dirname, '..', 'tools', 'opencode-spiegel.js'), 'utf8');
   assert.match(quelle, /proPruefung: 'am-tag'/);
-  assert.match(quelle, /tagDatei = \(d\) => \{ const x = spawnSync\('git', \['-C', quelle, 'show', 'refs\/tags\/' \+ tag \+ '\^\{commit\}:' \+ d\]/);
-  assert.match(quelle, /'\^\{commit\}:' \+ d\], \{ maxBuffer: [^}]*ohneGitUmgebung\(\)/);
+  assert.match(quelle, /'archive', '--format=tar', 'refs\/tags\/' \+ tag \+ '\^\{commit\}'\], \{ maxBuffer: [^}]*ohneGitUmgebung\(\)/);
 });
 
 /* EIN GEFERTIGTES STÜCK (22.12.2026): Der Aussteller liegt im Tag ohne Texte und Gestaltung; hochgeladen wird die gefertigte Datei. Verglichen
@@ -142,7 +141,7 @@ test('[Spiegel·am Tag·gefertigt] der Aussteller wird aus dem Tag erneut gefert
     const quellen = ['tools/source-files.json', ...JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'source-files.json'), 'utf8')).files.map((f) => f.path)];
     for (const d of [ISSUER, REZEPT, schema, ...quellen, ...icons, ...module]) { fs.mkdirSync(path.dirname(path.join(q, d)), { recursive: true }); fs.copyFileSync(path.join(REPO, d), path.join(q, d)); }
     git('init', '-q'); git('add', '-A'); git('commit', '-q', '-m', 'Stand'); git('tag', 'v1.0.1');
-    const ausDemTag = (d) => (R.GEFERTIGT.includes(d) ? S.ausTagFertigen(q, 'v1.0.1', d) : fs.readFileSync(path.join(R.FIXTURE, d)));
+    const ausDemTag = (d) => S.ausTagFertigen(q, 'v1.0.1', d);
     const roh = fs.readFileSync(path.join(q, ISSUER));
     assert.equal(ausDemTag(ISSUER).equals(roh), false, 'die Anlage ist die gefertigte, nicht die leere Datei');
     const { api, aufrufe } = falscheAblage();
@@ -154,6 +153,98 @@ test('[Spiegel·am Tag·gefertigt] der Aussteller wird aus dem Tag erneut gefert
     assert.equal(S.ausTagFertigen(q, 'v1.0.2', ISSUER), null);
     const m = path.join(q, module[0]); const j = JSON.parse(fs.readFileSync(m, 'utf8')); const k = Object.keys(j.texte)[0]; j.texte[k] += ' anders'; fs.writeFileSync(m, JSON.stringify(j));
     await haelt(ausDemTag, /vivodepot-vc-issuer\.html ist nicht Byte für Byte/);
-    assert.match(fs.readFileSync(path.join(REPO, 'tools', 'opencode-spiegel.js'), 'utf8'), /R\.GEFERTIGT\.includes\(d\) \? ausTagFertigen\(quelle, tag, d\) : tagDatei\(d\)/);
   } finally { fs.rmSync(q, { recursive: true, force: true }); }
+});
+
+/* JEDE ANLAGE EINES ECHTEN STANDS (27.12.2026): Bei v1.0.1117 hielt der Spiegel an, weil der Kern und seine Prüfsummendatei mit der rohen
+   Datei des Tags verglichen wurden; hinaus geht der Kern mit Bibliotheken und Listen. Die kleine Fixture oben trägt keine Plätze dafür und
+   sah das nicht. Hier liegt der Stand dieses Repos in einem Git-Baum mit Tag. */
+const { spawnSync } = require('node:child_process');
+const os = require('node:os');
+const crypto = require('node:crypto');
+const { ohneGitUmgebung } = require('../tools/lib/ohne-git-umgebung.js');
+const { ERSATZ_WURZEL } = require('../tools/lib/vorlage-aufloesen.js');
+function mitTag(tun) {
+  const q = fs.mkdtempSync(path.join(os.tmpdir(), 'spiegel-stand-'));
+  const git = (...a) => { const x = spawnSync('git', ['-C', q, '-c', 'user.name=probe', '-c', 'user.email=probe@example.org', '-c', 'commit.gpgsign=false', '-c', 'tag.gpgsign=false', ...a], { env: { ...ohneGitUmgebung(), GIT_COMMITTER_DATE: '2026-01-02T03:04:05Z' }, encoding: 'utf8' }); assert.equal(x.status, 0, x.stderr); return x.stdout; };
+  const holen = (d) => fs.cpSync(path.join(REPO, d), path.join(q, d), { recursive: true });
+  return (async () => {
+    try {
+      for (const d of [...R.ANHAENGE, 'bibliotheken', 'formats', 'tools', path.join('docs', 'template-generator'), 'code-listen', ERSATZ_WURZEL]) holen(d);   // ERSATZ_WURZEL: im öffentlichen Stand kommen Module der Lese-App von dort
+      for (const f of JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'source-files.json'), 'utf8')).files) holen(f.path);
+      fs.mkdirSync(path.join(q, R.NOTES_ORDNER), { recursive: true });
+      fs.writeFileSync(path.join(q, 'CHANGELOG.md'), '# Changelog\n\n## [v1.0.900] – 2026-01-02\n\n- Etwas.\n');
+      git('init', '-q'); git('add', '-A', '-f'); git('commit', '-q', '-m', 'Stand'); git('tag', '-a', 'v1.0.900', '-m', 'v1.0.900');
+      await tun(q, git);
+    } finally { fs.rmSync(q, { recursive: true, force: true }); }
+  })();
+}
+
+test('[Spiegel·jede Anlage] ein Stand mit Bibliotheken und Listen geht hinaus; jede abweichende Anlage hält den Spiegel an; Nachtrag', async () => {
+  await mitTag(async (q, git) => {
+    // Rot-Beweis: Die rohe Datei des Tags ist nicht die Anlage. So verglich der Spiegel bis v1.0.1118 Kern und Prüfsumme.
+    const roh = (d) => fs.readFileSync(path.join(q, d));
+    for (const d of ['vivodepot.html', 'vivodepot.html.sha256']) assert.equal(roh(d).equals(R.anhangInhalt(q, d)), false, d + ': die Anlage ist gefertigt');
+    const abzug = S.abzugDesTags(q, 'v1.0.900');
+    try {
+      const soll = (d) => S.anlageAusAbzug(abzug.ordner, d);
+      const haelt = async (tagDatei, muster) => { const f = falscheAblage(); await assert.rejects(() => S.veroeffentlichen({ tag: 'v1.0.900', quelle: q, tagDatei, api: f.api }), muster); assert.deepEqual(f.aufrufe, [], 'nichts angefragt'); };
+      await haelt((d) => (/^vivodepot\.html/.test(d) ? roh(d) : soll(d)), /^Error: vivodepot\.html ist nicht Byte für Byte/);
+      for (const name of R.ANHAENGE) {
+        assert.ok(soll(name).equals(R.anhangInhalt(q, name)), name + ': aus dem Tag dieselben Bytes');
+        await haelt((d) => (d === name ? Buffer.concat([soll(d), Buffer.from(' ')]) : soll(d)), (e) => e.message.startsWith(name + ' ist nicht Byte für Byte'));
+      }
+    } finally { abzug.weg(); }
+    // Der Tag-Lauf und danach der Nachtrag: dieselben Anlagen; nur der Nachtrag trägt das Datum des Tags.
+    const summen = R.ANHAENGE.map((d) => crypto.createHash('sha256').update(R.anhangInhalt(q, d)).digest('hex') + '  ' + d).join('\n') + '\n';
+    const lauf = async (nachtrag, summenLesen = async () => summen) => {
+      const gesendet = []; const f = falscheAblage();
+      const api = (m, p, o = {}) => { if (m === 'POST') gesendet.push(JSON.parse(o.body)); return f.api(m, p, o); };
+      assert.equal((await S.releaseAusTag({ tag: 'v1.0.900', repo: q, nachtrag, api, log: () => {}, summenLesen })).dateien, 7);
+      return gesendet[0];
+    };
+    const normal = await lauf(false);
+    assert.equal(normal.released_at, undefined);
+    fs.appendFileSync(path.join(q, 'vivodepot.html'), '\n<!-- nach dem Tag -->\n');
+    await assert.rejects(() => lauf(false), /vivodepot\.html ist nicht Byte für Byte/, 'eine Änderung nach dem Tag hält an');
+    const { released_at: datum, ...rest } = await lauf(true);   // liest nur das Tag, nicht den geänderten Ordner
+    assert.equal(new Date(datum).toISOString(), '2026-01-02T03:04:05.000Z');
+    assert.deepEqual(rest, normal);
+    // Rot-Beweis: andere, unvollständige oder keine veröffentlichten Prüfsummen halten den Nachtrag an.
+    await assert.rejects(() => lauf(true, async () => summen.replace(/^[0-9a-f]{64}/, '0'.repeat(64))), /vivodepot\.html weicht von der veröffentlichten Prüfsumme ab/);
+    await assert.rejects(() => lauf(true, async () => summen.split('\n').slice(1).join('\n')), /vivodepot\.html steht nicht in den veröffentlichten Prüfsummen/);
+    await assert.rejects(() => lauf(true, async () => ''), /steht nicht in den veröffentlichten Prüfsummen/);
+    // Ein Tag, dessen Werkzeug die Lese-App anders fertigt als das hiesige: hochgeladen wird, was das Tag ergibt.
+    const W = path.join(q, 'tools', 'opencode-release-vorbereiten.js');
+    fs.appendFileSync(W, "\nconst hier = module.exports.anhangInhalt;\nmodule.exports.anhangInhalt = (o, n) => (n === 'vivodepot-lesen.html' ? Buffer.concat([hier(o, n), Buffer.from('<!-- damals -->')]) : hier(o, n));\n");
+    git('add', '-A', '-f'); git('commit', '-q', '-m', 'älteres Werkzeug'); git('tag', '-a', 'v1.0.902', '-m', 'v1.0.902');
+    fs.writeFileSync(path.join(q, 'CHANGELOG.md'), fs.readFileSync(path.join(q, 'CHANGELOG.md'), 'utf8').replace('v1.0.900', 'v1.0.902'));
+    git('add', '-A', '-f'); git('commit', '-q', '-m', 'Changelog'); git('tag', '-f', '-a', 'v1.0.902', '-m', 'v1.0.902');
+    const alt = S.abzugDesTags(q, 'v1.0.902');
+    let damals;
+    try { damals = R.ANHAENGE.map((d) => crypto.createHash('sha256').update(S.anlageAusAbzug(alt.ordner, d)).digest('hex') + '  ' + d).join('\n'); } finally { alt.weg(); }
+    const hoch = new Map(); const f = falscheAblage();
+    const api = (m, p, o = {}) => { if (m === 'PUT') hoch.set(p.split('/').pop(), fs.readFileSync(o.datei)); return f.api(m, p, o); };
+    await S.releaseAusTag({ tag: 'v1.0.902', repo: q, nachtrag: true, api, log: () => {}, summenLesen: async () => damals });
+    assert.match(hoch.get('vivodepot-lesen.html').toString('utf8'), /<!-- damals -->$/);
+    assert.ok(hoch.get('SHA256SUMS').toString('utf8').startsWith(damals), 'die Prüfsummen daneben gelten den hochgeladenen Dateien');
+    await assert.rejects(() => S.releaseAusTag({ tag: 'v1.0.901', repo: q, nachtrag: true, api: falscheAblage().api, log: () => {} }), /v1\.0\.901 lässt sich nicht lesen/);
+  });
+});
+
+test('[Spiegel·Nachtrag] nur auf einem Fassungs-Tag, nur für ein Fassungs-Tag, nur signiert, nur dieses Tag; der Workflow prüft und reiht es für sich', async () => {
+  const p = (o) => S.spiegelPlan({ ereignis: 'workflow_dispatch', refTyp: 'tag', refName: 'v1.0.1119', ...o });
+  assert.deepEqual(p({ nachtrag: 'v1.0.1117' }).refspecs, ['refs/tags/v1.0.1117:refs/tags/v1.0.1117']);
+  assert.match(p({ nachtrag: 'main' }).fehler, /kein Fassungs-Tag/);
+  assert.match(p({ nachtrag: 'v1.0.1117', refTyp: 'branch', refName: 'main' }).fehler, /startet auf einem Fassungs-Tag/, 'auf main gäbe es keine Freigabe');
+  // Rot-Beweis: Ein Tag aus der Zeit vor den Signaturen fällt im Plan und noch einmal vor dem Abzug; angefragt wird nichts.
+  assert.match(p({ nachtrag: 'v1.0.856' }).fehler, /sind nicht signiert/);
+  assert.equal(p({ nachtrag: 'v1.0.857' }).fehler, undefined);
+  const f = falscheAblage();
+  await assert.rejects(() => S.releaseAusTag({ tag: 'v1.0.856', repo: REPO, nachtrag: true, api: f.api, log: () => {} }), /sind nicht signiert/);
+  assert.deepEqual(f.aufrufe, []);
+  assert.deepEqual(p({ nachtrag: '' }).refspecs, ['refs/tags/v1.0.1119:refs/tags/v1.0.1119']);
+  const wf = fs.readFileSync(path.join(REPO, '.github', 'workflows', 'mirror-to-opencode.yml'), 'utf8');
+  assert.ok(wf.indexOf('--pruefen "$VD_NACHTRAG"') > 0 && wf.indexOf('--pruefen "$VD_NACHTRAG"') < wf.indexOf('--release "$VD_NACHTRAG" --nachtrag'), 'die Signatur zuerst');
+  assert.equal((wf.match(/\$\{\{ inputs\.nachtrag/g) || []).length, 2, 'die Eingabe steht in keinem Befehl, nur in der Umgebung und im Namen der Reihe');
 });

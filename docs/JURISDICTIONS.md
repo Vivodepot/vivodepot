@@ -25,15 +25,14 @@ system. The English products translate the interface. They do not adapt the law.
 
 German itself is a language module (decision record U2-ADR-428), and Germany's legal system is a
 legal system module ([`tools/rechtsraum-de-modul.json`](../tools/rechtsraum-de-modul.json)). The
-codes `de` and `DE` are reserved for them, and a few German assumptions remain in the core (listed
-below). Apart from that, what a German product has, another product can have through the same
-mechanism.
+codes `de` and `DE` are reserved for them. What a German product has, another product can have
+through the same mechanism.
 
 ## What a new country or language needs
 
 | Piece | Module | State today |
 |---|---|---|
-| Legal substance of the documents (wording, form, deadlines) | `rechtsraum` — [modules/rechtsraum.md](modules/rechtsraum.md) | **Mechanism proven, no foreign law shipped.** Rules switch with a loaded module and the change is reversible byte for byte (U2-ADR-309). Real content for another country has to be researched and written. |
+| Legal substance of the documents (wording, form, deadlines) | `rechtsraum` — [modules/rechtsraum.md](modules/rechtsraum.md) | **Mechanism proven; a first module for England and Wales, without the wording of the document.** Rules switch with a loaded module and the change is reversible byte for byte (U2-ADR-309). Real content for another country has to be researched and written. |
 | Interface language, including field labels and help texts | `textsatz` — [modules/textsatz.md](modules/textsatz.md) | **Ready (built into a product).** One module carries all texts of the app. The English module ([`tools/textsatz-en-modul.json`](../tools/textsatz-en-modul.json)) is a complete model to translate from. |
 | Responsible offices per field | `stellensatz` — [schema](stellensatz-modul/stellensatz-modul-schema.json) | Mechanism exists. |
 | Areas of life and sectors | `bereich` — [modules/bereich.md](modules/bereich.md) | Ready. |
@@ -41,18 +40,22 @@ mechanism.
 | Import and export formats of that country | `format` — [schema](format-modul/format-modul-schema.json), [INTEGRATION.md](INTEGRATION.md) | Ready for formats that can be described as field mappings: reads JSON, XML, CSV, SD-JWT and vCard, writes JSON and XML. |
 | Look and institution branding | [modules/erscheinungsbild.md](modules/erscheinungsbild.md), [modules/branding.md](modules/branding.md) | Ready; branding signed only. |
 
-## Known German assumptions outside the modules
+## Where language, date and currency come from
 
-These are in the core and not yet carried by a module:
+The core names no country, language, date form or currency. Each comes from a module:
 
-- **Language fallback.** The page starts as `lang="de"`, and without a language module the built-in
-  language tag is `de-DE` (`grep -n "TEXTSATZ_REGELN_EINGEBAUT" vivodepot.html`).
-- **Currency.** A language module can state `waehrung` in its `regeln`; it is checked and stored,
-  but no screen shows an amount yet. Date and number formats in the interface come from the
-  language module (`grep -n "DIE FORMATSTELLE" vivodepot.html`). Dates in the wording of legal
-  documents follow the legal system module, not the interface language (`grep -n "function rechtstextDatumAnzeigen" vivodepot.html`).
-- **Currency in the tax data import.** The ELSTER import adds `EUR` to an amount whose file states
-  no currency (`grep -n '"fest": "EUR"' tools/format-module/elster-format-modul.json`).
+- **Language.** The page starts as `lang="und"` (undetermined) and takes `lang` from the language module.
+  The languages the app falls back to are in the content module
+  [`sprach-rahmen`](../tools/inhalt-module/sprach-rahmen-inhalt-modul.json) (`quellsprache` and
+  `rueckfall`). Its entries today are English and German.
+- **Dates and numbers.** In the interface they follow the language module; without one, dates are ISO 8601 and
+  the decimal separator is `.` (`grep -n "TEXTSATZ_REGELN_EINGEBAUT" vivodepot.html`). Dates in the wording
+  of legal documents follow the legal system module
+  (`grep -n "function rechtstextDatumAnzeigen" vivodepot.html`).
+- **Currency.** It comes from `waehrung` in the `regeln` of the language module or of the legal system
+  module (U2-ADR-480; `grep -n "function textsatzWaehrung" vivodepot.html`). The German tax data import
+  is a format module of its own and adds `EUR` to an amount whose file states no currency
+  (`grep -n '"fest": "EUR"' tools/format-module/elster-format-modul.json`).
 
 Translation is not adaptation. A translated help text can still describe German institutions
 (for example the role of a notary). Pairing a legal system module with matching texts is the

@@ -1,5 +1,5 @@
 {
- "_kopf": "Kennungen der Eingabefelder (data-feld) je Bereich in privat-de, leeres Depot, erhoben am Kanon 943e97d19 vor dem Umbau des Eintragebereichs. Der Umbau ordnet die Felder neu an und lässt die Menge gleich. Seit 16.12.2026 (Schema 112) steht die Krypto-Übersicht bei den Finanzen statt in der Verwaltung. Seit 16.11.2026 steht an der Hauptwohnung zusätzlich registrationCertificate (Baustein Meldebescheinigung, S-7a); das Feld ist neu, die übrigen bleiben gleich. Seit 17.11.2026 steht in Schwerbehinderung und Pflege zusätzlich reducedRateProofs (Nachweise für eine Ermäßigung, S-7b). Seit 20.11.2026 steht profilePhotoCoverPage in keiner Karte mehr, nur am Kreis oben (FOTO-ABSCHNITT-DOPPELT); es fehlt darum in identity. Seit 30.11.2026 (U2-ADR-517) gibt es den Bereich assets nicht mehr: vier seiner Felder stehen in finance, sechs in housing, das eigene Netto-Einkommen zieht nach education.netMonthlyIncome (schon vorhanden); finance.formerNetMonthlyIncome erscheint nur mit Wert und fehlt darum im leeren Depot.",
+ "_kopf": "Kennungen der Eingabefelder (data-feld) je Bereich in privat-de, leeres Depot, erhoben am Kanon 943e97d19 vor dem Umbau des Eintragebereichs. Der Umbau ordnet die Felder neu an und lässt die Menge gleich. Seit 16.12.2026 (Schema 112) steht die Krypto-Übersicht bei den Finanzen statt in der Verwaltung. Seit 16.11.2026 steht an der Hauptwohnung zusätzlich registrationCertificate (Baustein Meldebescheinigung, S-7a); das Feld ist neu, die übrigen bleiben gleich. Seit 17.11.2026 steht in Schwerbehinderung und Pflege zusätzlich reducedRateProofs (Nachweise für eine Ermäßigung, S-7b). Seit 20.11.2026 steht profilePhotoCoverPage in keiner Karte mehr, nur am Kreis oben (FOTO-ABSCHNITT-DOPPELT); es fehlt darum in identity. Seit 30.11.2026 (U2-ADR-517) gibt es den Bereich assets nicht mehr: vier seiner Felder stehen in finance, sechs in housing, das eigene Netto-Einkommen zieht nach education.netMonthlyIncome (schon vorhanden); finance.formerNetMonthlyIncome erscheint nur mit Wert und fehlt darum im leeren Depot. Seit 22.12.2026 steht bei den Finanzen zusätzlich medicalInvoices (Nachtrag U2-ADR-424). Seit 26.12.2026 (U2-ADR-410, Nachtrag) kommen der Wunsch für die Online-Konten und die elektronische Patientenakte dazu.",
  "bereiche": {
   "identity": [
    "academicDegree",
@@ -67,6 +67,7 @@
    "incomeOfOtherPeopleInThe",
    "latestTaxReturnStorageLocation",
    "maintenanceObligations",
+   "medicalInvoices",
    "monthlyCommitments",
    "ongoingLoansDebts",
    "outstandingClaimsGuarantees",
@@ -90,6 +91,7 @@
    "dentalBonusBookletStorage",
    "dentistNameContact",
    "ehicCardEuropeanHealth",
+   "electronicPatientRecordStatus",
    "emergencyCardPatientId",
    "emergencyContacts",
    "familyMedicalHistory",
@@ -206,6 +208,7 @@
    "cloudServices",
    "computerDevices",
    "computerPasswordStorage",
+   "digitalEstateWish",
    "furtherEmailAddress",
    "hardwareWallet",
    "homeKeyWhoHoldsOne",

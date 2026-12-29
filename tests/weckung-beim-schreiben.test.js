@@ -161,8 +161,8 @@ test('[Weckung·Gegenprobe] Privat: der Bereichssatz der Datei bleibt, wie er is
 });
 
 /* ── Die Ratsche: jede direkte Schreibstelle ist bekannt, und die Wege, die Werte eintragen, wecken ── */
-const ERLAUBT = ['_listeOder', 'schreibBereich', 'sektorFeldSetzen'];
-const MUSS_WECKEN = ['schreibBereich', 'sektorFeldSetzen', 'listenEintragHinzufuegen', 'eintraegeZusammenfuehren'];
+const ERLAUBT = ['_listeOder', 'feldRohwertSetzen', 'schreibBereich', 'sektorFeldSetzen'];
+const MUSS_WECKEN = ['feldRohwertSetzen', 'schreibBereich', 'sektorFeldSetzen', 'listenEintragHinzufuegen', 'eintraegeZusammenfuehren'];
 const KOPF = /^(?:async )?function ([\w$]+)\(|^ {2}([\w$]+)\([^)]*\) \{$/gm;
 function stuecke(quelle) {
   const k = [...quelle.matchAll(KOPF)];

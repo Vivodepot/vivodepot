@@ -42,6 +42,7 @@
   button.mini.gefahr { color: var(--gefahr); border-color: var(--fehler-rand-zart); }
   button.chip { padding: var(--abstand-0-5) var(--abstand-2); font-size: var(--fs-role-hilfe); margin: var(--abstand-0-5); background: var(--akzent-flaeche); color: var(--akzent-dunkel); border-color: transparent; }
   .knopf-reihe { display: flex; gap: var(--abstand-2-5); margin-top: var(--abstand-4-5); flex-wrap: wrap; }
+  .knopf-reihe.file-choice { align-items: center; margin: var(--abstand-2-5) 0 var(--abstand-4-5); }
   /* wartet auf Elementart: Meldung (.vd-meldung) (Definition, Design); bis dahin Handregel */
   .meldung, .vorpruefung-nicht-moeglich { border-radius: var(--radius-6); padding: var(--abstand-3) var(--abstand-3-5); margin: var(--abstand-3-5) 0; font-size: var(--fs-role-hilfe); border: 1px solid; }
   .meldung.fehler, #sd-fehler, #ed-fehler { background: var(--fehler-bg); border-color: var(--fehler-rand); color: var(--fehler); }

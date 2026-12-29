@@ -14,8 +14,8 @@ let srv;
 test.beforeAll(async () => { srv = await starteLokalenServer(); });
 test.afterAll(() => srv.close());
 
-// Der Speicherstatus im Kopf: gesichert, keine offene Änderung.
-const gesichert = (page) => expect(page.locator('#tb-save-status')).toHaveClass(/ist-gespeichert/);
+// Der Speicherstatus im Kopf: auf dem Gerät gesichert, keine offene Änderung. Ohne Sicherungskopie steht er dann rot (Entscheidung 17.11.2026).
+const gesichert = (page) => expect(page.locator('#tb-save-status')).toHaveClass(/ist-(?:gespeichert|keine-datei)/);
 const waehlen = async (page, knopf, dateien) => {
   const [wahl] = await Promise.all([page.waitForEvent('filechooser'), page.click(knopf)]);
   await wahl.setFiles(dateien);

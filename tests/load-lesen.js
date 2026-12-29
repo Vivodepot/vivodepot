@@ -356,7 +356,7 @@ function __bereichsDefinitionenPruefenSynchron(d) {
   renderQrPdf, renderQrBereich,   // U2-ADR-082 — schreiben in document.getElementById('app')
   _sektorDatenFuerLesen,   // Schema 89 (U2-ADR-439): liest die Urkunden-Ablageorte auch aus einem Stand bis Schema 88
   // QR-Übergabe empfangen (b16-Wiedereinbau, Krisenvorsorge-Auftrag 24.08.2026, Zug 3c)
-  EMPFAENGER_QR_HASH_PRAEFIX, _empfaengerQrHashLesen, _empfaengerQrEntschluesseln,
+  EMPFAENGER_QR_HASH_PRAEFIX, _empfaengerQrHashLesen, _empfaengerQrEntschluesseln, _openRecipientQr: (typeof _openRecipientQr === 'function' ? _openRecipientQr : undefined),
   EMPFAENGER_QR_AAD: (typeof EMPFAENGER_QR_AAD !== 'undefined' ? EMPFAENGER_QR_AAD : undefined),
   renderEmpfaengerQrPasswort, boot,
   // (10.09.2026) — Branding erreicht die Lese-App, U2-ADR-362-Interceptor gespiegelt

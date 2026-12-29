@@ -140,7 +140,7 @@ test('[Textsatz·mobilitaet] Sektor, Sektion, Feld und Unterfeld tragen unverän
   const { V } = ladeKern();
   const m = V.SEKTOR_BY_ID['mobility'];
   assert.equal(m.label, 'Mobilität & Reise');
-  assert.equal(m.einfuehrungstext, 'Was Sie bewegt — und was Sie brauchen, wenn Sie unterwegs sind oder im Ausland Hilfe nötig wird.');
+  assert.equal(m.einfuehrungstext, 'Fahrzeuge, Führerschein, Reisepass und Auslandsregistrierung');
   assert.equal(m.sektionen[0].label, 'Fahrzeuge und Führerschein');
   const feld = (id) => m.sektionen[0].felder.find((f) => f.id === id);
   assert.equal(feld('passportNo').label, 'Reisepass-Nr.');

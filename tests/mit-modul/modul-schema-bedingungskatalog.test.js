@@ -19,7 +19,7 @@ gleichlaufProben({
       { kennung: ' Rand ', quelle: '  https://nutzer@example.org  ' },
       { kennung: 'IPV6', quelle: 'https://[::1]/pfad mit leerzeichen' },
     ] })],
-    ['mit Einlass-Marken', mit({ moduleVersion: 2, appVersion: 'v1', ungeprueft: true, eingelassenAm: '2026-09-26',
+    ['mit Einlass-Marken', mit({ moduleVersion: 2, appVersion: 1, ungeprueft: true, eingelassenAm: '2026-09-26',
       anbieterId: 'a', anbieterIdGeprueft: false })],
   ],
   negativ: [

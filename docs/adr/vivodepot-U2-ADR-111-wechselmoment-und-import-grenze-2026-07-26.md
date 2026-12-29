@@ -84,6 +84,16 @@ Ungemessen: wie oft Leitfeld-Wechsel in der Praxis vorkommen — der Posten ist 
 begründet, nicht über gemessene Häufigkeit. Und: ob es außerhalb von Listen-Unterfeldern weitere
 Leitfeld-Abhängigkeiten gibt (Sektor-Ebene); gemessen wurden Listen.
 
+## Nachtrag 28.12.2026 — kürzerer Wortlaut, höchstens drei Sätze
+
+Mit den kürzeren Texten (Entscheidung vom 23.12.2026) lautet der Hinweis:
+
+> „Dieser Eintrag ist jetzt „Testament“. Diese Angaben werden dort nicht angezeigt: „Art der Vollmacht“,
+> „Zentrales Vorsorgeregister — Eintragungsnummer“. Sie bleiben gespeichert."
+
+Nr. 4 verlangte zwei Sätze. An ihre Stelle treten höchstens drei kurze: was der Eintrag ist, welche Angaben dort nicht
+angezeigt werden, dass sie gespeichert bleiben. Der Inhalt und die Regel „Labels statt Feld-Schlüssel“ gelten weiter.
+
 ## Konformität
 
 ```konformitaet
@@ -98,8 +108,8 @@ pruefung: tests/wechselmoment.test.js#u2-111-jedes-leitfeld-getriebene-feld-ist-
 
 ```konformitaet
 aussage:  Ein Leitfeld-Wechsel fragt nur, wenn wirklich etwas aus der Anzeige fällt, nimmt
-          in keinem Fall einen Wert weg, und der Hinweis steht in zwei Sätzen ohne
-          Datenmodell-Vokabular.
+          in keinem Fall einen Wert weg, und der Hinweis steht in höchstens drei kurzen
+          Sätzen ohne Datenmodell-Vokabular.
 zustand:  geprüft
 herkunft: invariante
 pruefung: tests/wechselmoment.test.js#u2-111-wechsel-nimmt-nichts-weg-und-fragt-nur-bei-betroffenen

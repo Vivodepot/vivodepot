@@ -14,7 +14,7 @@ gleichlaufProben({
     ['eine Art mit Sprache', basis],
     ['mehrere Arten, Sprache mit Region und Rand', mit({ sprache: ' de-AT ', arten: { notaire: 'Notariat', kammer: 'Kammer' } })],
     ['leere Arten ohne Sprache', (() => { const m = mit({ arten: {} }); delete m.sprache; return m; })()],
-    ['mit Herkunft und Einlass-Marken', mit({ herkunft: 'kammer-x', moduleVersion: 2, appVersion: 'v1', ungeprueft: true,
+    ['mit Herkunft und Einlass-Marken', mit({ herkunft: 'kammer-x', moduleVersion: 2, appVersion: 1, ungeprueft: true,
       eingelassenAm: '2026-09-26', anbieterId: 'a', anbieterIdGeprueft: false })],
   ],
   negativ: [

@@ -225,7 +225,7 @@ test('[Passwortwechsel] nur heruntergeladen, und auf dem Gerät liegt der Stand 
     await lauf;
     assert.ok(modalHTML(k.document).includes(k.V.escapeHTML(k.V.STRINGS[soll])), soll);
     assert.ok(!modalHTML(k.document).includes(k.V.escapeHTML(k.V.STRINGS[nicht])), nicht);
-    if (!ziel) k.V.bestaetigeDateiAngekommen();   // „Ja, angekommen“: danach gilt dasselbe wie nach einer bestätigten Datei
+    if (!ziel) k.V.bestaetigeDateiAngekommen();   // „Ja, gespeichert“: danach gilt dasselbe wie nach einer bestätigten Datei
     assert.equal(k.V.saveStatusModell().zustand, 'fehlgeschlagen', 'das Gerät trägt den Wechsel nicht, das bleibt im Kopf stehen');
     assert.equal((await aufGeraet(k.V))[FELD_FREMD], 'B-');
   }

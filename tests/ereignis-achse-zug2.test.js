@@ -5,7 +5,7 @@
    Kein neuer Ort: ein betroffener Eintrag erscheint in der bestehenden
    Prüftermine-Sicht mit dem Ereignis als Begründung („zu prüfen, weil"),
    nicht mit einer erfundenen Fälligkeit. Der Bürger wird den Anlass los,
-   OHNE den Eintrag zu bearbeiten — „Bleibt, wie es ist" nimmt nur den
+   OHNE den Eintrag zu bearbeiten — „Unverändert lassen" nimmt nur den
    Anlass, rührt aktualisiertAm/Datum nicht an.
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
@@ -44,7 +44,7 @@ test('[Zug2] prueftermineSektionHTML: „ohne Termin"-Zeile zeigt „Zu prüfen,
   assert.match(html, new RegExp(V.STRINGS.ereignisAnlassFamilienstand.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')));
   assert.doesNotMatch(html, new RegExp(V.STRINGS.prueftermineOhneZeile),
     'die neutrale „kein Prüftermin"-Aussage soll dem konkreteren Grund weichen');
-  assert.match(html, /data-prtm-ereignis-schliessen="/, '„Bleibt, wie es ist"-Knopf muss gerendert sein');
+  assert.match(html, /data-prtm-ereignis-schliessen="/, '„Unverändert lassen"-Knopf muss gerendert sein');
 });
 
 test('[Zug2] prueftermineSektionHTML: datierter Eintrag mit Ampel UND Ereignis zeigt beides', async () => {
@@ -58,7 +58,7 @@ test('[Zug2] prueftermineSektionHTML: datierter Eintrag mit Ampel UND Ereignis z
   assert.match(html, /data-prtm-geprueft="/, 'die normale Ampel-Aktion bleibt zusätzlich bestehen');
 });
 
-test('[Zug2] verdrahtePrueftermine: Klick auf „Bleibt, wie es ist" schließt NUR den Anlass, kein aktualisiertAm-Wechsel', async () => {
+test('[Zug2] verdrahtePrueftermine: Klick auf „Unverändert lassen" schließt NUR den Anlass, kein aktualisiertAm-Wechsel', async () => {
   const { V, partnerId } = await depotMitMarkierterVollmacht();
   const zeile = V.getData().sektoren.advanceCare.provisionInstruments[0];
   const [doc] = V.dokumenteFuerEintrag('advanceCare', 'provisionInstruments', zeile.id);
@@ -73,7 +73,7 @@ test('[Zug2] verdrahtePrueftermine: Klick auf „Bleibt, wie es ist" schließt N
   assert.equal(nachher.aktualisiertAm, aktualisiertVorher, 'aktualisiertAm bleibt unberührt — kein Bearbeiten nötig');
 });
 
-test('[Zug2] ohne aktiven Anlass: kein „Bleibt, wie es ist"-Knopf, keine „Zu prüfen, weil"-Zeile', async () => {
+test('[Zug2] ohne aktiven Anlass: kein „Unverändert lassen"-Knopf, keine „Zu prüfen, weil"-Zeile', async () => {
   const { V } = ladeKern();
   await V.depotAnlegen(PW);
   V.akteurSelbstErklaeren('Tester');

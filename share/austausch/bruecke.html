@@ -13,19 +13,19 @@
 <title data-fertigen="titel"></title>
 <link rel="stylesheet" href="bruecke.css">
 </head>
-<body>
-<h1 data-t="titel"></h1>
-<p class="hinweis" data-t="hinweis-seite"></p>
-<div id="auftrag" class="kasten" hidden>
+<body class="vd-formate">
+<h1 class="vd-h1" data-t="titel"></h1>
+<p class="vd-hinweis" data-t="hinweis-seite"></p>
+<div id="auftrag" class="vd-karte" hidden>
   <p><span data-t="zeile-auftrag-was"></span> <output id="auftrag-was"></output></p>
   <p><span data-t="zeile-auftrag-an"></span> <output id="auftrag-an"></output></p>
   <p><span data-t="zeile-auftrag-adresse"></span> <output id="auftrag-adresse"></output></p>
-  <p class="hinweis"><span data-t="zeile-auftrag-wer"></span> <output id="auftrag-wer"></output></p>
-  <button id="auftrag-ja" type="button" data-t="knopf-auftrag-ja"></button>
-  <button id="auftrag-nein" type="button" data-t="knopf-auftrag-nein"></button>
+  <p class="vd-hinweis"><span data-t="zeile-auftrag-wer"></span> <output id="auftrag-wer"></output></p>
+  <button id="auftrag-ja" class="vd-knopf--haupt" type="button" data-t="knopf-auftrag-ja"></button>
+  <button id="auftrag-nein" class="vd-knopf--neben" type="button" data-t="knopf-auftrag-nein"></button>
 </div>
 <p id="status" role="status"></p>
-<p id="fehler" class="fehler" role="alert"></p>
+<p id="fehler" class="vd-fehler" role="alert"></p>
 <script src="konfiguration.js"></script>
 <script src="gegenstelle.js"></script>
 <script src="smart-backend.js"></script>

@@ -250,14 +250,15 @@ function paketUrl(version, datei) {
    das in einer Zeile (`hinweise`), er läuft nie still. Probe: tests/opencode-release-vorbereiten.test.js [Release·Pro-Text]. */
 const PRO_BEREICHE_ZAEHLEN_NICHT = Object.freeze(['vivodepot.html']);
 const PRO_AM_TAG_HINWEIS = 'Pro-Texte am signierten Tag geprüft (tools/oeffentlich-tag-signieren.js), hier nicht erneut gemessen';
-function releaseVorbereiten({ quelle, fassung, ziel, proModule, proPruefung = 'pflicht' }) {
+/* `anhang(quelle, name)`: woher der Inhalt einer Anlage kommt. Beim Nachtragen eines Tags fertigt ihn das Werkzeug dieses Tags. */
+function releaseVorbereiten({ quelle, fassung, ziel, proModule, proPruefung = 'pflicht', anhang = anhangInhalt }) {
   if (proPruefung !== 'pflicht' && proPruefung !== 'am-tag') throw new Error('proPruefung ist „pflicht“ oder „am-tag“, nicht: ' + proPruefung);
   const fehler = [];
   if (!/^v1\.0\.\d+$/.test(String(fassung || ''))) fehler.push('Fassung im Format v1.0.<n> erwartet, nicht: ' + fassung);
   const fehlend = ANHAENGE.filter((d) => !fs.existsSync(path.join(quelle, d)));
   for (const d of fehlend) fehler.push('Anlage fehlt in der Quelle: ' + d);
   const inhalte = new Map();
-  for (const d of ANHAENGE.filter((n) => !fehlend.includes(n))) { try { inhalte.set(d, anhangInhalt(quelle, d)); } catch (e) { fehler.push(e.message); } }
+  for (const d of ANHAENGE.filter((n) => !fehlend.includes(n))) { try { inhalte.set(d, anhang(quelle, d)); } catch (e) { fehler.push(e.message); } }
   const hinweise = [];
   if (proPruefung === 'am-tag') hinweise.push(PRO_AM_TAG_HINWEIS);
   else {

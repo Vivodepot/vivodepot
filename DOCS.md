@@ -4,7 +4,7 @@
 eine Handänderung geht beim nächsten Lauf verloren. Der Architektur-/Migrationsabschnitt unten
 kommt unverändert aus einem Rahmentext, der mit dem Erzeuger gepflegt wird.
 
-Erzeugt aus der veröffentlichten Fassung v1118.
+Erzeugt aus der veröffentlichten Fassung v1121.
 
 ---
 
@@ -84,11 +84,11 @@ Vorlage darin wie in der App.
 
 ## Zahlen
 
-- E2E: 1312 (gezählt, nicht ausgeführt) · Wächter-Register: 168
-- Schema-Version: 116 · SCHALEN_STAND: v1118 · Build-Version: v1.0
-- ADR-Register: 389 Einträge
+- E2E: 1337 (gezählt, nicht ausgeführt) · Wächter-Register: 169
+- Schema-Version: 117 · SCHALEN_STAND: v1121 · Build-Version: v1.0
+- ADR-Register: 390 Einträge
 
-Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-27, Fassung v1118. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
+Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-29, Fassung v1121. Diese Zahlen veralten mit jedem Commit — vor jeder externen Verwendung gegen den dann aktuellen `docs/faktenbasis.md` gegenlesen, nicht aus diesem Dokument abschreiben.
 
 ---
 
@@ -137,7 +137,7 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-27, Fassung v1118. Diese Zahlen v
 
 ## Unterordner von `docs/`
 
-- `docs/adr/` — 420 Datei(en), siehe [`docs/adr/README.md`](docs/adr/README.md)
+- `docs/adr/` — 421 Datei(en), siehe [`docs/adr/README.md`](docs/adr/README.md)
 - `docs/angehoerigen-vorlage-modul/` — 1 Datei(en)
 - `docs/app-angaben-modul/` — 1 Datei(en)
 - `docs/bedingungskatalog-modul/` — 1 Datei(en)
@@ -169,7 +169,7 @@ Quelle: `docs/faktenbasis.md`, erzeugt 2026-12-27, Fassung v1118. Diese Zahlen v
 - `docs/pruefmodul/` — 1 Datei(en)
 - `docs/pruefregeln/` — 6 Datei(en)
 - `docs/rechtsraum-modul/` — 2 Datei(en)
-- `docs/release-notes/` — 41 Datei(en)
+- `docs/release-notes/` — 42 Datei(en)
 - `docs/screenshots/` — 3 Datei(en)
 - `docs/security/` — 5 Datei(en)
 - `docs/situation-modul/` — 1 Datei(en)

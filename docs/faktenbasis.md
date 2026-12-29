@@ -1,6 +1,6 @@
 # Faktenbasis — maschinell erzeugt, nicht von Hand gepflegt
 
-**Erzeugt am:** 2026-12-27 · **Fassung:** v1118 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
+**Erzeugt am:** 2026-12-29 · **Fassung:** v1121 · **Werkzeug:** `tools/faktenbasis-erzeugen.js`
 
 Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-kern.js`) oder direkt aus dem Quelltext — nicht aus einem Kommentar, nicht aus dem Gedächtnis. Bei Abweichung schlägt `tests/faktenbasis-aktualitaet.test.js` an (`node tools/faktenbasis-erzeugen.js --check`).
 
@@ -64,19 +64,19 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 
 ## Sektoren, Felder, Unterfelder
 
-**13 Sektoren, 357 Felder, 232 Unterfelder gesamt.**
+**13 Sektoren, 363 Felder, 258 Unterfelder gesamt.**
 
 | Sektor | Label | Felder | Unterfelder |
 |---|---|---|---|
 | `identity` | Identität & Person | 36 | 15 |
 | `people` | Meine Menschen | 8 | 24 |
 | `mobility` | Mobilität & Reise | 13 | 7 |
-| `finance` | Finanzen & Zahlungen | 28 | 18 |
-| `health` | Gesundheit | 33 | 28 |
+| `finance` | Finanzen & Zahlungen | 29 | 32 |
+| `health` | Gesundheit | 36 | 28 |
 | `education` | Bildung & Beruf | 31 | 0 |
 | `socialInsurance` | Sozialversicherung | 23 | 10 |
-| `advanceCare` | Vorsorge & Recht | 64 | 86 |
-| `administration` | Verwaltung & Behörden | 26 | 18 |
+| `advanceCare` | Vorsorge & Recht | 64 | 98 |
+| `administration` | Verwaltung & Behörden | 28 | 18 |
 | `housing` | Wohnen & Eigentum | 39 | 16 |
 | `emergencyPreparedness` | Krisenvorsorge | 33 | 0 |
 | `pets` | Tiere | 1 | 6 |
@@ -98,13 +98,13 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 ## Prüfebene
 
 - Suite (Node-Tests, `node --test`): nicht neu gemessen (letzte Messung 2026-11-19, 1489be63b Basis Kanon)
-- E2E (Playwright): 1030 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 282 aus Schleifen über CPU-Drosselungen = **1312 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
-- Wächter-Register (intern): 168
-- Schema-Version: 116 · SCHALEN_STAND: v1118 · Build-Version: v1.0
+- E2E (Playwright): 1052 `test(`-Aufrufe in `tests/e2e/*.spec.js` + 285 aus Schleifen über CPU-Drosselungen = **1337 Tests je Lauf** (mechanisch aus dem Quelltext gezählt, kein Lauf — die Differenz ist konstant)
+- Wächter-Register (intern): 169
+- Schema-Version: 117 · SCHALEN_STAND: v1121 · Build-Version: v1.0
 
 ---
 
-## ADR-Register (389)
+## ADR-Register (390)
 
 | Nummer | Titel |
 |---|---|
@@ -235,6 +235,7 @@ Jede Zahl hier stammt aus dem geladenen Kern (`vivodepot.html` via `tests/load-k
 | U2-ADR-156 | Private Kontakte: kein enger Baustein, der weite bleibt weit |
 | U2-ADR-156 | QR-Übergabe eines Empfängerkreises: Format v2 mit gebundener Version |
 | U2-ADR-156 | Sensibel-Filter: jeder enge Baustein, ausgenommen die drei Ab-Werk-Blätter |
+| U2-ADR-156 | kein Verweis ohne Datei, Dokument-Datensätze im Fach |
 | U2-ADR-157 | Ein Modul schlägt vor, die Bürgerin hebt |
 | U2-ADR-158 | Eine Person gilt als verstorben — und das löst das Ereignis „Tod" aus |
 | U2-ADR-159 | Kein Feld, das Geheimnisse aufnimmt, ohne `autocomplete="off"` UND explizites Räumen beim Laden |
@@ -506,17 +507,17 @@ Handkuratierte Namensliste (`DESIGN_KLASSEN` in `tools/faktenbasis-erzeugen.js`)
 
 | Klasse | Regeln im Stylesheet | Verwendung außerhalb des Stylesheets |
 |---|---|---|
-| `.btn` | 56 | 356 |
-| `.btn-sek` | 15 | 180 |
+| `.btn` | 60 | 356 |
+| `.btn-sek` | 17 | 179 |
 | `.btn-dezent` | 11 | 23 |
 | `.btn-klein` | 3 | 39 |
 | `.btn-notfall` | 2 | 0 |
-| `.btn-mini` | 14 | 52 |
+| `.btn-mini` | 15 | 52 |
 | `.karte` | 9 | 114 |
-| `.modal` | 80 | 240 |
-| `.toast` | 10 | 389 |
+| `.modal` | 82 | 239 |
+| `.toast` | 11 | 390 |
 | `.banner-stapel` | 5 | 4 |
-| `.topbar` | 68 | 12 |
+| `.topbar` | 69 | 11 |
 | `.sidebar` | 20 | 10 |
 | `.leer` | 3 | 533 |
 | `.pause-erlaubnis` | 2 | 2 |

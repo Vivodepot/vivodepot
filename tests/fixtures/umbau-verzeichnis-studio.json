@@ -1296,7 +1296,7 @@
     {
       "kennung": "pal-auf",
       "art": "knopf",
-      "beschriftung": "＋ Baustein hinzufügen",
+      "beschriftung": "Baustein hinzufügen",
       "fundort_alt": "raum-bau",
       "zustand": "gemessen",
       "neuer_platz": {
@@ -1446,7 +1446,7 @@
     {
       "kennung": "vk-stelle-name",
       "art": "feld",
-      "beschriftung": "Name Ihrer Stelle",
+      "beschriftung": "Name Ihrer Institution",
       "fundort_alt": "raum-bau",
       "zustand": "gemessen",
       "neuer_platz": {
@@ -1746,7 +1746,7 @@
     {
       "kennung": "ed-codewert-hinzu",
       "art": "knopf",
-      "beschriftung": "+ Wert in der Liste",
+      "beschriftung": "Wert zur Liste hinzufügen",
       "fundort_alt": "raum-bau",
       "zustand": "gemessen",
       "neuer_platz": {
@@ -2826,7 +2826,7 @@
     {
       "kennung": "kv-zeile-hinzu",
       "art": "knopf",
-      "beschriftung": "+ Zur Einreichung hinzufügen",
+      "beschriftung": "Zur Einreichung hinzufügen",
       "fundort_alt": "dlg-module",
       "zustand": "gemessen",
       "neuer_platz": {
@@ -2901,7 +2901,7 @@
     {
       "kennung": "ia-zeile-hinzu",
       "art": "knopf",
-      "beschriftung": "+ Art hinzufügen",
+      "beschriftung": "Art hinzufügen",
       "fundort_alt": "dlg-module",
       "zustand": "gemessen",
       "neuer_platz": {
@@ -2976,7 +2976,7 @@
     {
       "kennung": "bm-zeile-hinzu",
       "art": "knopf",
-      "beschriftung": "+ Bereich hinzufügen",
+      "beschriftung": "Bereich hinzufügen",
       "fundort_alt": "dlg-module",
       "zustand": "gemessen",
       "neuer_platz": {
@@ -3051,7 +3051,7 @@
     {
       "kennung": "wm-zeile-hinzu",
       "art": "knopf",
-      "beschriftung": "+ Assistent hinzufügen",
+      "beschriftung": "Assistent hinzufügen",
       "fundort_alt": "dlg-module",
       "zustand": "gemessen",
       "neuer_platz": {
@@ -3210,7 +3210,7 @@
     {
       "kennung": "lm-abschnitt-hinzu",
       "art": "knopf",
-      "beschriftung": "+ Abschnitt hinzufügen",
+      "beschriftung": "Abschnitt hinzufügen",
       "fundort_alt": "dlg-module",
       "zustand": "gemessen",
       "neuer_platz": {
@@ -3563,7 +3563,7 @@
     {
       "kennung": "rr-zeile-hinzu",
       "art": "knopf",
-      "beschriftung": "+ Typ hinzufügen",
+      "beschriftung": "Typ hinzufügen",
       "fundort_alt": "dlg-module",
       "zustand": "gemessen",
       "neuer_platz": {
@@ -3743,7 +3743,7 @@
     {
       "kennung": "fm-erkennen-hinzu",
       "art": "knopf",
-      "beschriftung": "+ Erkennungsmerkmal hinzufügen",
+      "beschriftung": "Erkennungsmerkmal hinzufügen",
       "fundort_alt": "dlg-module",
       "zustand": "gemessen",
       "neuer_platz": {
@@ -3758,7 +3758,7 @@
     {
       "kennung": "fm-zuordnung-hinzu",
       "art": "knopf",
-      "beschriftung": "+ Zuordnung hinzufügen",
+      "beschriftung": "Zuordnung hinzufügen",
       "fundort_alt": "dlg-module",
       "zustand": "gemessen",
       "neuer_platz": {

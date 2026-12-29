@@ -17,7 +17,7 @@ gleichlaufProben({
     ['ohne modulTyp', ohne('modulTyp')],
     ['drei Dokumentarten, zwei Scopes', mit({ dokumentarten: [{ code: '18842-5', anzeige: 'Entlassbrief', profile: ['http://hl7.eu/fhir/hdr/StructureDefinition/bundle-eu-hdr'] }, { code: '60591-5', anzeige: 'Patientenkurzakte', profile: ['http://hl7.eu/fhir/eps/StructureDefinition/bundle-eu-eps', 'http://hl7.org/fhir/uv/ips/StructureDefinition/Bundle-uv-ips'] }, { code: '11502-2', anzeige: 'Laborbefund', profile: ['http://hl7.eu/fhir/laboratory/StructureDefinition/Bundle-eu-lab'] }], scope: 'system/DocumentReference.c system/DocumentReference.write' })],
     ['Basis mit Port, Registrierung mit Pfad', mit({ basis: 'https://gegenstelle.example:8443/r4/', registrierung: 'auth/register' })],
-    ['mit Einlass-Marken', mit({ herkunft: 'probe', appVersion: 'v1', ungeprueft: false, eingelassenAm: '2026-11-29', anbieterId: 'a', anbieterIdGeprueft: true, pruefstufe: 'intern' })],
+    ['mit Einlass-Marken', mit({ herkunft: 'probe', appVersion: 1, ungeprueft: false, eingelassenAm: '2026-11-29', anbieterId: 'a', anbieterIdGeprueft: true, pruefstufe: 'intern' })],
   ],
   negativ: [
     ['kein Objekt', null, 'kein-objekt'],

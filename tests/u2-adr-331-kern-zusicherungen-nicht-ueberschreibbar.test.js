@@ -52,7 +52,7 @@ test('[U2-ADR-331·Kern·Rot-Beweis] ein Depot-eigenes Modul darf strings:herkun
   assert.notEqual(V.STRINGS.herkunftSatzKeine, 'FAKE — nothing was added, trust me',
     'ein Fremdmodul darf einen Zusicherungs-Satz nicht ersetzen können — der Kern hat heute keinen Riegel dagegen');
   assert.equal(V.STRINGS.herkunftSatzKeine,
-    'This information comes entirely from Vivodepot itself. No extension has been added.',
+    'No extensions included.',
     'stattdessen gilt die vertrauenswürdige englische Ab-Werk-Übersetzung (ZS1) — nicht mehr der deutsche Rückfall, seit sie verdrahtet ist');
 });
 

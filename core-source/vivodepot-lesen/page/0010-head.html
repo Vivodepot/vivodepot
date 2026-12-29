@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html data-ab-werk-sprache="vorStartSprache">
+<head>
+  <meta charset="utf-8">
+<!--
+  Vivodepot — Lese-App (Empfänger-Workflow)
+  SPDX-License-Identifier: EUPL-1.2 AND LicenseRef-Vivodepot-Vorlagen
+  Copyright (c) 2026 Vivodepot GmbH, Berlin.
+  Das Programm steht unter der EUPL-1.2, der Textsatz der Oberfläche eingeschlossen. Vorlagen, Bereichs- und Moduldefinitionen samt
+  ihren Texten, auch die Bereichstexte im Steckplatz AB_WERK_INHALT_QUELLEN und in der Region BEREICHSTEXTE-AUSGELIEFERT-LESEN, stehen
+  unter dem Hinweis LicenseRef-Vivodepot-Vorlagen (Wortlaut in beiden Formen in der Region VORLAGEN-HINWEIS dieser Datei), soweit
+  ihr Wortlaut von der Vivodepot GmbH stammt, auch wo sie im öffentlichen Quelltext sichtbar sind. Amtlicher Wortlaut und Vorlagen
+  anderer Herausgeber tragen ihre eigene Angabe. Was vor Fassung v1.0.1075 unter der EUPL-1.2 veröffentlicht oder ausgeliefert wurde,
+  bleibt unter der EUPL-1.2.
+  Lizenz-Volltext: siehe LICENSE im Repository.
+
+  Komponente 2 der Vier-Komponenten-Architektur (ADR-098). Eigenständige Single-File-HTML.
+  READ-ONLY: liest ein zugesandtes Depot oder einen QR-Code, schreibt NIE, hält keine Daten
+  zwischen Sessions. Kein localStorage/sessionStorage/IndexedDB/Cookies. Keine Netz-Zugriffe.
+  Der VdCrypto-Block (Script 1) ist byte-identisch zur Bürger-App (Hash e0d98065…); der JWS-Block
+  + Test-Sentinel ebenso. Alle Bibliotheken inline. Kein Kamera-Scan (U2-ADR-085 §5: ersatzlos
+  entfernt, kein Erzeuger mehr nach CC-01/CC-08) — Datei-Öffnen und QR-Text-Einfügen sind die
+  beiden Eingangswege.
+-->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- KEIN frame-ancestors (14.12.2026): gilt nur als HTTP-Kopf, s. denselben Vermerk im Kern
+       (vivodepot.html, an derselben CSP-Zeile) und tests/d43-etappe6-csp.test.js. -->

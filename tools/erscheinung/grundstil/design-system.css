@@ -162,6 +162,7 @@
     .uebergabe-tabelle td.uebergabe-leer { display: none; }
     .uebergabe-tabelle .uebergabe-spalte-name { display: block; }
   }
+  .uebergabe-eintrag-aktionen { display: flex; }
   .mappe-detail-felder { display: grid; }
   .mappe-vorschau { display: block; }
   .mappe-bereich-wahl { display: flex; }
@@ -172,7 +173,6 @@
   .mappe-mehrere-symbol { display: inline-flex; }
   .mappe-mehrere-angaben { display: flex; }
   .mappe-mehrere-wahl { display: flex; }
-  .modal .mappe-mehrere-wahl .mappe-sensibel-zeile { display: flex; }
   .mappe-ref { display: inline-flex; }
   .bereich-kopf { display: flex; }
   .eintragebereich { display: grid; }
@@ -235,7 +235,6 @@
   .inline-neu { display: flex; }
   .inline-neu label { display: flex; }
   .inline-neu[hidden] { display: none; }
-  .inline-neu[data-anhang-ablage] .mappe-sensibel-zeile { display: flex; }
   .feld-zeile { display: grid; }
   .feld-autosave-ok { display: inline-block; }
   .d37-namensbanner { display: flex; }
@@ -336,6 +335,7 @@
   .med-neue-zeile { display: grid; }
   .med-neue-zeile[hidden], .medikation-liste [data-med-hinzufuegen][hidden] { display: none; }
   .med-feld-rahmen { display: flex; }
+  label:not(.vd-wahlkarte):has(> input:is([type="checkbox"], [type="radio"])) { display: block; }
   .feld-mehrfach { display: flex; }
   .feld-mehrfach-pill { display: inline-flex; }
   .feld-refm { display: flex; }
@@ -377,6 +377,7 @@
   .doku-wortlaut > summary { display: flex; }
   .doku-label { display: block; }
   .doku-vorschlag-zeile { display: flex; }
+  .doku-std-badge { display: inline-block; }
   .doku-mehr > summary { display: flex; }
   .doku-mehr > summary::-webkit-details-marker { display: none; }
   .dok-hinzu-wege { display: grid; }

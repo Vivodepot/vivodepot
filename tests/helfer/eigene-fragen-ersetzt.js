@@ -98,7 +98,7 @@ const EIGENE_FRAGEN_ERSETZT = Object.freeze([
     fundstelle: 'BMJ-Baustein 1 (Optionen wortgleich)',
     freigegeben: 'v999',
     alt: 'Mehrfachauswahl. Es sollten nur Situationen beschrieben werden, die mit einer Einwilligungsunfähigkeit einhergehen können.',
-    neu: 'Sie können mehrere Situationen wählen. Wählen Sie nur Situationen, in denen Sie nicht mehr selbst in eine Behandlung einwilligen könnten.',
+    neu: 'Sie können mehrere Situationen wählen. Die Patientenverfügung gilt nur, wenn Sie nicht mehr selbst in eine Behandlung einwilligen können.',
   }),
   Object.freeze({
     schritt: 'supportFromThesePersons',
@@ -162,7 +162,7 @@ const EIGENE_FRAGEN_ERSETZT = Object.freeze([
     fundstelle: 'eigener Schritt, kein amtlicher Text',
     freigegeben: 'v999',
     alt: 'Vollmacht, Betreuungsverfügung und Patientenverfügung sollten vorliegen, bevor die Pflege übernommen wird — sonst entscheidet im Ernstfall niemand rechtssicher.',
-    neu: 'Vollmacht, Betreuungsverfügung und Patientenverfügung sollten vorliegen, bevor die Pflege beginnt. Sonst ist im Ernstfall unklar, wer verbindlich entscheiden darf.',
+    neu: 'Vollmacht, Betreuungsverfügung und Patientenverfügung sollten vorliegen, bevor die Pflege beginnt. Ohne Vollmacht kann das Betreuungsgericht bei Bedarf eine rechtliche Betreuung einrichten.',
   }),
   // PV-Assistent (v1000): die Hinweise zu den zwei ankreuzbaren Zusätzen. Der amtliche Wortlaut der Zusätze selbst bleibt.
   Object.freeze({

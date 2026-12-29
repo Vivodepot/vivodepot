@@ -11,6 +11,7 @@ const os = require('node:os');
 const path = require('node:path');
 const { execFileSync, spawn } = require('node:child_process');
 const { ohneGitUmgebung } = require('../tools/lib/ohne-git-umgebung.js');
+const { nodeOptionenMitPreload, ohneLaufPreloads } = require('../tools/lib/test-lauf.js');
 const {
   etimeInMinuten, istWaisenTestProzess, cwdVon, bekannteArbeitsbaeume, findeWaisen, beenden, alleProzesse,
   gruppeSicherBeenden,
@@ -62,11 +63,13 @@ function repoMitWorktree() {
    ohne es hinzuschreiben, und kann nicht aus Versehen wieder auf ein blosses
    `process.kill(pid, 'SIGKILL')` zurueckfallen (das trifft nur den Orchestrator, nie den
    Worker-Kindprozess — GENAU DAS liess elf Waisen liegen, s. Kommentar an gruppeSicherBeenden). */
-function echtenWaisenErzeugen(cwd) {
-  const kindEnv = { ...ohneGitUmgebung() };
+/* The runner started here is killed. With the preloads of a surrounding run it would open its watch folder (tools/lib/test-exit-watch.js)
+   and never remove it, and that run ended red with every test green (29.12.2026). So it starts without them. */
+function echtenWaisenErzeugen(cwd, env = ohneLaufPreloads(ohneGitUmgebung())) {
+  const kindEnv = { ...env };
   delete kindEnv.NODE_TEST_CONTEXT;
   const haengtDatei = path.join(cwd, '_haengt.test.js');
-  fs.writeFileSync(haengtDatei, "const { test } = require('node:test');\ntest('haengt fuer die Probe', () => new Promise(() => {}));\n");
+  fs.writeFileSync(haengtDatei, "const { test } = require('node:test');\ntest('haengt fuer die Probe', () => { require('node:fs').writeFileSync(__filename + '.runs', ''); return new Promise(() => {}); });\n");
   const zwischenskript = path.join(cwd, '_zwischenfork.js');
   fs.writeFileSync(zwischenskript, `
     const { spawn } = require('node:child_process');
@@ -192,6 +195,31 @@ test('[Waisen-Fixture·Ratsche] die Fixture-Fabrik liefert die Aufraeum-Funktion
     fs.rmSync(repo, { recursive: true, force: true });
     fs.rmSync(wt, { recursive: true, force: true });
   }
+});
+
+test('[Waisen-Fixture·Rot-Beweis] under the preloads of a surrounding run the killed runner leaves no watch folder; with them passed on, it does', () => {
+  // Under the preloads the runner starts itself once more, with other limits: the folder carries a pid this test does not know. So the
+  // temp folder of the runner is its own, and what lies in it afterwards is counted.
+  const left = (without) => {
+    const { repo, wt } = repoMitWorktree();
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'waisen-tmp-'));
+    const surrounding = { ...ohneGitUmgebung(), TMPDIR: tmp, NODE_OPTIONS: nodeOptionenMitPreload('') };
+    let orphan;
+    try {
+      orphan = echtenWaisenErzeugen(wt, without ? ohneLaufPreloads(surrounding) : surrounding);
+      const runs = path.join(wt, '_haengt.test.js.runs');
+      const until = Date.now() + 20000;
+      while (Date.now() < until && !fs.existsSync(runs)) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
+      assert.ok(fs.existsSync(runs), 'precondition: the hanging test runs, so its runner is past the preloads');
+      orphan.aufraeumen();
+      return fs.readdirSync(tmp).filter((n) => n.startsWith('vd-test-exit-')).length;
+    } finally {
+      if (orphan) orphan.aufraeumen();
+      for (const d of [repo, wt, tmp]) fs.rmSync(d, { recursive: true, force: true });
+    }
+  };
+  assert.equal(left(true), 0);
+  assert.equal(left(false), 1, 'red proof: passed on as before, the folder stays');
 });
 
 test('[gruppeSicherBeenden] lehnt ungueltige PIDs ab, ohne zu werfen', () => {

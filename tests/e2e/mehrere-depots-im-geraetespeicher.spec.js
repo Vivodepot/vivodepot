@@ -139,9 +139,9 @@ test('[Mehrere Depots·Hinweis] der Satz auf dem Willkommensschirm steht auf Deu
   await sperrschirm(page, KERN_URL);
   await page.click('#co-neu');
   await page.waitForSelector('#w-intern-hinweis', { state: 'visible' });
-  await expect(page.locator('#w-intern-hinweis')).toHaveText('Auf diesem Gerät liegt schon ein Depot. Ein neues lässt es unberührt: Beim Entsperren öffnet Ihr Passwort das Depot, zu dem es gehört.');
+  await expect(page.locator('#w-intern-hinweis')).toHaveText('Auf diesem Gerät ist schon ein Depot gespeichert. Ein neues überschreibt es nicht. Ihr Passwort bestimmt, welches Depot sich öffnet.');
   await page.click('#vor-depot-sprache');
   await page.waitForSelector('#w-intern-hinweis', { state: 'visible' });
-  await expect(page.locator('#w-intern-hinweis')).toHaveText('There is already a depot on this device. Starting a new one leaves it untouched: when you unlock, your password opens the depot it belongs to.');
+  await expect(page.locator('#w-intern-hinweis')).toHaveText('There is already a depot on this device. A new one does not overwrite it. Your password determines which depot opens.');
   await ctx.close();
 });

@@ -6,13 +6,15 @@
   "type": "object",
   "additionalProperties": false,
   "required": [
-    "modulTyp",
     "moduleVersion",
+    "id",
     "herkunft",
     "bereich",
     "sprache",
+    "titel",
     "quellen",
-    "fragen"
+    "fragen",
+    "ziele"
   ],
   "properties": {
     "modulTyp": {
@@ -23,25 +25,36 @@
       "type": "integer",
       "minimum": 1
     },
-    "herkunft": {
-      "description": "Kennung des Moduls; ein späteres Modul derselben Herkunft mit höherer Fassung ersetzt es.",
+    "id": {
+      "description": "Kennung der Liste; ein späteres Modul derselben Kennung vom selben geprüften Anbieter mit höherer Fassung ersetzt es. Teile aus Kleinbuchstaben, Ziffern, Punkt, Unterstrich oder Bindestrich, mit Schrägstrich getrennt, höchstens 120 Zeichen.",
       "type": "string",
-      "pattern": "\\S"
+      "maxLength": 120,
+      "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$"
+    },
+    "herkunft": {
+      "description": "Wer die Liste mitbringt.",
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^[^\\u0000-\\u001f<>]*[^\\s\\u0000-\\u001f<>][^\\u0000-\\u001f<>]*$"
     },
     "bereich": {
       "description": "Anlass oder Lebensbereich, zum Beispiel `krebs`, `medikamente`, `krankenhaus`.",
       "type": "string",
-      "pattern": "^[a-z][a-z0-9-]*$"
+      "maxLength": 120,
+      "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$"
     },
     "sprache": {
       "description": "Sprache der Fragetexte (BCP 47).",
       "type": "string",
-      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"
+      "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$"
     },
     "titel": {
       "description": "Überschrift der Liste in dieser Sprache.",
       "type": "string",
-      "pattern": "\\S"
+      "minLength": 1,
+      "maxLength": 500,
+      "pattern": "^[^\\u0000-\\u001f<>]*[^\\s\\u0000-\\u001f<>][^\\u0000-\\u001f<>]*$"
     },
     "adressat": {
       "description": "An wen sich die Fragen richten, in der Art des Registers `data.fragen[].an`: `mensch` oder `stelle`.",
@@ -49,6 +62,15 @@
         "mensch",
         "stelle"
       ]
+    },
+    "ziele": {
+      "description": "Zu welchen Angaben die Liste ihre Fragen anbietet, je `bereich.feld`. Leer: nur dort, wo eine Frage ohne Bezug zu einer Angabe steht. Ein Feld, das es im Produkt nicht gibt, wird übergangen.",
+      "type": "array",
+      "maxItems": 20,
+      "items": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]+\\.[A-Za-z0-9_-]+$"
+      }
     },
     "quellen": {
       "description": "Die Quellen, auf die Fragen verweisen. Je Quelle Titel, Kennung, Fassung, Lizenz und ob der Wortlaut übernommen werden darf.",
@@ -67,16 +89,21 @@
         "properties": {
           "id": {
             "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$"
+            "maxLength": 120,
+            "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$"
           },
           "titel": {
             "type": "string",
-            "pattern": "\\S"
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^[^\\u0000-\\u001f<>]*[^\\s\\u0000-\\u001f<>][^\\u0000-\\u001f<>]*$"
           },
           "kennung": {
             "description": "DOI, URL oder Aktenzeichen; der Weg zum Nachsehen.",
             "type": "string",
-            "pattern": "\\S"
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^[^\\u0000-\\u001f<>]*[^\\s\\u0000-\\u001f<>][^\\u0000-\\u001f<>]*$"
           },
           "fassung": {
             "type": "string"
@@ -84,7 +111,9 @@
           "lizenz": {
             "description": "Lizenzkennung, zum Beispiel `CC-BY-4.0`.",
             "type": "string",
-            "pattern": "\\S"
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^[^\\u0000-\\u001f<>]*[^\\s\\u0000-\\u001f<>][^\\u0000-\\u001f<>]*$"
           },
           "wortlautUebernehmbar": {
             "description": "`true`, wenn die Lizenz die Übernahme des Wortlauts erlaubt. Bei `false` darf keine Frage den Wortlaut dieser Quelle tragen.",
@@ -103,7 +132,8 @@
             "type": "string"
           }
         }
-      }
+      },
+      "maxItems": 50
     },
     "fragen": {
       "type": "array",
@@ -115,18 +145,22 @@
           "id",
           "text",
           "quelle",
-          "bezug"
+          "bezug",
+          "beleg"
         ],
         "properties": {
           "id": {
             "description": "Feste Kennung der Frage; sie ändert sich nie, auch wenn der Text sich ändert.",
             "type": "string",
-            "pattern": "^[a-z][a-z0-9-]*$"
+            "maxLength": 120,
+            "pattern": "^[a-z0-9][a-z0-9._-]*(/[a-z0-9][a-z0-9._-]*)*$"
           },
           "text": {
             "description": "Der Vorschlag in der Sprache des Moduls, in der Ich-Form der Person.",
             "type": "string",
-            "pattern": "\\S"
+            "minLength": 1,
+            "maxLength": 500,
+            "pattern": "^[^\\u0000-\\u001f<>]*[^\\s\\u0000-\\u001f<>][^\\u0000-\\u001f<>]*$"
           },
           "quelle": {
             "description": "Verweis auf `quellen[].id`.",
@@ -146,7 +180,49 @@
             "pattern": "\\S"
           }
         }
-      }
+      },
+      "maxItems": 200
+    },
+    "ungeprueft": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "boolean"
+    },
+    "eingelassenAm": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "string"
+    },
+    "anbieterId": {
+      "description": "Vom Einlass gesetzt, allein aus der Signaturprüfung; ein Wert des Autors wird überschrieben.",
+      "type": "string"
+    },
+    "anbieterIdGeprueft": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "boolean"
+    },
+    "pruefstufe": {
+      "description": "Vom Einlass gesetzt, allein aus der Signaturprüfung; ein Wert des Autors wird überschrieben.",
+      "type": "string"
+    },
+    "beleg": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "object"
+    },
+    "abWerk": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "boolean"
+    },
+    "kaufKennung": {
+      "description": "Vom Einlass gesetzt.",
+      "type": "string"
+    },
+    "appVersion": {
+      "description": "Vom Autor: kleinste Fassung der Anwendung, die die Liste braucht, ganzzahlig ab 1. Eine ältere Anwendung nimmt die Liste nicht an.",
+      "type": "integer",
+      "minimum": 1
+    },
+    "kaufbelegPflicht": {
+      "description": "Vom Autor, signiert: Die Liste verlangt einen Kaufbeleg. Der Einlass liest die Angabe aus der geprüften Nutzlast und ändert sie nicht. Ohne Pflicht entfällt das Feld.",
+      "const": true
     }
   }
 }

@@ -24,7 +24,7 @@ test('[Nr.1] Anlege-Dialog zeigt den Speicherort-Hinweis vor dem Datei-Dialog', 
   await page.waitForSelector(':is([data-anlegen-weg], [data-bereich-leer="vorschau"] [data-umschau-eintragen]):visible', { state: 'attached' });
   await page.click(':is([data-anlegen-weg], [data-bereich-leer="vorschau"] [data-umschau-eintragen]):visible');
   await page.waitForSelector('#id-vorname', { state: 'visible' });
-  await expect(page.locator('#modal-inhalt')).toContainText('Wir empfehlen Ihren Stick');
+  await expect(page.locator('#modal-inhalt')).toContainText('Empfohlen: Ihr Stick');
 });
 
 test('[Nr.2] Schließen-Dialog: drei Wege mit Folgen sichtbar, auf 375px OHNE Scrollen bedienbar', async ({ page }) => {
@@ -46,9 +46,9 @@ test('[Nr.2] Schließen-Dialog: drei Wege mit Folgen sichtbar, auf 375px OHNE Sc
   await page.waitForSelector('#m-ok', { state: 'visible' });
 
   const body = page.locator('#modal-inhalt');
-  await expect(body).toContainText('Sie haben Änderungen, die noch nicht in Ihrer Datei stehen.');
-  await expect(body).toContainText('Ihre Änderungen kommen in Ihre Datei.');
-  await expect(body).toContainText('Ihre Änderungen sind weg.');
+  await expect(body).toContainText('Sie haben nicht gespeicherte Änderungen.');
+  await expect(body).toContainText('Ihre Änderungen werden in Ihrer Datei gespeichert.');
+  await expect(body).toContainText('Ihre Änderungen gehen verloren.');
 
   // Auftrag: "prüfe, ob er auf einem kleinen Gerät noch ohne Scrollen bedienbar ist, und berichte,
   // wenn nicht." Alle drei Knöpfe müssen ohne Scrollen im sichtbaren Viewport klickbar sein.
@@ -117,15 +117,14 @@ test('[Nr.6] interner Modus: die U2-ADR-211-Erinnerung erscheint über den still
     // Datei), und die U2-ADR-211-Erinnerung zeigt darum zu Recht ihre Risiko-Fassung
     // (exportErinnerungRisiko). Kein Rückfall auf einen bloßen `.toast`-Locator — Text-Filter, s.
     // dieselbe Begründung in tests/e2e/u2-adr-212-sichern-intern.spec.js.
-    // Seit M21 (03.11.2026) erscheint die Erinnerung nicht mehr als Meldung über dem Inhalt, sondern hinter dem ⓘ neben
-    // dem Speicherstatus im Kopf; derselbe Wortlaut in der Risiko-Fassung steht im Blatt, das das ⓘ öffnet.
+    // Seit M21 (03.11.2026) erscheint die Erinnerung nicht mehr als Meldung über dem Inhalt, sondern im Blatt
+    // der roten Speicheranzeige im Kopf, im selben Wortlaut der Risiko-Fassung.
     // 12.11.2026: die Risiko-Fassung ist ruhiger gefasst (Zustand mit nächstem Schritt); das Blatt nennt den Stand und den Knopf.
     await expect(page.locator('#toast-host').getByText('Der Browser darf Daten auf diesem Gerät von sich aus löschen')).toHaveCount(0);
-    await expect(page.locator('#tb-save-info')).toBeVisible();
-    await page.locator('#tb-save-info').click();
-    await expect(page.locator('#tb-save-info-blatt').getByText('Der Browser darf Daten auf diesem Gerät von sich aus löschen')).toBeVisible();
-    await expect(page.locator('#tb-save-info-blatt').getByText('Sicherungskopie: noch keine')).toBeVisible();
-    await expect(page.locator('#tb-save-info-blatt').getByRole('button', { name: 'Sicherungskopie erstellen' })).toBeVisible();
+    await page.locator('#tb-save-status .tb-save-text').click();
+    await expect(page.locator('#tb-save-warn-blatt').getByText('Der Browser darf Daten auf diesem Gerät von sich aus löschen')).toBeVisible();
+    await expect(page.locator('#tb-save-warn-blatt').getByText('Sicherungskopie: noch keine')).toBeVisible();
+    await expect(page.locator('#tb-save-warn-blatt').getByRole('button', { name: 'Sicherungskopie erstellen' })).toBeVisible();
   } finally {
     srv.close();
   }
@@ -147,5 +146,5 @@ test('Nr.7 über den echten Klickweg: Depot-Pille → Menü → "Mein Depot" zei
   await page.click('#tb-depot-pille');
   await page.waitForSelector('#tb-depot-menue-liste', { state: 'visible' });
   await page.click('#tb-depot-menue-liste');
-  await expect(page.locator('#modal-inhalt')).toContainText('Vivodepot legt bei jedem Sichern eine neue Datei an');
+  await expect(page.locator('#modal-inhalt')).toContainText('Vivodepot speichert jedes Mal eine neue Datei');
 });

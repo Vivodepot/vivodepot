@@ -85,7 +85,7 @@ test('[Rot-Beweis] eine Ablehnung steht im Protokoll, und ohne Ja geht nichts hi
   await page.evaluate(() => { window.__vdOeffentlich.flowFormatExport('vcard-menschen'); });
   await felderAusfuellen(page);
   await page.click('#m-ok');                        // Angebot erstellen
-  await expect(page.locator('#modal-titel')).toHaveText('Angebot für die Stelle');
+  await expect(page.locator('#modal-titel')).toHaveText('Angebot für die Institution');
   await antwortEinfuegen(page, 'abgelehnt');
   await expect(page.locator('#modal-titel')).toHaveText('Ohne vereinbarte Bedingung weitergeben?');
   await dialogAbbrechen(page);

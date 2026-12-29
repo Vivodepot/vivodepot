@@ -67,7 +67,7 @@ test('[Notfallkarte·Module] Kern und Lese-App tragen keine Liste; gebaut stehen
 });
 test('[Notfallkarte·Module] der Umfang ist festgehalten: jede Erweiterung der Module ist eine Entscheidung', () => {
   const zahl = notfallKarteModuleLesen().map((m) => [m.inhalt.replace('card-', ''), Object.keys(m.eintraege).length]);
-  assert.deepEqual(Object.fromEntries(zahl), { fields: 29, switches: 7, default: 7, 'recipient-sheet': 3, 'relatives-view': 87, places: 4 });
+  assert.deepEqual(Object.fromEntries(zahl), { fields: 29, switches: 7, default: 7, 'recipient-sheet': 3, 'relatives-view': 97, places: 4 });
 });
 test('[Notfallkarte·Module] nur Daten; jeder Schalter hat eine Beschriftung in de, en und fr und eine Vorgabe', () => {
   const m = Object.fromEntries(notfallKarteModuleLesen().map((x) => [x.inhalt, x.eintraege]));

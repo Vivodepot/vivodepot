@@ -55,7 +55,7 @@ test('[Nach Sichern · 1] ohne Namen der Vorlage: nichts gesichert, Satz aus dem
   assert.equal(g.document.getElementById('tpl-name-meldung').hidden, false, 'der Satz am Feld „Name der Vorlage“ ist nicht zu sehen');
   assert.equal(ansicht, false, 'die Ansicht springt nicht auf „Vorlage“');
   assert.match(HTML, /id="tpl-name-meldung"[^>]*>Geben Sie der Vorlage einen Namen\.<\/p>/, 'der Dummy-Wortlaut am Feld fehlt');
-  assert.match(funktion('vorlageSichern'), /Bitte tragen Sie zuerst den Namen Ihrer Stelle ein\./, 'die Prüfung der Stelle fehlt');
+  assert.match(funktion('vorlageSichern'), /Bitte tragen Sie zuerst den Namen Ihrer Institution ein\./, 'die Prüfung der Stelle fehlt');
 });
 
 test('[Nach Sichern · 1b] ein Beispiel bringt seinen Namen mit; ein schon eingetragener Name bleibt', () => {

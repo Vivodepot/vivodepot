@@ -33,7 +33,7 @@ test('[Hilfe-Lesen·Rendering] die Übersicht zeigt Titel und alle vier Fragen-B
   const html = V.hilfeEmpfaengerinHTML();
   assert.match(html, /<h1 class="vd-h1">Hilfe<\/h1>/);
   assert.equal((html.match(/hilfe-frage/g) || []).length, 4, 'alle vier Fragen müssen erscheinen, keine ausgelassen');
-  assert.match(html, /Sie sehen eine Zusammenstellung/, 'die Antwort zu wasIstDas muss im Text stehen');
+  assert.match(html, /Jemand hat Angaben aus dem eigenen Depot für Sie ausgewählt/, 'die Antwort zu wasIstDas muss im Text stehen');
 });
 
 test('[Hilfe-Lesen·Aktivierung] die Topbar trägt den Hilfe-Knopf, verdrahtet auf die Hilfe über der Sicht', () => {

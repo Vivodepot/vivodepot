@@ -47,7 +47,7 @@ const WEGE = [
   { name: 'Ansicht der Anfrage (als geschützt genannt)', geht: (k) => { const a = k.V.anfrageAbgleich(anfrage()); return a.vorhanden.length === 1 && !a.vorhanden[0].sensibel && a.vollstaendigMitVorgaben; },
     alt: ['return !!def && angabeNachKennungSensibel(def, bereich, sel ? sel.feldId : def.id);', 'return !!def && feldIstSensibel(def, bereich);'] },
   { name: 'Übersicht vor dem Senden (vorausgewählt)', geht: (k) => k.V.exportUebersichtModell(null, null, [KENNUNG]).enthalten.length === 1,
-    alt: ['if (angabeNachKennungSensibel(f, s.id, sel.feldId)) zurueck', 'if (feldIstSensibel(Object.assign({}, f, { id: sel.feldId }), s.id)) zurueck'] },
+    alt: ['if (nothingLeft || angabeNachKennungSensibel(f, s.id, sel.feldId)) zurueck', 'if (nothingLeft || feldIstSensibel(Object.assign({}, f, { id: sel.feldId }), s.id)) zurueck'] },
   { name: 'Format nach Zuordnung', geht: (k) => steht(k, k.V.baueAusMapping(BEREICH, [{ feld: SPALTE, ziel: 'w', listenwerte: true }], { sprachfrei: true })) || !!k.V.baueAusMapping(BEREICH, [{ feld: SPALTE, ziel: 'w', listenwerte: true }], {}).w,
     alt: ['if (!sensibelOk && angabeNachKennungSensibel(def, sektorId, m.feld)) continue;', 'if (!sensibelOk && feldIstSensibel(def, sektorId)) continue;'] },
 ];

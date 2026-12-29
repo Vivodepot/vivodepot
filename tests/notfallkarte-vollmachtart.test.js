@@ -85,6 +85,7 @@ const MIT_GRUND = {
   _engineRow: 'liest die Zeile eines Dokument-Motors; bei der Vollmacht (source rowById) über ihre id, die der Aufrufer schon kennt',
   _instrumentZeileVorhanden: 'die Weiche selbst: nur der Typ wird hier unterschieden, die Auswahl geht über _decidesOnTreatment',
   _attachedRead: 'benennt den Typ der eingelesenen Urschrift, wählt keine Vollmacht-Zeile',
+  _documentPlaces: 'gibt keine Zeile heraus: sucht zu einem Dokument-Datensatz jede Zeile, die gemeint sein kann, und hält ihn zurück, wenn eine davon im Ausschnitt fehlt',
   _engineRowButtonHTML: 'Knopf je Zeile der Eingabemaske: öffnet das eigene Dokument der Zeile, gibt nichts heraus',
 };
 // Seit 22.12.2026 nennt der Kern den Typ auch über das Inhalts-Modul: den Motor der Vollmacht oder den Typ der Bankvollmacht.
@@ -181,10 +182,32 @@ for (const [part, make] of Object.entries(PARTS)) for (const [reader, load] of O
     }
   });
 }
-test('[Notfallkarte·Vollmachtart·Held back] a cut row stays in place and keeps every detail that opens no filter', () => {
+test('[Notfallkarte·Vollmachtart·Held back] a cut row with a detail left stays in place and keeps every detail that opens no filter', () => {
   for (const make of Object.values(PARTS)) {
     const rows = partOf(make, true).sektoren.advanceCare.provisionInstruments;
     assert.deepEqual(rows.map((r) => [r.id, 'typeOfPowerOfAttorney' in r]), [['b1', false], ['v1', false]]);
     assert.equal(rows[1].instrument, 'enduring-power-of-attorney', 'the mandate for treatment keeps its type');
+  }
+});
+
+/* A row with nothing left is missing in the parts for others (27.12.2026); before, its id stayed. The purpose above holds either way: a missing row opens no filter.
+   The complete export is a measuring tool without a way for the person (U2-ADR-508) and keeps the row. */
+test('[Notfallkarte·Vollmachtart·Held back] with every detail of the bank mandate held back its row is missing for relatives and circle, and the card names the mandate for treatment', () => {
+  for (const [part, make] of Object.entries(PARTS)) {
+    const cut = partOf((V) => {
+      const [bank] = V.getData().sektoren.advanceCare.provisionInstruments;
+      const own = Object.assign({}, bank, { instrument: 'living-will' });   // a kind of its own: taken back is only what belongs to this row
+      V.getData().sektoren.advanceCare.provisionInstruments[0] = own;
+      for (const k of Object.keys(own)) if (k !== 'id') V.sensibelFeldSetzen('advanceCare', 'liste:provisionInstruments:living-will:' + k, true);
+      return make(V);
+    }, false);
+    const rows = cut.sektoren.advanceCare.provisionInstruments.map((r) => r.id);
+    assert.deepEqual(rows, part === 'complete export' ? ['b1', 'v1'] : ['v1'], part);
+    for (const load of Object.values(READERS)) {
+      const V = load();
+      V.setData(JSON.parse(JSON.stringify(cut)));
+      const t = kartenText(V);
+      assert.ok(t.includes('Vera Vorsorge') && !t.includes('Bettina Bank') && !t.includes('Bankschließfach'), part + '\n' + t);
+    }
   }
 });

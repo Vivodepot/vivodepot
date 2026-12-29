@@ -133,7 +133,7 @@
       "fristenVorrang": {
         "auswahlform": "neueste",
         "paragraf": "§ 2258 BGB",
-        "hinweis": "Das jüngere Testament widerruft das frühere."
+        "hinweis": "Das jüngere Testament hebt das frühere auf, soweit es ihm widerspricht."
       },
       "zweck": [
         "nachlass"
@@ -1648,7 +1648,7 @@
         "muster": "^[0-9]{11}$"
       },
       "rechtsgrundlage": "§ 139b AO (Identifikationsnummer); Prüfziffer nach ISO/IEC 7064, MOD 11,10",
-      "hinweis": "Elf Ziffern, die erste nicht 0, die letzte die Prüfziffer. Eine Steuernummer des Finanzamts oder eine ausländische Nummer trägt diese Form nicht."
+      "hinweis": "Elf Ziffern, die erste nicht 0, die letzte die Prüfziffer. Eine Steuernummer des Finanzamts ist keine Identifikationsnummer, auch wenn sie elf Ziffern hat."
     },
     "de-rv-nr": {
       "muster": "^[0-9]{8}[A-Z][0-9]{3}$",

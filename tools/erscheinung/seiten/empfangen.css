@@ -16,6 +16,9 @@
   #auftrag > :first-child { margin-top: 0; }
   .sprachwahl { display: flex; justify-content: flex-end; gap: var(--abstand-2); margin-bottom: var(--abstand-2); }
 
+/* Mehrere Dateien aus einem Link: je Datei ein Knopf (empfangen.js), mit Abstand wie die Sprachwahl, am Handy umbrechend. */
+#abgeholt-dateien { display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
+
 #link-eingabe {
   display: block;
   width: 100%;

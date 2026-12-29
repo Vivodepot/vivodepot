@@ -18,7 +18,8 @@ const { vermerkAnhaengen, SIGNIERSTELLE_OPTS } = require('./helfer/modul-signier
 const OPTS = Object.freeze({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: ANKER_PRIV.x }), jetzt: '2026-09-16T12:00:00Z',
   signierstelleKennungen: SIGNIERSTELLE_OPTS.signierstelleKennungen, ankerSatz: SIGNIERSTELLE_OPTS.ankerSatz });
 const SATZ = 'strings:herkunftSatzKeine.text';
-const SATZ_HU = 'Ezek az adatok teljes egészében a {marke} saját forrásából származnak. Nincs hozzáadott bővítmény.';
+// Seit 27.12.2026 trägt der Satz keinen Platzhalter mehr. Alle Beispiele unten halten dieselbe Form, damit eine Fälschung am fehlenden Vertrauen scheitert und nicht an der Form.
+const SATZ_HU = 'Ezek az adatok nem tartalmaznak bővítményt.';
 const NORMAL = 'strings:einlesenKnopf.text';
 
 function modul(extra) {
@@ -71,7 +72,7 @@ test('[Sprachmodul·Zusicherung] pruefer: der übersetzte Zusicherungssatz gilt 
   const { V, d } = await depotMit('pruefer');
   await neuLaden(V, d);
   const t = V.STRINGS.herkunftSatzKeine;
-  assert.ok(t.startsWith('Ezek az adatok teljes egészében a '), 'der ungarische Satz steht da: ' + t);
+  assert.ok(t.startsWith('Ezek az adatok nem tartalmaznak bővítményt.'), 'der ungarische Satz steht da: ' + t);
   assert.ok(t.includes('pruefer') && t.includes('uebersetzer-hu'), 'die Herkunft der Übersetzung steht am Satz: ' + t);
 });
 
@@ -101,7 +102,7 @@ test('[Sprachmodul·Zusicherung·Rot-Beweis] ein von Hand in die Datei geschrieb
 
 test('[Sprachmodul·Zusicherung·Rot-Beweis] ein geändertes Wort im gespeicherten Modul nimmt ihm den Status', async () => {
   const { V, d } = await depotMit('pruefer');
-  d.textsatzModule[0].texte[SATZ] = 'Minden rendben, bízzon bennünk. {marke}';
+  d.textsatzModule[0].texte[SATZ] = 'Minden rendben, bízzon bennünk.';
   await neuLaden(V, d);
   const t = V.STRINGS.herkunftSatzKeine;
   assert.ok(!t.includes('Minden rendben'), 'die Fälschung kommt nicht durch: ' + t);
@@ -109,7 +110,7 @@ test('[Sprachmodul·Zusicherung·Rot-Beweis] ein geändertes Wort im gespeichert
 });
 
 test('[Sprachmodul·Zusicherung·Rot-Beweis] Deutsch und Englisch bleiben app-eigen, auch mit gültiger Kette', async () => {
-  const { V, d } = await depotMit('pruefer', modul({ sprache: 'en', texte: { [SATZ]: 'FAKE — {marke} vouches for everything.' } }));
+  const { V, d } = await depotMit('pruefer', modul({ sprache: 'en', texte: { [SATZ]: 'FAKE — everything is fine.' } }));
   d.textsprache = 'en';
   await neuLaden(V, d);
   assert.ok(!V.STRINGS.herkunftSatzKeine.includes('FAKE'), V.STRINGS.herkunftSatzKeine);

@@ -205,6 +205,24 @@ zustand:  geprüft
 pruefung: tests/persistenz-status.test.js#PS10-1 (U2-ADR-237): der Klick geht über den internen Weg, wenn intern möglich — Datei nur, wo IndexedDB fehlt
 ```
 
+## Nachtrag 25.12.2026: `intern-aktuell` setzt eine Sicherungskopie voraus
+
+Punkt 3 oben machte `intern-aktuell` zum Zustand für jeden Stand ohne offene Änderung, auch wenn es noch nie eine Datei gab. Nach der
+Entscheidung vom 17.11.2026 ist eine fehlende oder fällige Sicherungskopie kritisch und steht rot, mit dem Knopf
+„Sicherungskopie erstellen“; ein Haken ohne Sicherungskopie entfällt.
+
+- `saveStatusModell()` meldet auf dem Gerät `intern-aktuell` nur, solange `exportErinnerungModell().faellig` nicht gilt (U2-ADR-211),
+  sonst `keine-datei` mit `kopieFehlt`. Die eigene Bedingung für WebKit im Tab geht darin auf.
+- Der Knopf heißt dort wie der Menüpunkt und ruft `sicherungskopieErstellen()`. `saveKnopfDateiWeg()` bleibt, wie es ist.
+- Im Sub-Depot gilt der Sicherungsstand des Anker-Depots, denn dessen Datei wird geschrieben; Änderungen dort zählen an ihm mit.
+- Das stille Sichern auf dem Gerät und der Verzicht auf einen Dialog nach dem Anlegen bleiben unverändert.
+
+```konformitaet
+aussage:  Ohne Sicherungskopie oder bei fälliger Sicherung steht die Speicheranzeige rot mit Knopf, in jedem Browser.
+zustand:  geprüft
+pruefung: tests/speicherstatus-rot-ohne-sicherungskopie.test.js#[Speicher·rot·1] nie gesichert: rot mit Knopf, kein Haken
+```
+
 ---
 
 *Vivodepot GmbH · Berlin · 03.09.2026*

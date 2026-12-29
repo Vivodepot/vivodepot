@@ -74,6 +74,9 @@ test('[Zug 2] Gegenprobe — mit gesetzter UUID sichert derselbe Aufruf wie zuvo
   // einen stillen Auto-Save an — abwarten, damit er nicht zeitgleich mit dem gleich folgenden
   // EXPLIZITEN depotInternSichern()-Aufruf dieser Probe um denselben IDB-Record läuft.
   await V._internAutoSpeichernAbschluss();
+  V.markiereAlsDateiGesichert();   // „aktuell“ setzt eine Sicherungskopie voraus (Entscheidung 17.11.2026)
+  V.markiereUngespeichert();
+  await V._internAutoSpeichernAbschluss();
   const weg = await V.depotInternSichern();
   assert.equal(weg, 'intern');
   // U2-ADR-237: Ruhezustand ohne Datei ist jetzt 'intern-aktuell' (ruhiger Wortlaut, kein

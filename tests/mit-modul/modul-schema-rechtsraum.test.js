@@ -23,7 +23,7 @@ gleichlaufProben({
     ['mit Wortlaut und Sprache', mit({ sprache: 'de-AT', typen: { tpl_erbvertrag: { katalogVersion: 2, wortlaut: 'Text',
       formvorschriften: { paragraf: '§ 1' }, fristenVorrang: null, zweck: ['nachlass'] } } })],
     ['mit Bauplan', typ({ bauplan: [{ feld: { id: 'tpl_x', typ: 'text' }, frage: 'Frage?' }] })],
-    ['mit Einlass-Marken', mit({ appVersion: 'v1', ungeprueft: true, eingelassenAm: '2026-09-26T00:00:00Z', anbieterId: 'a', anbieterIdGeprueft: false })],
+    ['mit Einlass-Marken', mit({ appVersion: 1, ungeprueft: true, eingelassenAm: '2026-09-26T00:00:00Z', anbieterId: 'a', anbieterIdGeprueft: false })],
     // U2-ADR-477: der Geltungsbereich als Liste, Anzeigename (Feld `name`, U2-ADR-495) und Quelle
     ['rechtsraum als Liste zweier Unterteilungen', mit({ rechtsraum: ['GB-ENG', 'GB-WLS'], name: { en: 'England and Wales' } })],
     ['rechtsraum als Liste in anderer Reihenfolge und Schreibung', mit({ rechtsraum: ['GB-WLS', 'gb-eng'] })],

@@ -642,6 +642,8 @@ var _calls = (typeof FORMAT_CALLS !== 'undefined' ? FORMAT_CALLS : {});
   _eintragOrtLabel: (typeof _eintragOrtLabel === 'function' ? _eintragOrtLabel : undefined),
   _ZUSAMMENFUEHREN_AUSGELASSEN: (typeof _ZUSAMMENFUEHREN_AUSGELASSEN !== 'undefined' ? _ZUSAMMENFUEHREN_AUSGELASSEN : undefined),
   _fassungenNachOeffnenPruefen: (typeof _fassungenNachOeffnenPruefen === 'function' ? _fassungenNachOeffnenPruefen : undefined),
+  _fassungenRuecknahmeText: (typeof _fassungenRuecknahmeText === 'function' ? _fassungenRuecknahmeText : undefined),
+  _mergeAccessText: (typeof _mergeAccessText === 'function' ? _mergeAccessText : undefined),
   fassungenHabenAbweichung: (typeof fassungenHabenAbweichung !== 'undefined' ? fassungenHabenAbweichung : undefined),
   // A464/A465 — Größen-/Schachtelungstiefen-Mechanismus (gebaut, nicht verdrahtet). Gleicher
   // Guard-Grund wie bei fassungenVergleichen: ein historischer Kern kennt ihn noch nicht.
@@ -3132,7 +3134,7 @@ function _standardProduktBaken(html, opts) {
   // Gebacken wird über den Auslieferungs-Backschritt (tests/produkt-test-backen.js), mit der einen benannten
   // Test-Option mitEntwicklerleiste.
   const { testProduktText } = require('./produkt-test-backen.js');
-  return testProduktText(html, { ...opts, slug: privatDe.slug, ohneBereiche: !!opts.ohneBereiche });
+  return testProduktText(html, { ...opts, slug: privatDe.slug, ohneBereiche: !!opts.ohneBereiche, ausAblage: true });
 }
 
 /* Der Bereichs-Katalog im Gerüst (23.12.2026): der Kern bildet die eingebauten Bereichs-Kennungen aus der Region BEREICHE_NATIV_KATALOG und legt ohne
@@ -3182,12 +3184,13 @@ function ladeKern(opts) {
   // neu geschriebene Datei öffnen soll. Wie KERN_HTML_PATH: genau dieser Text, ungebacken (außer mit opts.backen).
   // Beide Schritte merkt sich das Prüfgerüst je Prozess nach dem Inhalt ihrer Eingaben (tests/produkt-test-backen.js).
   const { mitBibliothekenGemerkt, listenFuellenGemerkt } = require('./produkt-test-backen.js');
-  let html = mitBibliothekenGemerkt(fs.readFileSync(opts.htmlPfad || HTML_PATH, 'utf8'));
+  // Unter `npm test` dürfen sie aus der Ablage des Laufs kommen, die sein Start gebaut hat (tests/product-store.js).
+  let html = mitBibliothekenGemerkt(fs.readFileSync(opts.htmlPfad || HTML_PATH, 'utf8'), undefined, true);
   // Für den Fassungsvergleich (s. fassungsAbweichung oben): der Text, wie er auf der Platte liegt, vor jedem Backen.
   const geladenerPfad = opts.htmlPfad || HTML_PATH;
   const geladenerRohtext = html;
   // Die Ab-Werk-Listen stehen in der Quelldatei leer; geladen wird wie gebaut (tools/lib/ab-werk-listen.js). `opts.ohneAbWerkListen`: der ungefüllte Kern.
-  if (!opts.ohneAbWerkListen) html = listenFuellenGemerkt(html);
+  if (!opts.ohneAbWerkListen) html = listenFuellenGemerkt(html, undefined, true);
   // `opts.backen` (19.09.2026): auch bei umgelenktem KERN_HTML_PATH das Standard-Produkt backen. Für
   // Proben, die den Quelltext MUTIEREN (Rot-Beweis an einer Kopie) und danach ein volles Produkt
   // brauchen — ohne diese Angabe meint KERN_HTML_PATH „genau diesen Text", also das nackte Gerüst.

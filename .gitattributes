@@ -1,0 +1,4 @@
+# The core is joined from its source files byte for byte: git changes no line endings here.
+core-source/** -text
+vivodepot.html -text
+vivodepot-lesen.html -text

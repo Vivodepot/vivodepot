@@ -52,7 +52,7 @@ konformitaet:
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat] selbst Eingetragenes bleibt: der Notfallkontakt geht mit, auch wenn er in der Liste privat ist"
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat] Bevollmächtigte: die private Person steht nur mit ihrer Rolle da, Zahl und Reihenfolge bleiben"
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat·Fach] ein enges Fach öffnet die volle Personenliste nur ohne privaten Kontakt, sonst eine eigene ohne ihn"
-      - tests/fach-eigene-listen.test.js "[Fach·Eigene Listen·Klasse] jeder enge Baustein: das Fach trägt genau die drei Listen der Datei für den Kreis"
+      - tests/fach-eigene-listen.test.js "[Fach·Eigene Listen·Klasse] jeder enge Baustein: das Fach trägt genau die Listen der Datei für den Kreis"
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat·Doppelrolle] Notfallkontakt und bevollmächtigt: der Kontakt geht mit, die Vollmacht nennt ihn nirgends"
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat·Verweis] eine nachgezogene Bankvollmacht bringt keine private Person mit"
       - tests/empfaenger-privater-kontakt.test.js "[Kreis·Privat·Anzeige] der Kasten „Nicht mitgeschickt“ nennt der Inhaberin die zurückgehaltenen Kontakte, der weite Kreis nicht"

@@ -168,7 +168,7 @@ aussage:  Ohne bekannten Stand steht der Hinweis als Zustand mit Knopf im Blatt 
 zustand:  geprüft
 herkunft: rot-bewiesen (Kern-Kopie mit der früheren Meldung fällt durch)
 pruefung: tests/meldungen-zustand-naechster-schritt.test.js#[Meldungen·1] nach dem Anlegen erscheint keine Meldung, die einen veralteten Stand behauptet
-pruefung: tests/meldungen-zustand-naechster-schritt.test.js#[Meldungen·2] das ⓘ öffnet den Zustand mit dem nächsten Schritt
+pruefung: tests/meldungen-zustand-naechster-schritt.test.js#[Meldungen·2] die rote Speicheranzeige öffnet den Zustand mit dem nächsten Schritt
 ```
 
 ```konformitaet
@@ -178,6 +178,31 @@ herkunft: rot-bewiesen (Kern-Kopie ohne die Zeile fällt durch)
 pruefung: tests/meldungen-zustand-naechster-schritt.test.js#[Meldungen·2b] Übersicht: im leeren Depot keine Zeile
 pruefung: tests/meldungen-zustand-naechster-schritt.test.js#[Meldungen·2b] angelegt mit Namen: die Zeile steht gleich nach dem Anlegen
 ```
+
+## Nachtrag 27.12.2026: Eine Eingabe während des Schreibens gehört nicht zur Datei
+
+Eine Datei enthält, was beim Zusammenstellen im Depot stand. Wer danach und vor dem Ende des Schreibens etwas einträgt, findet es nicht in der Datei.
+Der Kern setzte die Zahl der ungespeicherten Änderungen trotzdem auf null, nannte die Datei aktuell und warnte beim Schließen nicht.
+
+- Ein Zähler steigt mit jeder Änderung und geht nie zurück. Jeder Schreibweg merkt sich seinen Stand vor dem ersten Warten. Was danach dazukam, bleibt ungespeichert.
+- Das gilt für Datei, Speicher auf dem Gerät, Passwortwechsel und weitere Depots, dort vom Versiegeln an. Bei einem Download gilt das Ja der Person für das, was im Download stand.
+- `aenderungenDanach` nennt nach dem Schreiben die Zahl der Änderungen, die nicht in der Datei stehen.
+- Bleibt etwas offen, schreibt das automatische Schreiben es nach. Auf dem Stick bleibt die Kopie im Browser, und das Depot schließt nicht.
+- Die eigene Datei eines weiteren Depots gilt nur für den Umschlag als aktuell, der geschrieben wurde.
+
+```konformitaet
+aussage:  Eine Änderung, die während des Schreibens eingetragen wird, bleibt ungespeichert, die Anwendung warnt beim Schließen, und das nächste automatische Schreiben nimmt sie mit.
+zustand:  geprüft
+herkunft: rot-bewiesen ([File·Rot-Beweis] fährt jeden Fall an einer Kern-Kopie ohne den Zähler)
+pruefung: tests/change-while-file-is-written.test.js#[File·Change while writing] the change stays unsaved, closing warns, and the next automatic write takes it along
+pruefung: tests/change-while-file-is-written.test.js#[File·Class] every place that calls the depot saved names the changes that were written
+```
+
+## Nachtrag 28.12.2026: Der Zustand steht im Blatt der roten Speicheranzeige
+
+Neben der roten Speicheranzeige steht kein Info-Zeichen mehr; im roten Zustand gibt es ein Zeichen, das Warndreieck. Das Blatt aus dem Nachtrag
+vom 12.11.2026 öffnet die Anzeige selbst, am Warndreieck oder am Text. Inhalt und Knopf bleiben: „Sicherungskopie: noch keine“, der Satz,
+„Sicherungskopie erstellen“. Die Bedingung bleibt dieselbe.
 
 ---
 

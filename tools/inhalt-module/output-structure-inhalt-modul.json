@@ -1,0 +1,39 @@
+{
+  "modulTyp": "inhalt",
+  "inhalt": "output-structure",
+  "moduleVersion": 1,
+  "herkunft": "iso-14289-1-iso-32000-1",
+  "eintraege": {
+    "headings": [
+      "H1",
+      "H2",
+      "H3",
+      "H4",
+      "H5",
+      "H6"
+    ],
+    "blocks": {
+      "root": "Document",
+      "group": "Sect",
+      "paragraph": "P",
+      "list": "L",
+      "item": "LI",
+      "itemSign": "Lbl",
+      "itemText": "LBody",
+      "table": "Table",
+      "row": "TR",
+      "head": "TH",
+      "cell": "TD",
+      "image": "Figure",
+      "part": "Span"
+    },
+    "alternatives": {
+      "code": "anlassFertigQr",
+      "boxes": {
+        "empty": "herausgabeNichtDabei",
+        "check": "zusAufgenommen",
+        "cross": "zusAufgenommen"
+      }
+    }
+  }
+}

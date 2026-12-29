@@ -382,3 +382,23 @@ test('[Faktenbasis·Suite] als Bibliothek gerufen startet erzeugeFaktenbasis() k
     if (vorher) require.cache[pfad] = vorher; else delete require.cache[pfad];
   }
 });
+
+/* ERZEUGUNGSDATUM IN ORTSZEIT (22.12.2026): der Erzeuger schrieb den UTC-Tag. Ein Zugkopf, der um 00:01 Ortszeit erzeugt wurde, trug
+   den Vortag, und eine Stunde später wich dieselbe Datei am Gruppenende ab. */
+test('[Faktenbasis·Ortszeit] kurz nach Mitternacht Ortszeit steht der neue Tag in der Datei, nicht der UTC-Tag', (t) => {
+  const F = require('../tools/faktenbasis-erzeugen.js');
+  const zone = process.env.TZ;
+  const jetzt = new Date('2026-12-21T23:01:00Z');
+  process.env.TZ = 'Europe/Berlin';
+  t.mock.timers.enable({ apis: ['Date'], now: jetzt });
+  try {
+    assert.equal(Date.now(), jetzt.getTime(), 'Vorbedingung: die Uhr steht auf dem festen Zeitpunkt');
+    assert.match(jetzt.toISOString(), /^2026-12-21T/, 'Vorbedingung: in UTC ist noch der Vortag');
+    const f = F.erzeugeFaktenbasis();
+    assert.equal(f.erzeugtAm, '2026-12-22');
+    assert.match(F.formatiereMarkdown(f), /\*\*Erzeugt am:\*\* 2026-12-22 /);
+  } finally {
+    t.mock.timers.reset();
+    if (zone === undefined) delete process.env.TZ; else process.env.TZ = zone;
+  }
+});

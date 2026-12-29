@@ -8,15 +8,15 @@
       "grund": "Unterzeile der Kern-Seitenleiste"
     },
     "hinweis-beispiel": {
-      "anzahl": 698,
+      "anzahl": 696,
       "grund": "Hinweis und Beispiel gehören zur Eingabemaske; die Lese-App zeigt sie nie"
     },
     "unterfeld-beschriftung": {
-      "anzahl": 122,
+      "anzahl": 143,
       "grund": "Beschriftung eines sensiblen Listen-Unterfelds (selbst oder über sein Trägerfeld); die Lese-App zeigt den Wert nie, also auch nicht seine Beschriftung. Alle übrigen Unterfelder tragen ihre Beschriftung seit 05.10.2026"
     },
     "feldgruppen": {
-      "anzahl": 63,
+      "anzahl": 52,
       "grund": "Feldgruppen und Vorschlagslisten des Kerns (Eingabe)"
     },
     "feld-nur-im-kern": {
@@ -24,7 +24,7 @@
       "grund": "Feld oder Sektion, die die Lese-App nicht führt"
     },
     "eingabe-zweitknopf": {
-      "anzahl": 131,
+      "anzahl": 132,
       "grund": "Zweitknopf „Weitere … hinzufügen“ unter einer Liste der Eingabemaske; die Lese-App hat keine Eingabe"
     },
     "label-durch-ausgabelabel": {
@@ -40,7 +40,7 @@
       "grund": "Beschriftung der Eingabemaske des Menschen-Registers"
     },
     "assistenten": {
-      "anzahl": 284,
+      "anzahl": 280,
       "grund": "Assistenten des Kerns; die Lese-App hat keine Eingabe"
     },
     "suche-alltag": {
@@ -64,7 +64,7 @@
       "grund": "Textart eines Logikmoduls, die die Lese-App nie liest (Einleitung, Unterschrift-Hinweis, Fußtext, Toolbar-Hinweis)"
     },
     "hilfe-themen": {
-      "anzahl": 102,
+      "anzahl": 108,
       "grund": "Hilfe-Themen des Kerns (Hilfe-Overlay, U2-ADR-425); die Lese-App führt für die Empfängerin eine eigene kurze Hilfe aus strings: und zeigt diese Themen nie"
     },
     "waehrung-anzeige": {
@@ -72,7 +72,7 @@
       "grund": "Anzeigenamen der Währungen (U2-ADR-480): heute zeigt kein Betrag eine Währung, auch die Lese-App nicht; sinkt auf 0, sobald ein Betrag seine Währung zeigt"
     },
     "sub-kontext": {
-      "anzahl": 23,
+      "anzahl": 11,
       "grund": "Einführung im Sub-Depot (Befund SUBKONTEXT-ANREDE); die Lese-App öffnet kein Sub-Depot"
     },
     "allergie-code-anzeige": {

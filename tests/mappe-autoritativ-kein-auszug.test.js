@@ -100,6 +100,8 @@ const LESER_GEMESSEN = Object.freeze({
   // 13.12.2026 (Wagen IPS 111, Einzelwort der Abstimmung): liest `.sensibel` an autoritativen, IG-geprüften Einträgen und lässt ein
   // sensibles Original ohne Opt-in aus der IPS weg; strenger als der Altbestand (sensibel:false geht wie bisher).
   _releasedOriginals: 'nimmt ein sensibles Original nur mit Opt-in in die IPS, engt ein, gibt nichts zusätzlich heraus',
+  // 27.12.2026: `.sensibel` steht dort am Dokument-Datensatz, nicht an der Datei; von den Dateien liest die Funktion nur die Kennung.
+  _withoutDocumentsOfEmptiedParts: 'kürzt Dokument-Datensätze am Ausgang des engen Zuschnitts, behält ihre eigene Markierung, wertet die der Datei nicht aus, gibt nichts zusätzlich heraus',
   dokumentHinzufuegenSpeichern: 'schreibt das Flag aus der Eingabe der Person an den neuen Eintrag, liest selbst keinen Mappe-Eintrag (scheitert der Datensatz, übergibt es an dokumenteVerwaisteAufnehmen, oben gemessen), gibt nichts heraus',
   _pdfMarkierungNachtragen: 'trägt die Markierung des Originals an der PDF daneben und ihrem Dokument-Datensatz nach (Altbestand), schreibt nur true, gibt nichts heraus',
 });

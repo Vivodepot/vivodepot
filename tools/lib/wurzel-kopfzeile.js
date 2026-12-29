@@ -31,6 +31,12 @@ function wurzelKopfzeileSetzen(text) {
   if (n !== 1) throw new Error('Wurzel-Kopfzeile: die Quellzeile steht ' + n + '-mal in ' + WURZEL_KOPFZEILE.datei + ', erwartet genau einmal');
   return text.replace(WURZEL_KOPFZEILE.quellzeile + '\n', wurzelKopfzeileOeffentlich(_fassungImKern(text)) + '\n');
 }
+/* Dieselbe Umschreibung in der Quelldatei, aus der die Wurzeldatei entsteht: `kern` ist die ganze Quellfassung, denn die Fassung steht
+   in einer anderen Quelldatei. null, wenn dieser Teil die Zeile nicht trägt. */
+function wurzelKopfzeileImTeil(teil, kern) {
+  return teil.split('\n').includes(WURZEL_KOPFZEILE.quellzeile)
+    ? teil.replace(WURZEL_KOPFZEILE.quellzeile + '\n', wurzelKopfzeileOeffentlich(_fassungImKern(kern)) + '\n') : null;
+}
 /* öffentlich → Quelle. Ohne öffentliche Zeile unverändert (der Normalfall: Quelle aus dem Kanon). */
 function wurzelKopfzeileZuruecksetzen(text) {
   return OEFFENTLICH_MUSTER.test(text) ? text.replace(OEFFENTLICH_MUSTER, WURZEL_KOPFZEILE.quellzeile) : text;
@@ -67,4 +73,4 @@ function wurzelIstOeffentlich(repo) {
   try { return OEFFENTLICH_MUSTER.test(_wurzelKopf(repo)); } catch (_) { return false; }
 }
 
-module.exports = { WURZEL_KOPFZEILE, KOPF_BYTES, wurzelKopfzeileOeffentlich, wurzelKopfzeileSetzen, wurzelKopfzeileZuruecksetzen, imOeffentlichenZuschnitt, IM_ZUSCHNITT_GRUND, wurzelIstOeffentlich };
+module.exports = { WURZEL_KOPFZEILE, KOPF_BYTES, wurzelKopfzeileOeffentlich, wurzelKopfzeileSetzen, wurzelKopfzeileImTeil, wurzelKopfzeileZuruecksetzen, imOeffentlichenZuschnitt, IM_ZUSCHNITT_GRUND, wurzelIstOeffentlich };

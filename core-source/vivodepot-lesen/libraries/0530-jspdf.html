@@ -1,0 +1,47 @@
+<!-- @vd-lib name="jspdf" version="4.2.1" license="MIT" spdx="MIT" purl="pkg:npm/jspdf@4.2.1"
+     sha256="6b0863aff1f684280850cf3da6c34a43cc220f200a268e9f8050aa770bec47df" status="inline"
+     jsPDF 4.2.1 (MIT, James Hall / yWorks) — §5.4 Export-Modul, inline & offline.
+     Dritter Skript-Block NACH der App — Krypto-Block (1.) und App-Block (2.) bleiben
+     die ersten beiden; die Testharness-Extraktion und der gepinnte Block-Hash bleiben unberührt.
+     Lizenz-Volltext: THIRD_PARTY_LICENSES, SBOM-Eintrag: vivodepot.sbom.cdx.json. -->
+<script>/* VD-BIBLIOTHEK jspdf sha256-2a6e2849becf9f71dde408e1d7980734dec040787fc3c8a27326bee2a2a23fc0 */</script>
+
+<!-- PDF-SCHRIFTEN-REGISTRIEREN-LESEN:BEGIN — generierter Bereich (tools/build-pdf-schrift-lesen.js); Quelle: vivodepot.html -->
+<!-- PDF-SCHRIFTEN-REGISTRIEREN (v896, U2-ADR-097-Nachtrag): Gerüst-Mechanik, KEINE Schriftbytes. Die PDF-Schriften kommen als TTF
+     (`pdf: true`) aus dem geprüften Erscheinungsbild (ERSCHEINUNGSBILD.schriften, Kopf-Skript) — bis v895 stand hier der vendorte
+     Inter-Block. Dieser Block ist die EINE benannte Ausnahme der Offline-Garantie (tests/konformitaet/offline-garantie.mjs): nur
+     hier ruft Code addFileToVFS/addFont, jedem addFont geht das addFileToVFS derselben Datei voraus — die Schrift liegt im VFS,
+     bevor jsPDF sie anfragt, loadFile (die XHR-Tür) wird nie erreicht. Vor dem Registrieren eine Formprüfung je Schrift: TTF-Anfang
+     und Größengrenze (ERSCHEINUNGSBILD_REGELN.schriftenMaxBytesJeSchnitt). Scheitert sie oder das Registrieren, bleibt die Schrift
+     unregistriert und in `window.__vdPdfSchriftAusfall` je Familie vermerkt; der Kern überspringt sie in der Rückfallkette. -->
+<script id="pdf-schriften-registrieren">
+(function (jsPDFAPI) {
+  var liste = (typeof ERSCHEINUNGSBILD !== 'undefined' && ERSCHEINUNGSBILD && ERSCHEINUNGSBILD.gueltig && ERSCHEINUNGSBILD.schriften) || [];
+  var grenze = (typeof ERSCHEINUNGSBILD_REGELN !== 'undefined' && ERSCHEINUNGSBILD_REGELN.schriftenMaxBytesJeSchnitt) || 0;
+  var schriften = [];
+  // Ein Ausfall gilt je Familie: fällt die Schrift eines Profils aus, bleibt die Ab-Werk-Inter (Rückfallkette im Kern).
+  var ausfall = function (familie) {
+    var a = window.__vdPdfSchriftAusfall;
+    if (a !== true) { a = (a && typeof a === 'object') ? a : {}; a[String(familie)] = true; window.__vdPdfSchriftAusfall = a; }
+  };
+  for (var i = 0; i < liste.length; i++) {
+    var s = liste[i];
+    if (!s || s.pdf !== true || typeof s.ttf !== 'string') continue;
+    // Formprüfung vor dem Registrieren: TTF-Anfang 00 01 00 00 = base64 „AAEAAA“ (exakt, base64 unterscheidet Groß und Klein) und
+    // die Größengrenze je Schnitt aus ERSCHEINUNGSBILD_REGELN (Bytes nach dem Dekodieren, aus der base64-Länge gerechnet).
+    var tauglich = /^AAEAAA/.test(s.ttf) && grenze > 0 && s.ttf.length / 4 * 3 <= grenze;
+    if (!tauglich) { ausfall(s.familie); continue; }
+    var art = s.stil === 'italic' ? 'italic' : (parseInt(String(s.gewicht), 10) >= 600 ? 'bold' : 'normal');
+    schriften.push({ datei: String(s.familie).replace(/[^A-Za-z0-9-]/g, '-') + '-' + art + '.ttf', familie: s.familie, art: art, ttf: s.ttf });
+  }
+  jsPDFAPI.events.push(['addFonts', function () {
+    for (var j = 0; j < schriften.length; j++) {
+      try {
+        this.addFileToVFS(schriften[j].datei, schriften[j].ttf);
+        this.addFont(schriften[j].datei, schriften[j].familie, schriften[j].art);
+      } catch (e) { ausfall(schriften[j].familie); }
+    }
+  }]);
+})(window.jspdf.jsPDF.API);
+</script>
+<!-- PDF-SCHRIFTEN-REGISTRIEREN-LESEN:END -->

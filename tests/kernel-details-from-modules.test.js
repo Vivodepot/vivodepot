@@ -45,7 +45,7 @@ const today = ladeKern({ zusatzBindungen: NAMES }).V.__zusatz;
 test('[Details] quotation marks: a language without an entry takes the general pair, a new language needs only the module', () => {
   assert.deepEqual([...today.anfuehrungszeichen('de')], ['„', '“']);
   assert.deepEqual([...today.anfuehrungszeichen('en')], ['“', '”']);
-  assert.equal(today.inQuotes('Wert'), '„Wert"', 'the line of a comparison reads as before');
+  assert.equal(today.inQuotes('Wert'), '„Wert“', 'the line of a comparison closes with the typographic mark');
   const other = withContent('sprach-rahmen', (e) => { e.anfuehrungszeichen.pl = '«…»'; delete e.anfuehrungszeichen.default; delete e.quotedInLine; });
   assert.deepEqual([...other.anfuehrungszeichen('pl')], ['«', '»']);
   assert.deepEqual([...other.anfuehrungszeichen('en')], ['"', '"'], 'nothing named: the neutral sign');

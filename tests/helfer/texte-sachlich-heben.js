@@ -34,7 +34,10 @@ function hebeWert(wert, sprache) {
    Attributwert dasteht (zwischen > und <, oder zwischen " und "), sonst bleibt er rot. */
 function hebeHtml(html, sprache) {
   let h = String(html);
-  for (const [alt, neu] of paare(sprache)) {
+  /* Ein gerendertes HTML trägt den Namen der Marke, das Paar den Platzhalter: beide Formen werden gehoben, sonst nichts. */
+  const mitMarke = (s) => s.split('{marke}').join('Vivodepot');
+  const alle = paare(sprache).flatMap(([a, n]) => (a.includes('{marke}') || n.includes('{marke}') ? [[a, n], [mitMarke(a), mitMarke(n)]] : [[a, n]]));
+  for (const [alt, neu] of alle) {
     for (const form of [alt, esc(alt)]) {
       for (const [vor, nach] of [['>', '<'], ['"', '"'], ['„', '“'], ['„', '"'], ['>', ':<'], ['>', '?<'], ['>', ' <span class="quelle-tag">']]) {
         const a = vor + form + nach;

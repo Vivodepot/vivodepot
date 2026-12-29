@@ -26,7 +26,7 @@
   <!-- KEIN frame-ancestors (14.12.2026): gilt nur als HTTP-Kopf, s. denselben Vermerk im Kern
        (vivodepot.html, an derselben CSP-Zeile) und tests/d43-etappe6-csp.test.js. -->
   <meta http-equiv="Content-Security-Policy"
-        content="default-src 'none'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-LAu7nZn2HONrT2wbrCy10gsxp5rPvQW0ATfKdDCwNp0=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-vBizcVolO6jmSaEkPIknuvLeloxxhAxqS98It/Fjt/0=' 'sha256-Iy1TvNkP+dPTzLaFww666aTFysbXnAPDriAmWxZnCdU=' 'sha256-Rk7hTFkVibtO37iexbjWXBGftotXvyqjcYQVJZ2iTKU=' 'sha256-mfuDE3hRKsuJn0U2qwfdwBfegsbJZGBQqUFd+N1wQgs=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-qcz+P1l432ezdhoVOR4/AAFJ2wuO4/ipeC1KBUihLA0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types default">
+        content="default-src 'none'; script-src 'sha256-h97DbOc4HckztXtttHiGLUp8Rl5T2mE0yMUcHUNw3VY=' 'sha256-LAu7nZn2HONrT2wbrCy10gsxp5rPvQW0ATfKdDCwNp0=' 'sha256-NrnYGqW98bVaNv578MlwDJFzPnoPL/IJQiGRN2RVkFo=' 'sha256-vBizcVolO6jmSaEkPIknuvLeloxxhAxqS98It/Fjt/0=' 'sha256-Iy1TvNkP+dPTzLaFww666aTFysbXnAPDriAmWxZnCdU=' 'sha256-l+XBx7hdhk2NhNjD201fAigc4KdCoCnRyCfxt24UOqQ=' 'sha256-mfuDE3hRKsuJn0U2qwfdwBfegsbJZGBQqUFd+N1wQgs=' 'sha256-fHMPWuFrETtFgwS3SLv0xAHsZ/aFPDC2hFUCG8aXGQs=' 'sha256-qcz+P1l432ezdhoVOR4/AAFJ2wuO4/ipeC1KBUihLA0='; style-src 'unsafe-inline'; img-src 'self' data: blob:; media-src 'self' blob:; font-src 'self'; connect-src 'none'; form-action 'none'; base-uri 'none'; require-trusted-types-for 'script'; trusted-types default">
 <script id="vertrauensregel">
 (function vertrauensregelEinrichten() {
   if (!window.trustedTypes || typeof window.trustedTypes.createPolicy !== 'function') return;
@@ -1409,13 +1409,32 @@ function _anbieterNameAusKette(r) {
   const a = r && r.anbieter;
   return (a && (a.name || a.anbieterName)) || null;
 }
+/* Does the signed template name this field as the depot shows it: name, form, answers, columns, link, section and area? `feldIds` is written by the file
+   about itself and the definition is not signed, so only this comparison lets a field carry the mark (finding LESE-APP-MARKE-SIGNIERT-FALSCH,
+   27.12.2026). A protection that the app added is no difference. Test: tests/lese-app-marke-nur-fuer-signiertes.test.js. */
+function _signedFieldAgrees(signed, def) {
+  const names = typeof signed.feldname === 'string' ? [signed.feldname] : Object.values(signed.feldname || {}), yesNo = signed.feldtyp === 'jaNein';
+  if (!names.includes(def.label) || (yesNo ? 'auswahl' : String(signed.feldtyp || 'text')) !== def.typ) return false;
+  const answers = (signed.codeWerte || []).map((c) => [String(c.code), String(c.anzeige != null ? c.anzeige : c.code)]);
+  if (!yesNo && Array.isArray(def.optionen) && _kanonischJSON(def.optionen.map((o) => [o.wert, o.label])) !== _kanonischJSON(answers)) return false;
+  const columns = signed.unterFelder || [], held = def.unterFelder || [];
+  return String(signed.ziel || '').trim() === String(def.ziel || '') && columns.length === held.length && columns.every((c, i) => _signedFieldAgrees(c, held[i]));
+}
+function _definitionIsSigned(template, def) {
+  try {
+    return template.felder.some((f) => _signedFieldAgrees(f, def) && (def.abschnitt == null || def.abschnitt === String(f.gruppe || def.label))
+      && (!SEKTOR_BY_ID[f.bereich] || f.bereich === def.sektorId));
+  } catch (_) { return false; }
+}
+const _NOT_COVERED = Object.freeze({ zustand: 'nicht-pruefbar', grund: 'nicht-signiert', anbieter: null });
 async function vorlagenPruefstandBerechnen(depot, opts) {
   const karte = Object.create(null);
+  const definitions = (depot && Array.isArray(depot.feldDefinitionen)) ? depot.feldDefinitionen : [];
   const eintraege = (depot && Array.isArray(depot.importierteVorlagen)) ? depot.importierteVorlagen : [];
   for (const v of eintraege) {
     if (!v || typeof v !== 'object') continue;
     const felder = Array.isArray(v.feldIds) ? v.feldIds : [];
-    let stand;
+    let stand, template = null;
     if (!v.beleg || !v.beleg.providerCredentialJws || !v.beleg.templateJws) {
       stand = { zustand: 'nicht-pruefbar', grund: 'kein-beleg', anbieter: null };
     } else {
@@ -1423,12 +1442,17 @@ async function vorlagenPruefstandBerechnen(depot, opts) {
       try { r = await verifiziereTemplateKette(v.beleg.providerCredentialJws, v.beleg.templateJws, opts); }
       catch (e) { r = { gueltig: false, grund: 'pruef-fehler:' + (e && e.message) }; }
       const anbieter = _anbieterNameAusKette(r);
+      if (r && (r.gueltig || r.templateOk)) template = r.nutzlast || {};
       if (r && r.gueltig) stand = { zustand: 'gueltig', anbieter: anbieter, bis: r.certAblauf || null };
       else if (r && r.widerrufen) stand = { zustand: 'widerrufen', anbieter: anbieter };
       else if (r && r.abgelaufen && r.templateOk) stand = { zustand: 'abgelaufen', anbieter: anbieter, bis: r.certAblauf || null };
       else stand = { zustand: 'ungueltig', anbieter: anbieter, grund: (r && r.grund) || null };
     }
-    for (const fid of felder) karte[fid] = stand;
+    for (const fid of felder) {
+      const covered = !template || definitions.every((d) => !d || d.feldId !== fid || _definitionIsSigned(template, d));
+      if (covered) karte[fid] = stand;
+      else if (!karte[fid]) karte[fid] = _NOT_COVERED;
+    }
     if (v.id) karte['vorlage:' + v.id] = stand;
   }
   return karte;
@@ -1459,9 +1483,12 @@ async function logikModulPruefstandBerechnen(depot, opts) {
       try { r = await verifiziereTemplateKette(m.beleg.providerCredentialJws, m.beleg.modulSignaturJws, opts); }
       catch (e) { r = { gueltig: false, grund: 'pruef-fehler:' + (e && e.message) }; }
       const anbieter = _anbieterNameAusKette(r);
-      if (r && r.gueltig) stand = { zustand: 'gueltig', anbieter: anbieter, bis: r.certAblauf || null };
+      // The signature covers one content. `content` keeps it, so that no other entry with the same identifier shows this mark.
+      const content = r && (r.gueltig || r.templateOk) ? _modulFingerabdruck(r.nutzlast) : null;
+      if (content && content !== _modulFingerabdruck(m)) stand = _NOT_COVERED;
+      else if (r && r.gueltig) stand = { zustand: 'gueltig', anbieter: anbieter, bis: r.certAblauf || null, content };
       else if (r && r.widerrufen) stand = { zustand: 'widerrufen', anbieter: anbieter };
-      else if (r && r.abgelaufen && r.templateOk) stand = { zustand: 'abgelaufen', anbieter: anbieter, bis: r.certAblauf || null };
+      else if (r && r.abgelaufen && r.templateOk) stand = { zustand: 'abgelaufen', anbieter: anbieter, bis: r.certAblauf || null, content };
       else stand = { zustand: 'ungueltig', anbieter: anbieter, grund: (r && r.grund) || null };
     }
     karte[m.id] = stand;
@@ -5321,7 +5348,7 @@ function _proIdentitaetUebernehmen(ziel) {
   } catch (_) { /* eine Übernahme darf das Öffnen nie brechen */ }
   return ziel;
 }
-function _bereicheVerwaisteRetten(ziel) {
+function _bereicheVerwaisteRetten(ziel, keep) {
   try {
     if (!ziel || typeof ziel !== 'object') return ziel;
     const index = (typeof SEKTOR_BY_ID === 'object' && SEKTOR_BY_ID) ? SEKTOR_BY_ID : null;
@@ -5384,9 +5411,15 @@ function _bereicheVerwaisteRetten(ziel) {
       const inhalt = ziel.sektoren[id];
       if (!hatWert(inhalt)) { delete ziel.sektoren[id]; continue; }   // leere Hülle: nichts zu retten
       const bisher = ziel.bereicheVerwaist[id];
-      ziel.bereicheVerwaist[id] = (bisher && typeof bisher === 'object')
-        ? Object.assign({}, inhalt, bisher)          // ein früher Geretteter behält Vorrang
-        : inhalt;
+      /* GERETTETE-ANGABE-VERDRAENGT-NEUERE (27.12.2026, HIGH): the entry kept earlier won here, and what the person entered later was gone (U2-ADR-168: nothing
+         entered is lost). The later one stands here now, a different earlier one goes to the note, with the name of its field. Test: tests/kept-entry-and-later-entry.test.js. */
+      const former = (bisher && typeof bisher === 'object') ? bisher : {}, names = Object(Object((ziel.bereicheVerwaistIdentitaet || {})[id]).felder);
+      const later = Object.fromEntries(Object.entries(inhalt).filter(([key]) => !(key in former) || hatWert({ [key]: inhalt[key] })));
+      for (const key of Object.keys(former)) {
+        if (!(key in later) || !hatWert({ [key]: former[key] }) || JSON.stringify(later[key]) === JSON.stringify(former[key])) continue;
+        if (keep) keep(ziel, names[key] || id, former[key]);   // the reader passes none, it writes nothing down
+      }
+      ziel.bereicheVerwaist[id] = Object.assign({}, former, later);
       delete ziel.sektoren[id];
       // Letzter bekannter Name/Icon, falls vorhanden — Bestandsdepots, die diesen Bereich schon
       // vor U2-ADR-187 verloren haben, tragen hier nichts nach; das ist der ehrlich benannte,
@@ -5447,7 +5480,7 @@ function _bereicheVerwaisteRetten(ziel) {
       else delete ziel.bereicheVerwaist[id];
       // Der Slot räumt sich mit — `_sektorIndexNeuBauen` schreibt für einen wieder bekannten,
       // angedockten Bereich ohnehin sofort einen frischen `bereichsIdentitaeten`-Eintrag.
-      if (ziel.bereicheVerwaistIdentitaet) delete ziel.bereicheVerwaistIdentitaet[id];
+      if (ziel.bereicheVerwaistIdentitaet && !ziel.bereicheVerwaist[id]) delete ziel.bereicheVerwaistIdentitaet[id];   // what is left keeps its names
     }
   } catch (e) { /* defensiv: eine Rettung darf das Laden nie brechen */ }
   return ziel;
@@ -8807,8 +8840,8 @@ const HERKUNFTSORT_ADRESSEN = null;
 const HERKUNFT_LINK = HERKUNFTSORT_ADRESSEN ? HERKUNFTSORT_ADRESSEN.impressum : '';
 const DATENSCHUTZ_LINK = HERKUNFTSORT_ADRESSEN ? Object.freeze(HERKUNFTSORT_ADRESSEN.datenschutz) : null;
 /* LESE-FASSUNG:BEGIN — generierter Bereich (tools/lese-fassung-schreiben.js); Quelle: vivodepot.html BUILD_VERSION, SCHALEN_STAND, BUILD_DATUM */
-const LESE_FASSUNG = Object.freeze({ name: "v1.0.1118", datum: "2026-12-27" });
-const SCHALEN_STAND = "v1118";
+const LESE_FASSUNG = Object.freeze({ name: "v1.0.1121", datum: "2026-12-29" });
+const SCHALEN_STAND = "v1121";
 /* LESE-FASSUNG:END */
 function herkunftsortHTML() {
   const datenschutz = DATENSCHUTZ_LINK && (DATENSCHUTZ_LINK[textsatzSpracheAktiv()] || DATENSCHUTZ_LINK[_textsatzSpracheEingebaut()]);
@@ -9699,10 +9732,8 @@ async function vorlagenStandRechnen(neuZeichnen) {
   return _vorlagenStand;
 }
 
-/* Die Marke zu einer Feldgruppe. Alle Felder eines Abschnitts stammen aus derselben
-   Vorlage — geprüft wird darum am ersten, der überhaupt einen Stand hat. Findet sich
-   keiner, steht dort NICHTS: ein Feld ohne jeden Vorlagen-Bezug ist keine unbelegte
-   Vorlage, sondern gar keine. */
+/* The mark of one group of fields that share one state (_templateGroupsByMark). A field without any state has NO mark: it is not an unproven template,
+   it is none. */
 function vorlagenMarkeHTML(felder) {
   if (!_vorlagenStand) return '';                     // noch nicht gerechnet → keine Marke
   let stand = null;
@@ -9730,6 +9761,15 @@ function vorlagenMarkeHTML(felder) {
     text = STRINGS.vorlageNichtPruefbar;
   }
   return '<p class="vorlage-marke vorlage-marke--' + klasse + '">' + escapeHTML(text) + '</p>';
+}
+
+/* The sections of templates, one per title and mark: two templates may use the same title, and the mark of one says nothing about the other. */
+function _templateGroupsByMark(sektorId) {
+  return _tplAbschnitte(sektorId).flatMap((g) => {
+    const marks = new Map();
+    for (const d of g.felder) { const m = vorlagenMarkeHTML([d]); marks.set(m, (marks.get(m) || []).concat(d)); }
+    return [...marks.values()].map((felder) => ({ label: g.label, felder }));
+  });
 }
 
 /* ── C1 (06.09.2026) — derselbe Cache-Mechanismus, für logikModule ─────────────────────────
@@ -9762,8 +9802,9 @@ async function logikModulStandRechnen(neuZeichnen) {
    „zwei Klassen von Lesern") — dieselbe Trennung wie im Kern (`_modulOderVorlage`). */
 function logikModulMarkeHTML(rohEintrag) {
   if (!_logikModulStand || !rohEintrag || !rohEintrag.id) return '';
-  const stand = _logikModulStand[rohEintrag.id];
+  let stand = _logikModulStand[rohEintrag.id];
   if (!stand) return '';
+  if (stand.content && stand.content !== _modulFingerabdruck(rohEintrag)) stand = _NOT_COVERED;
   const name = stand.anbieter ? String(stand.anbieter) : '';
   let text, klasse;
   if (stand.zustand === 'gueltig') {
@@ -10125,7 +10166,14 @@ function _datenPrimitivLesenLesen(def, zurueck) {
     case 'personenNamen': {
       if (_feldZurueckgehaltenLesen(def.sektor, def.feld)) { melden(_feldWertNachTorLesen(def.sektor, def.feld)); return []; }
       const liste = eintraege();
-      if (def.unterfeld) return liste.map((e) => e && e[def.unterfeld] && personName(e[def.unterfeld])).filter(Boolean);
+      // One column: its protection is asked in every row, as for every other type that reads a column (finding LESE-APP-PERSONENNAMEN-OHNE-UNTERFELD).
+      if (def.unterfeld) {
+        return liste.map((e) => {
+          if (!e || !e[def.unterfeld]) return null;
+          if (_unterfeldZurueckgehaltenLesen(def.sektor, def.feld, e, def.unterfeld)) { melden(e[def.unterfeld]); return null; }
+          return personName(e[def.unterfeld]);
+        }).filter(Boolean);
+      }
       return _pvRefmNamenLesen(liste);
     }
     case 'listenfeldPersonenNamen': {
@@ -10488,7 +10536,7 @@ function sektorHTML(sektorId) {
   }
   // U2-ADR-037: eingewanderte Template-Felder read-only ans Bereich-Ende spiegeln (gleicher Look
   // wie Kern-Felder; Wert aus dem geteilten Slot daten[feldId]; leere + unbekannte Typen übersprungen).
-  for (const g of _tplAbschnitte(sektorId)) {
+  for (const g of _templateGroupsByMark(sektorId)) {
     /* A359 Bauweg 3: dieselbe Sensibel-Zurückhaltung wie oben für die Katalog-Felder —
        schema- ODER nutzer-sensibel, unbedingt, ohne Opt-in-Gegenstück. Ein angedocktes Feld
        hier zu zeigen, während das Kern-Feld daneben zurückgehalten wird, wäre eine
@@ -12347,6 +12395,16 @@ async function _empfaengerQrEntschluesseln(payloadB64, passwort) {
   return JSON.parse(new TextDecoder().decode(klartext));
 }
 
+/* The code opens with every spelling the file for recipients opens with: the six words with spaces, in capitals or with a space at the end, and the password
+   as typed (finding SECHS-WOERTER-QR-NUR-WIE-GETIPPT, 27.12.2026). Only a password that does not fit goes on to the next spelling. */
+async function _openRecipientQr(payloadB64, password) {
+  let last = _empfaengerJweFehler();
+  for (const spelling of _empfaengerPasswortFormenLesen(password)) {
+    try { return await _empfaengerQrEntschluesseln(payloadB64, spelling); }
+    catch (e) { if (!e || e.name !== 'OperationError') throw e; last = e; }
+  }
+  throw last;
+}
 function renderEmpfaengerQrPasswort(payloadB64) {
   geoeffneteDateiSetzen(null);   // U2-ADR-535 K4: ein Eingang ohne Datei hat keinen Datei-Weg
   const wrap = el('app');
@@ -12378,7 +12436,7 @@ function renderEmpfaengerQrPasswort(payloadB64) {
     const pw = el('pw-feld').value;       // nie loggen, nie in URL
     const f = el('pw-fehler');
     try {
-      const nutzlast = await _empfaengerQrEntschluesseln(payloadB64, pw);
+      const nutzlast = await _openRecipientQr(payloadB64, pw);
       if (typeof nutzlast.ablauf === 'number' && Date.now() > nutzlast.ablauf) {
         f.textContent = STRINGS.kreiseQrAbgelaufen; f.hidden = false; el('pw-feld').value = '';
         return;

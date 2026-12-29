@@ -134,7 +134,7 @@
      Gefunden hat ihn nicht die Aufmerksamkeit, sondern die neue Breite: bei
      390 px hat die Leiste 0×0, sichtbar wird sie erst ab 761 px, und dort hatte
      nie jemand gemessen. Nachts dunkelt der Schleier, wie in der Sidebar. */
-  html.dark-mode .a11y-btn { background: var(--schleier-a11y-nacht); }
+  html.dark-mode .a11y-btn:not([aria-pressed="true"]) { background: var(--schleier-a11y-nacht); }   /* gedrückt gilt das helle Feld mit grünem Zeichen, s. .a11y-btn[aria-pressed="true"] */
   /* Spar-Erinnerung im Nachtmodus: salbei-mid wäre auf dem dunklen Streifen zu dunkel (unter AA).
      Text aufs helle Schild-Grün heben — gleicher Ton wie btn-sek/Überschriften, klar lesbar. */
   html.dark-mode .vorschau-banner, html.dark-mode .vorschau-banner-text,
@@ -472,6 +472,11 @@
   .btn, .vd-knopf--haupt { display: inline-flex; align-items: center; gap: var(--space-2); }
   /* GESTALTUNG-ELEMENT:knopf-haupt — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
   .btn, .vd-knopf--haupt, .vd-knopf--neben { background: var(--salbei-dunkel); color: var(--auf-akzent); border: 1px solid var(--salbei-dunkel); border-radius: var(--radius-5); padding: var(--abstand-1-5) var(--abstand-3); font-size: var(--fs-role-text); min-height: var(--treffer-knopf); font-weight: var(--fw-medium); }
+  /* Nacht und hoher Kontrast zugleich: der Knopf hebt sich über seinen Rand ab (die Akzentfläche liegt dort bei 2,6:1). :where, damit jede Knopfart ihren eigenen Rand behält. */
+  :where(html.high-contrast.dark-mode) :is(.btn, .vd-knopf--haupt) { border-color: var(--salbei-mid); }
+  /* Nacht und hoher Kontrast zugleich: Ränder der Kopfzeile stehen in Weiß auf dem Grün, Karten tragen die helle Linie statt Schwarz (1,2:1). */
+  html.high-contrast.dark-mode .topbar :is(.a11y-btn, .btn) { border-color: var(--auf-akzent); }
+  html.high-contrast.dark-mode #app :is(.feldgruppen-karte, .situation-block) { border-color: var(--line); }
   .btn:hover { background: var(--btn-hover); }   /* Kontrast-Klasse: war --salbei-mid, heller als die Ruhefläche, Schrift 3,15:1 */
   /* GESTALTUNG-ELEMENT:knopf-neben — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
   :is(.btn-sek, .btn[data-doku-neu-add]), .vd-knopf--neben { background: var(--white); color: var(--ink); border: 1px solid var(--line); }
@@ -1074,6 +1079,11 @@
   .farb-kreis[aria-checked="true"] { border-color: var(--ink); box-shadow: 0 0 0 2px var(--white), 0 0 0 4px var(--ink); }
   /* Nacht × Vollmacht: heller Schiefer für den Umriss-Knopf (sonst zu dunkel). */
   html.dark-mode #app.modus-vollmacht .content .btn-sek { color: var(--vm-akzent-stark); border-color: var(--vm-akzent-stark); }
+  /* Nacht und hoher Kontrast zugleich: Akzentschrift der Vollmacht in der Schriftfarbe, denn das Akzentgrün liegt auf der dunklen Fläche bei 2,6:1. */
+  html.high-contrast.dark-mode #app.modus-vollmacht :is(.nav-item.aktiv, .bt-tab.aktiv, .content .btn-sek, .content .wizard-zeile-frage, .content .wizard-fortschritt-text,
+    .bereich-kopf h1, .bereich-kopf h2, .sektion-titel, .deckblatt-name, .feld-label, .sektor-intro, .sektion-hint, .feld-hint, .vollmacht-banner .btn),
+  html.high-contrast.dark-mode .btn-vertretung { color: var(--ink); }
+  html.high-contrast.dark-mode .btn-vertretung, html.high-contrast.dark-mode #app.modus-vollmacht :is(.content .btn-sek, .vollmacht-banner .btn) { border-color: var(--line); }
 
   /* Rand nach dem Dummy (Entscheidung 25.11.2026, Bildblatt A 14): 24 oben, 32 seitlich, 40 unten; schmal bleiben es 16 px rundum. */
   .content { background: var(--cream); overflow-y: auto; padding: var(--abstand-5) var(--abstand-6) var(--abstand-7); }
@@ -1307,6 +1317,7 @@
     .uebergabe-tabelle .uebergabe-ansehen { text-align: left; padding-top: var(--abstand-2); }
   }
   .uebergabe-detail { margin: 0 0 var(--abstand-4); }
+  .uebergabe-eintrag-aktionen { display: flex; flex-wrap: wrap; gap: var(--abstand-2); }
   /* D49 (17.11.2026): die Angaben eines Dokuments in seiner Vorschau, Bezeichnung links, Wert rechts. */
   .mappe-detail-angaben { margin: 0 0 var(--abstand-3); }
   .mappe-detail-felder { display: grid; grid-template-columns: max-content 1fr; gap: var(--abstand-1) var(--abstand-3); margin: 0; }
@@ -1338,10 +1349,6 @@
   .mappe-mehrere-angaben { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: var(--space-2); }
   .mappe-mehrere-name { margin: 0; font-size: var(--fs-role-hilfe); color: var(--ink2); overflow-wrap: anywhere; }
   .mappe-mehrere-wahl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-4); }
-  /* gegen `.modal label` (block) und `.modal input` (volle Breite, Polster, Abstand unten): das Kästchen steht klein neben „sensibel“,
-     Beschriftung und Bereich ohne Abstand darunter, die Lücke trägt das gap der Zeile. */
-  .modal .mappe-mehrere-wahl .mappe-sensibel-zeile { display: flex; margin: 0; }
-  .modal .mappe-mehrere-wahl .mappe-sensibel-zeile input { flex: none; margin: 0; padding: 0; min-height: 0; }
   .modal .mappe-mehrere-angaben .mappe-mehrere-besch, .modal .mappe-mehrere-angaben .mappe-mehrere-bereich { margin: 0; }
   .mappe-mehrere-abgewiesen { flex-direction: column; gap: var(--space-1); }
   .mappe-mehrere-abgewiesen .einst-hint { margin: 0; }
@@ -1475,11 +1482,17 @@
   .anlass-raster { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: var(--space-5); align-items: start; margin: 0 0 var(--space-5); }
   .anlass-teil-titel { margin-top: 0; }
   .anlass-aufgaben { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
-  .aufgabe { display: flex; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
+  /* Die Zeile bricht um, statt über den Rand zu laufen, wenn Titel, Stand und Knopf mit eigener Schrift nicht nebeneinander passen
+     (WCAG 1.4.10, BITV 11.7). Probe für diese Regeln: tests/e2e/kleine-ziele-und-textabstand.spec.js. */
+  .aufgabe { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-3); padding: var(--space-2) 0; }
+  .aufgabe > .btn-mini { margin-inline-start: auto; }
+  .aufgabe > .haken, .aufgabe > .aufgabe-titel { align-self: flex-start; }   /* Haken auf der ersten Titelzeile, auch wenn der Titel umbricht */
   .aufgabe + .aufgabe { border-top: 1px solid var(--line); }
   .aufgabe .haken { display: inline-flex; align-items: center; justify-content: center; width: 1.4em; height: 1.4em; border: 1px solid var(--line); border-radius: var(--radius-pill); color: var(--ink2); flex: none; }
   .aufgabe .haken.ja { background: var(--salbei-light); }
-  .aufgabe-titel { flex: 1 1 auto; font-weight: var(--fw-semibold); }
+  /* Haken und Titel bleiben in einer Zeile, der Titel bricht neben dem Haken um; nur Stand und Knopf gehen in die nächste Zeile
+     (Grundgröße 0, Mindestbreite höchstens der Rest neben dem Haken). */
+  .aufgabe-titel { flex: 1 1 0; font-weight: var(--fw-semibold); min-width: min(8em, calc(100% - 1.4em - var(--space-3))); overflow-wrap: anywhere; }
   .aufgabe-stand { font-size: var(--fs-role-hilfe); color: var(--ink2); }
   .anlass-herausgeben { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-3) var(--space-4); }
   .anlass-herausgeben dl { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: var(--space-1) var(--space-3); margin: 0 0 var(--space-3); }
@@ -1701,6 +1714,9 @@
   html.dark-mode .liste-eintrag-label, html.dark-mode .liste-eintrag-wert { font-weight: var(--fw-regular); }
   .btn-mini { font-size: var(--fs-role-hilfe); padding: var(--space-1) var(--space-2); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-knopf); color: var(--ink2); cursor: pointer; }
   .btn-mini:hover { background: var(--flaeche-hover); }
+  /* Ein kleiner Knopf schrumpft in einer Zeile nie unter seine Beschriftung: die Mindestbreite der Treffer-Regel ersetzt sonst die
+     Inhaltsbreite, und mit eigener Schrift lief „Eintragen“ aus dem Knopf (WCAG 1.4.10, BITV 11.7). */
+  .btn-mini { flex-shrink: 0; }
   /* Gerätetest v76 (F3): ein Knopf, der nichts tut, darf nicht bedienbar aussehen. Betrifft die
      ↑/↓-Ränder (erste/letzte Zeile); `.btn-mini` hatte bisher gar keinen Aus-Zustand.
      Keine Hintergrund-Reaktion beim Zeigen, gedämpfte Schrift, Zeiger sagt „geht nicht". */
@@ -1797,8 +1813,6 @@
      (sonst gewinnt display:flex), und die Vertraulich-Zeile steht für sich, das Kästchen neben dem Text. */
   .inline-neu[hidden] { display: none; }
   .inline-neu[data-anhang-ablage] { border-color: var(--salbei-mid); }
-  .inline-neu[data-anhang-ablage] .mappe-sensibel-zeile { display: flex; flex-basis: 100%; margin: 0; }   /* gegen `.modal label` */
-  .inline-neu[data-anhang-ablage] .mappe-sensibel-zeile input { flex: none; align-self: center; margin: 0; padding: 0; min-height: 0; height: 24px; }
   .inline-neu input[data-neu-name] { flex: 2 1 160px; min-width: 140px; }
   .inline-neu input:not([data-neu-name]) { flex: 0 1 auto; }
   .bereich-kopf .ico { color: var(--akzent); }
@@ -2196,6 +2210,8 @@
      eigenständiger, seltener aufgerufener Dialog ist, keine dichte Feldliste. */
   .modal select { min-height: 44px; margin-bottom: var(--space-4); }   /* Abstand nach unten wie .modal input */
   .modal input { width: 100%; padding: var(--space-3); border: var(--feld-rahmen-dialog); border-radius: var(--radius-feld); font-size: var(--fs-role-text); margin-bottom: var(--space-4); }
+  .modal p:has(> .export-uebersicht-zeile > input[type="checkbox"]) { margin: 0; }   /* den Abstand trägt die Zeile selbst */
+  .modal li:has(> .export-uebersicht-zeile > input[type="checkbox"]) { list-style: none; }   /* das Kästchen steht an der Stelle des Punkts */
   /* D48: Feld-Markierung bei Passwort-Mismatch — bestehendes Error-Token, keine neue Farbe. */
   .modal input.feld-fehler { border-color: var(--error); box-shadow: 0 0 0 2px color-mix(in srgb, var(--error) 28%, transparent); }
   /* D48: Inline-Mismatch-Meldung direkt unter dem zweiten Passwort-Feld (knapper, ohne den
@@ -2312,9 +2328,6 @@
   .info-knopf[aria-expanded="true"] { color: var(--ink); }
   html.dark-mode .info-knopf { color: var(--salbei-nacht); }
   html.dark-mode .info-knopf[aria-expanded="true"] { color: var(--white); }
-  /* Im Kopf (C16, Bedienmuster 27): das Info-Zeichen neben dem Speicherstatus steht auf der Fläche der Kopfzeile, in deren Schrift, ohne helle Füllung. */
-  .tb-save-info { color: var(--auf-akzent); }
-  .tb-save-info::before { background: none; }
   .infoblatt {
     margin: var(--space-2) 0 var(--space-3); padding: var(--space-3) var(--space-4); background: var(--white);
     border: 1px solid var(--line-feiner); border-radius: var(--radius-sm); box-shadow: var(--schatten-aufklapp);
@@ -2335,6 +2348,7 @@
      am Tag --white, in der Nacht --ink (beide gleich dem --auf-akzent außerhalb des Kopfs). */
   #tb-save-warn-blatt .btn { border: none; background: var(--salbei-dunkel); color: var(--white); }
   html.dark-mode #tb-save-warn-blatt .btn { color: var(--ink); }
+  html.dark-mode #tb-save-warn-blatt .btn-text { color: inherit; }   /* das Blatt ist nachts hell: die Schrift des Blatts, nicht das Nacht-Salbei */
   #tb-save-warn-blatt .btn:hover { background: var(--btn-hover); }
   html.dark-mode .infoblatt { background: var(--ink); color: var(--white); }
   /* Einstellungen-Dialog (Bruch B) */
@@ -2361,7 +2375,7 @@
      Flex-Element, und der Status schwebte je nach Titelbreite 57 bis 147 px vor dem Rand. Der Pfeil steht
      ausdrücklich in Spalte 3, damit er auch ohne Status (z. B. „Anbieter") am Rand bleibt.
      Wächter gegen die Klasse: tests/akkordeon-zeile.test.js. */
-  .einst-abschnitt > summary { list-style: none; cursor: pointer; display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--space-3); }
+  .einst-abschnitt > summary { list-style: none; cursor: pointer; min-height: var(--space-5); display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: var(--space-3); }
   .einst-abschnitt > summary::-webkit-details-marker { display: none; }
   .einst-abschnitt > summary::after { content: '▾'; color: var(--ink3); transition: transform 0.15s ease; grid-column: 3; }
   .einst-abschnitt[open] > summary::after { transform: rotate(180deg); }
@@ -2400,7 +2414,7 @@
   /* Die ganze Zeile ist die Trefferfläche, nicht nur das Kästchen — 44px Mindesthöhe wie
      überall (Trefferflächen-Regel, 10.08.2026). */
   .kreis-baustein-zeile { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; font-size: var(--fs-role-hilfe); color: var(--ink); cursor: pointer; }
-  .kreis-baustein-hint { margin: 0 0 0 calc(var(--space-3) + var(--space-3)); }
+  .kreis-baustein-hint { margin: 0; margin-inline-start: calc(var(--space-5) + var(--space-2)); }
   /* Vorschlag eines Moduls an einem angedockten Feld (U2-ADR-157). Ruhig und eingerückt: es
      ist ein Angebot, keine Aufforderung — und es steht unter dem Feld, zu dem es gehört. */
   .blatt-vorschlag { margin: 0 0 var(--space-3) var(--space-3); border-left: 2px solid var(--line); padding-left: var(--space-3); }
@@ -2468,6 +2482,7 @@
   html.vm-akzent .toast { background: var(--akzent); color: var(--vm-chrome-text); }
   html.vm-akzent .toast.ok { background: var(--akzent); color: var(--vm-chrome-text); }
   html.vm-akzent .toast.fehler { background: var(--error); color: var(--auf-akzent); }
+  html.high-contrast.dark-mode:not(.vm-akzent) .toast.ok { color: var(--cream); }   /* beide Modi: --success ist dort hell (Weiß darauf 1,5:1) */
   
   /* D3 — Erst-Eintrag-Toast (Strang 2 / Commit D): Tipp-Toast mit CTA-Knopf (bestehende Token). */
   .toast.toast-tipp { display: flex; align-items: center; gap: var(--space-3); }
@@ -2621,7 +2636,7 @@
   /* U-AS (21.11.2026): die Fragen eines Assistenten stehen als Zeilen auf EINER Karte, wie die Aufgaben eines Anlasses
      (`.aufgabe`/`.haken`). Die Zeile beginnt oben, damit Haken und Frage auf einer Höhe stehen, auch bei hoher Eingabe. */
   .wizard-liste { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-md); padding: var(--space-2) var(--space-5); box-shadow: var(--shadow-soft); }
-  .wizard-zeile { align-items: flex-start; padding: var(--space-4) 0; }
+  .wizard-zeile { flex-wrap: nowrap; align-items: flex-start; padding: var(--space-4) 0; }   /* Haken und Frage nie getrennt */
   .wizard-zeile > .haken { align-self: flex-start; }   /* auch bei mehrzeiliger Frage oben, auf der ersten Zeile */
   .wizard-zeile-inhalt { flex: 1 1 auto; min-width: 0; }
   .wizard-zeile-frage { font-family: var(--font-inter); font-weight: var(--fw-medium); letter-spacing: var(--ls-frage); font-size: var(--fs-role-text); color: var(--salbei-dunkel); margin: 0 0 var(--space-2) 0; line-height: 1.3; }   /* Findings 6/10/11 → Nacharbeit 05.07.: von --fs-xl über --fs-lg auf Kern-Größe --fs-base (man will flacher). UX-Konzept §9 (25.08.2026, Produktentscheidung bestätigt): gesperrtes Inter statt Serif, gleiche Begründung wie §12 zur Wortmarke — löst den Konflikt mit der Schrift-Rollen-Probe (Auftrag 04.08.2026) auf, dieser Test wurde entsprechend nachgezogen. */
@@ -2825,6 +2840,16 @@
      .doku-feld-check, je 0,1,1) gewinnen weiter. Checkbox/Radio bleiben über die Carve-out-Regel auto. */
   input, select, textarea { width: 100%; min-width: 0; }
   input[type="checkbox"], input[type="radio"] { width: auto; }
+  /* Kästchen mit Beschriftung, eine Elementart: Im Dialog gaben `.modal input` (Abstand unten, Polster) und `.modal label` (Block) dem Kästchen
+     die Maße eines Textfelds; die Beschriftung stand tiefer als ihr Kästchen. Die Zeile ist die Trefferfläche, das Kästchen steht auf der
+     Mitte der ersten Textzeile, ein Umbruch rückt unter den Text ein. Gilt für jedes Kästchen und jeden Optionsknopf direkt in einem label,
+     an jeder Stelle; neue Stellen brauchen keine eigene Regel. Eine Zeile mit Auswahlliste bleibt, wie sie ist.
+     Proben: tests/e2e/kleine-ziele-und-textabstand.spec.js und tests/e2e/ankreuzzeile-im-dialog.spec.js. */
+  label:not(.vd-wahlkarte):has(> input:is([type="checkbox"], [type="radio"])) { display: block; position: relative; box-sizing: border-box; margin: 0;
+    min-height: var(--treffer); padding-block: calc((var(--treffer) - var(--space-5)) / 2); padding-inline: calc(var(--space-5) + var(--space-2)) 0;
+    line-height: var(--space-5); cursor: pointer; }
+  label:not(.vd-wahlkarte) > input:is([type="checkbox"], [type="radio"]) { position: absolute; inset-inline-start: 0; top: calc((var(--treffer) - var(--space-5)) / 2);
+    width: var(--space-5); height: var(--space-5); min-width: 0; min-height: 0; margin: 0; padding: 0; }
   /* ── WCAG 2.5.8 AA — Trefferfläche (Fixliste Nr. 6, 28.07.2026) ──────────
      Das native <select> rendert 21 px hoch, also unter der Pflichtgröße von
      24 px. Nur die HÖHE ist zu klein; die Breite liegt bei 334 px, sie war nie
@@ -2866,6 +2891,8 @@
   }
   html.dark-mode select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%2394a094' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
   html.high-contrast select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23262626' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
+  /* Nacht und hoher Kontrast zugleich: das Feld ist dunkel, der Pfeil hell (#262626 lag dort bei 1,0:1). */
+  html.high-contrast.dark-mode select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M4 6l4 4 4-4' fill='none' stroke='%23f0f3ee' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"); }
   /* Auswahl, Datum, Datei im Stil des Leitfadens (Mängelliste der Gestaltungsleitung M21, 31.10.2026): die Systemliste mit blauem
      Balken und kleinen Einträgen weicht, wo der Browser `appearance: base-select` kennt (progressiv, sonst bleibt die Systemliste).
      Die Liste trägt Feldfläche, Radius, Linie und Schatten aus den Variablen; Einträge stehen in Normalgröße, der gewählte ist
@@ -2909,6 +2936,16 @@
   /* Datumsfeld: nur das Kalendersymbol wird dezent in den Ton der Marke gezogen, sonst bleibt das Feld, wie es ist. */
   html:not(.high-contrast) input[type="date"]::-webkit-calendar-picker-indicator { cursor: pointer; opacity: .75; filter: sepia(1) hue-rotate(65deg) saturate(.6) brightness(.85); }
   html.dark-mode:not(.high-contrast) input[type="date"]::-webkit-calendar-picker-indicator { opacity: .8; filter: invert(1) sepia(.5) hue-rotate(65deg) saturate(.5); }
+  /* Nacht und hoher Kontrast zugleich: Die Feldregeln der Gestaltungsvorlage gelten nur ohne hohen Kontrast. Ein Feld ohne eigene Regel
+     behielt darum die weiße Fläche des Browsers unter der hellen Tinte der Nacht (1,1:1), etwa in Dialogen. Hier trägt jedes Feld die
+     dunkle Feldfläche; color-scheme stellt Kalenderzeichen, Zahlenpfeile und die Auswahlliste des Browsers mit um. */
+  html.high-contrast.dark-mode :is(input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="range"]):not([type="color"]):not([type="hidden"]), select, textarea) { background-color: var(--feld-flaeche); color: var(--ink); color-scheme: dark; }
+  html.high-contrast.dark-mode :is(select, textarea):not(.feld-fehler) { border: var(--feld-rahmen); }
+  html.high-contrast.dark-mode :is(input, select, textarea):disabled { opacity: 1; -webkit-text-fill-color: currentColor; }
+  html.high-contrast.dark-mode :is(input:not([type="checkbox"]):not([type="radio"]), select, textarea):disabled { border-color: var(--feld-kante); }   /* der Browser nimmt gesperrten Feldern den Rand (1,3:1) */
+  html.high-contrast.dark-mode :is(input, select, textarea).feld-fehler { border-color: var(--feld-fehler-schrift); }
+  html.high-contrast.dark-mode :is(input, textarea)::placeholder { color: color-mix(in srgb, var(--ink) 60%, var(--feld-flaeche)); -webkit-text-fill-color: currentColor; }
+  html.high-contrast.dark-mode select option { background-color: var(--feld-flaeche); color: var(--ink); }
   /* Mehrfachauswahl-Feld (U2-ADR-063, Screenshot-Review Befund C 27.08.2026): Optionen als
      antippbare Pillen-Knöpfe statt Checkbox-Zeilen (Produktwunsch, moderneres Muster). Aktiv-
      Optik übernimmt .nav-item.aktiv 1:1 (--salbei-light/--salbei-mid/--ink als Textfarbe) —
@@ -2979,7 +3016,6 @@
   /* U2-ADR-074: Bankvollmacht-Mehrfachauswahl — Ankreuz-Liste (mehrere Bevollmächtigte pro Konto). */
   .feld-refm-check { display: flex; flex-direction: column; gap: var(--space-1); }
   .refm-check-zeile { display: flex; align-items: center; gap: var(--space-2); min-height: 44px; cursor: pointer; }
-  .refm-check-zeile input { width: 20px; height: 20px; flex: 0 0 auto; }
   /* Im verschachtelten Eintrags-Modal ist die 1fr-Wertspalte schmal — das eine Feld + drei Knöpfe in EINER Reihe
      quetschten das Feld auf ~68px (getippter/gewählter Name abgeschnitten). NUR dort (`.liste-eintrag-form`): Feld
      über die volle Breite (Reihe 1), ↑↓× darunter (Reihe 2). Das Erben-Sektorfeld (nicht im Modal) bleibt einreihig. */
@@ -3131,7 +3167,9 @@
     .bt-tab { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; gap: 2px; padding: var(--space-1);
       /* Feste Tab-Höhe (--mass-tabs minus padding-top und 1px Oberkante): die Leiste ist so hoch, wie #app.an, .banner-stapel und
          #toast-host unten mit --mass-tabs rechnen, egal ob eine Beschriftung ein- oder zweizeilig steht. Probe: feldhinweis-und-meldung. */
-      min-height: calc(var(--mass-tabs) - var(--space-2) - 1px); justify-content: center; }
+      min-height: calc(var(--mass-tabs) - var(--space-2) - 1px); justify-content: center; min-width: 0; }
+    /* Vergrößerter Textabstand bei 320 px (WCAG 1.4.12): die Beschriftung bricht in ihrem Tab um, sonst ragte „Exportieren“ aus dem Bild. */
+    .bt-label { max-width: 100%; text-align: center; hyphens: auto; overflow-wrap: anywhere; }
     /* GESTALTUNG-ELEMENT:tab-aktiv — erzeugt aus tools/erscheinung/definition.json (vorlagen.elemente); nicht von Hand ändern */
   .bt-tab.aktiv, .vd-tab--aktiv { color: var(--salbei-dunkel); font-weight: var(--fw-semibold); box-shadow: var(--schatten-band-aktiv); }
     /* Code-Review 25.08.2026 (Fund 1): der reservierte Content-Abstand stand als blanke „64px" da,
@@ -3506,7 +3544,9 @@
   .doku-std-text { flex: 1 1 14rem; min-width: 12rem; }
   .doku-std-name { font-size: var(--fs-role-text); color: var(--ink); }
   .doku-std-badge { font-size: var(--fs-role-hilfe); color: var(--salbei-dunkel); border: 1px solid var(--salbei-dunkel);
-    border-radius: var(--radius-sm); padding: 0 var(--space-1); margin-left: var(--space-2); opacity: 0.8; }
+    border-radius: var(--radius-sm); padding: 0 var(--space-1); margin-left: var(--space-2); opacity: 0.8;
+    /* Als eigener Kasten hat das Etikett eine Umbruchstelle vor sich, auch ohne Leerzeichen im Markup (WCAG 1.4.10, BITV 11.7). */
+    display: inline-block; max-width: 100%; }
   .doku-std-hinweis { font-size: var(--fs-role-hilfe); color: var(--ink3); margin: var(--space-1) 0 0; line-height: 1.45; }
   /* Knöpfe: Touch-Ziel ≥44px. */
   .doku-knopf { min-height: 44px; font-size: var(--fs-role-hilfe); padding: var(--space-2) var(--space-3);
@@ -3584,7 +3624,6 @@
   .doku-felder-hinweis { font-size: var(--fs-role-hilfe); color: var(--ink3); margin: 0 0 var(--space-2); line-height: 1.45; }
   .doku-feld-check { display: flex; align-items: center; gap: var(--space-2); min-height: 44px;
     font-size: var(--fs-role-text); color: var(--ink); cursor: pointer; }
-  .doku-feld-check input { width: 20px; height: 20px; flex: none; }
   .doku-felder-weitere { font-size: var(--fs-role-hilfe); color: var(--ink3); margin: var(--space-1) 0 0; }
   .doku-leer { color: var(--ink3); font-size: var(--fs-role-hilfe); margin: 0 0 var(--space-3); font-style: normal; }
   /* Erkennungs-Hinweis (U2-ADR-014): ruhige Grün-auf-Weiß-Karte, KEIN Alarm-Rot. Nutzen-nah:
@@ -3822,7 +3861,11 @@
   /* Blätter, die in der Nacht hell bleiben (Papier bleibt Papier): Tinte und Knopffarben bleiben die des Blatts */
   html.dark-mode #hilfe-overlay, html.dark-mode #pv-dok-overlay {
     --ink: var(--papier-ink); --ink2: var(--papier-ink2); --ink3: var(--papier-ink3); --salbei-nacht: var(--salbei-dunkel); --salbei-light: var(--papier-salbei-light);
+    --white: var(--dok-papier);   /* Knopffläche: blieb nachts dunkel unter grüner Schrift (2,5:1) */
+    color: var(--ink);   /* der Hinweis in der Leiste erbte die helle Nachtschrift der App auf weißer Leiste */
   }
+  /* Nacht und hoher Kontrast zugleich: auf dem Blatt trägt auch die leise Schrift die volle Papiertinte (--papier-ink2 lag bei 6,99:1) */
+  html.high-contrast.dark-mode #hilfe-overlay, html.high-contrast.dark-mode #pv-dok-overlay { --ink2: var(--papier-ink); --ink3: var(--papier-ink); }
   /* Eingabefelder bleiben in der Nacht hell: die Fehlerklasse am Feld färbt nur die Meldung, nicht den Text im Feld (Nacht 2,07:1) */
   input.feld-fehler, select.feld-fehler, textarea.feld-fehler { color: var(--papier-ink); }
   /* Schließen-Knopf des Wiedereinstiegs-Hinweises: Tinte der Warnfläche (Nacht 2,45:1), Hover hellt auf statt abzudunkeln (Hell 4,16:1) */
@@ -3933,7 +3976,7 @@
   /* Rollen-Tokens der Zielbilder 01 bis 04: Fenster, Blatt am Telefon, ruhige Fläche, Kachel. */
   /* Blatt (Stufe 4, 11.11.2026): Dialoge und Hilfe lesen ihre Maße aus diesen Werten und aus der Abstandsleiter (--space-*). */
   :root { --dialog-breite: 480px; --dialog-breite-weit: 560px; --blatt-breite: 21cm; --ziel-gross: 48px;
-    --dialog-zeilenhoehe: 1.5; --dialog-zeilenhoehe-titel: 1.4; --entsperren-oben: clamp(var(--space-5), 18vh, 200px); }
+    --dialog-zeilenhoehe: 1.5; --entsperren-oben: clamp(var(--space-5), 18vh, 200px); }
   /* Fenster und Blatt 12 px wie Dialoge, Kachel 8 px wie Karten (Designhandbuch 14.12.2026, §5: Stufen --radius-8 und --radius-6). */
   :root { --radius-fenster: 12px; --radius-blatt: 12px; --radius-flaeche: 16px; --radius-kachel: 8px; }
   /* Größenleiter (tools/groessenleiter.json, Zielbild 30.10.2026, Schrift): jede Schriftgröße der Anwendung zeigt auf eine dieser Stufen; rem, damit die Schriftgrößen-Einstellung der Person die ganze Leiter skaliert; unter 768 px gelten die Telefon-Größen. */
@@ -3973,14 +4016,16 @@
      Hauptknopf rechts. Am Telefon ein Blatt von unten, der Hauptknopf über dem Nebenweg. Schritt 2: der Code in Kacheln. */
   #modal-rueck .modal:has([data-zwei-schritte]) { max-width: var(--dialog-breite-weit); padding: var(--space-6) var(--space-6) var(--space-5); border-radius: var(--radius-fenster); }
   #modal-rueck .modal:has([data-zwei-schritte]) .modal-kopf { align-items: center; margin-bottom: var(--space-5); }
-  #modal-rueck .modal:has([data-zwei-schritte]) .modal-kopf h3 { margin: 0; padding-top: 0; color: var(--ink); font-size: var(--fs-role-abschnitt); font-weight: var(--fw-semibold); line-height: var(--dialog-zeilenhoehe-titel); flex-wrap: wrap-reverse; gap: var(--space-2) var(--space-4); }
+  #modal-rueck .modal:has([data-zwei-schritte]) .modal-kopf h3 { margin: 0; padding-top: 0; color: var(--ink); font-size: var(--fs-role-abschnitt); font-weight: var(--fw-semibold); line-height: var(--zh-titel); flex-wrap: wrap-reverse; gap: var(--space-2) var(--space-4); }
   #modal-rueck .modal:has(#whc-angebot) .modal-x { display: none; }
   @media (min-width: 768px) { #modal-rueck .modal.modal-mit-abbrechen:has([data-zwei-schritte]) .modal-x { display: none; } }
   #modal-rueck .modal:has([data-zwei-schritte]) .modal-schritt { order: 1; flex: 0 0 auto; flex-basis: auto; margin-left: auto; display: inline-flex; align-items: center; gap: var(--space-2); font-size: var(--fs-role-hilfe); font-weight: var(--fw-medium); color: var(--ink3); white-space: nowrap; }
-  .modal-schritt::before { content: ""; width: var(--space-6); height: var(--space-2); margin-right: calc(var(--space-6) + var(--space-2)); border-radius: var(--radius-balken); background: var(--salbei-dunkel); box-shadow: calc(var(--space-6) + var(--space-2)) 0 0 var(--line); flex: 0 0 auto; }
-  .modal-schritt[data-schritt="2"]::before { box-shadow: calc(var(--space-6) + var(--space-2)) 0 0 var(--salbei-dunkel); }
-  html.dark-mode .modal-schritt::before { background: var(--salbei-nacht); }
-  html.dark-mode .modal-schritt[data-schritt="2"]::before { box-shadow: calc(var(--space-6) + var(--space-2)) 0 0 var(--salbei-nacht); }
+  /* Zwei Balken als Linien, kein Schatten: links gemacht, rechts offen. */
+  .modal-schritt::before, .modal-schritt::after { content: ""; width: var(--space-6); height: var(--space-2); border-radius: var(--radius-balken); background: var(--salbei-dunkel); flex: 0 0 auto; }
+  .modal-schritt::before { order: -2; }
+  .modal-schritt::after { order: -1; background: var(--line); }
+  .modal-schritt[data-schritt="2"]::after { background: var(--salbei-dunkel); }
+  html.dark-mode .modal-schritt::before, html.dark-mode .modal-schritt[data-schritt="2"]::after { background: var(--salbei-nacht); }
   #modal-rueck .modal:has([data-zwei-schritte]) .anlegen-name > legend { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
   #modal-rueck .modal:has([data-zwei-schritte]) label { font-size: var(--fs-role-hilfe); font-weight: var(--fw-medium); color: var(--ink2); margin-bottom: var(--space-2); }
   #modal-rueck .modal:has([data-zwei-schritte]) input { min-height: 44px; margin-bottom: 0; }
@@ -4068,6 +4113,7 @@
   .erledigen .sektor-intro { font-size: var(--fs-role-einleitung); color: var(--ink2); }
   .erledigen-whc { display: flex; align-items: center; gap: var(--space-4); margin: var(--space-6) 0 0; padding: var(--abstand-3) var(--abstand-3-5); background: var(--flaeche-hinweis); border: 1px solid var(--salbei-rand); border-radius: var(--radius-6); color: var(--ink); }
   .erledigen-whc + .erledigen-whc { margin-top: var(--space-3); }
+  .erledigen-noch-zu-tun { margin-bottom: var(--abstand-4); }
   .erledigen-whc p { margin: 0; flex: 1 1 auto; min-width: 0; font-size: var(--fs-role-text); line-height: 1.5; }
   .erledigen-whc .btn { flex: 0 0 auto; white-space: nowrap; }
   .erledigen .klasse-titel { font-size: var(--fs-role-abschnitt); font-weight: var(--fw-semibold); text-transform: none; letter-spacing: normal; color: var(--ink); margin: 40px 0 var(--space-4); line-height: 1.3; }
@@ -4104,12 +4150,18 @@
   #overlay .entsperren-kopf .welcome-wort { font-size: var(--fs-role-text); font-weight: var(--fw-semibold); letter-spacing: var(--ls-wortmarke); }
   #overlay #overlay-inhalt .entsperren-kopf .vor-depot-sprache { position: static; margin: 0; font-weight: var(--fw-semibold); color: var(--salbei-dunkel); text-decoration: none; }
   #overlay .entsperren-kopf .vor-depot-sprache svg { display: none; }
-  .entsperren-titel { font-size: var(--fs-role-titel); line-height: var(--dialog-zeilenhoehe-titel); font-weight: var(--fw-bold); color: var(--ink); margin: 0 0 var(--space-2); letter-spacing: var(--ls-titel); }
+  .entsperren-titel { font-size: var(--fs-role-titel); line-height: var(--zh-titel); font-weight: var(--fw-bold); color: var(--ink); margin: 0 0 var(--space-2); letter-spacing: var(--ls-titel); }
   .entsperren-karte .crypto-auff { font-size: var(--fs-role-einleitung); color: var(--ink2); margin: 0 0 var(--space-5); }
   .entsperren-karte label[for="co-pw"] { font-weight: var(--fw-medium); }
   #overlay #overlay-inhalt .entsperren-karte #co-pw { min-height: var(--ziel); margin-bottom: 0; }
   #overlay #overlay-inhalt .entsperren-karte #co-pw:has(+ #crypto-fehler:not([hidden])) { border-bottom: 2px solid var(--error); }
   #overlay .entsperren-karte #crypto-fehler { margin: var(--space-2) 0 0; padding: 0; border: 0; background: none; color: var(--feld-fehler-schrift); font-size: var(--fs-role-hilfe); line-height: var(--dialog-zeilenhoehe); }
+  /* Nacht und hoher Kontrast zugleich: --error trägt dort weiße Schrift und ist als Linie und Schrift auf dunkler Fläche zu dunkel (unter 3:1).
+     Fehlerlinien nehmen darum die Fehlerschrift. */
+  html.high-contrast.dark-mode :is(.modal-fehler, .modal input.feld-fehler) { border-color: var(--feld-fehler-schrift); }
+  html.high-contrast.dark-mode #modal-rueck .modal:has(#whc-angebot) #whc-kontrolle:has(~ #whc-fehler:not([hidden])) { border-bottom-color: var(--feld-fehler-schrift); }
+  html.high-contrast.dark-mode #overlay #overlay-inhalt .entsperren-karte #co-pw:has(+ #crypto-fehler:not([hidden])) { border-bottom-color: var(--feld-fehler-schrift); }
+  html.dark-mode .vd-marke--fehlt { color: var(--feld-fehler-schrift); }   /* schon in der Nacht allein: --error liegt auf --fehler-flaeche bei 2,3:1 */
   #overlay #overlay-inhalt .entsperren-karte .welcome-aktionen { margin-top: var(--space-5); }
   #overlay #overlay-inhalt .entsperren-karte #w-oeffnen { width: 100%; min-height: var(--ziel-gross); justify-content: center; border-radius: var(--radius-pill); font-size: var(--fs-role-text); font-weight: var(--fw-semibold); }
   .entsperren-wege { font-size: var(--fs-role-hilfe); display: flex; flex-direction: column; align-items: flex-start; gap: 0; margin: var(--space-4) 0 0; }
@@ -4122,3 +4174,8 @@
   }
 /* Das Kamerabild beim Scannen (Anfrage und Einlesen): so breit wie der Dialog, höchstens 480px. */
 video[id$="-kamera-video"] { width: 100%; max-width: 480px; }
+  /* Füllgrad in der Seitenleiste: vier Punkte, das Wort nur für Vorleser; ausgeschrieben nähme es dem Titel die Zeile. Überall sonst steht ohne
+     weiteres Profil das Wort. */
+  .nav-rubrik-stand .vd-stufenpunkte { float: left; width: var(--abstand-2); height: var(--abstand-2); margin-left: var(--abstand-0-5); border: 1px solid var(--ink3); border-radius: var(--radius-kreis); background: var(--ink3); }
+  .nav-rubrik-stand .vd-stufenpunkte--hohl { background: transparent; }
+  .nav-rubrik-stand .fuellgrad-wort { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }

@@ -15,13 +15,13 @@
    tests/e2e/m4-pruefblatt-sprung.spec.js und die direkte vorsorge_instru-
    mente-Injektion in f8-dokument-oeffner-abnahme.spec.js. Der ECHTE
    Klickweg wird ab hier gefahren: Familienstand ändern (UI-Select),
-   Prüftermine-Sicht öffnen (UI-Klick), Anlass sehen, „Bleibt, wie es ist"
+   Prüftermine-Sicht öffnen (UI-Klick), Anlass sehen, „Unverändert lassen"
    klicken (UI-Klick), Verschwinden belegen.
    ════════════════════════════════════════════════════════════════════════ */
 const { test, expect } = require('@playwright/test');
 const { inLeisteKlicken, oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor } = require('./helpers');
 
-test('Ereignis-Achse: Familienstandswechsel markiert die Vollmacht, „Bleibt, wie es ist" nimmt den Anlass wieder', async ({ page }) => {
+test('Ereignis-Achse: Familienstandswechsel markiert die Vollmacht, „Unverändert lassen" nimmt den Anlass wieder', async ({ page }) => {
   const fehler = [];
   page.on('console', (m) => {
     if (m.type() === 'error' && !/Content Security Policy directive '(frame-ancestors|report-uri|sandbox)' is ignored/i.test(m.text())) fehler.push(m.text());

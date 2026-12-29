@@ -216,3 +216,91 @@ test('[A475·Öffnen·Wächter] der Kern liest die Depot-Kennung nie aus `data`,
   const { V } = ladeKern();
   assert.equal('depotUUID' in V.leeresDepot(), false, 'Grundlage des Wächters: ein Depot trägt die Kennung nicht in data');
 });
+
+/* EINE FEHLENDE ZEILE IST KEINE LÖSCHUNG (27.12.2026). Die Datei für einen Kreis lässt einen Eintrag weg, von dem alle Angaben zurückbleiben. Wird sie neben
+   dem Depot der Person geöffnet, eingehängt oder mit ihm verglichen, bleibt der Eintrag im Depot stehen: in beiden Reihenfolgen, mit und ohne Verlauf
+   der Liste, und auch wenn die ganze Liste fehlt. `e-leer` trägt nur die geschützte Steuernummer, `e-voll` dazu den offenen Staat. */
+const PW_KREIS = 'eintraege-kreis-probe-2026';
+async function depotUndAusschnitt(nurLeer, kernPfad) {
+  const laden = () => (kernPfad ? ladeKernAus(kernPfad) : ladeKern()).V;
+  const V = laden();
+  await V.depotAnlegen(PW);
+  V.akteurSelbstErklaeren('Anna');
+  V.listenEintragHinzufuegen(S, F, { id: 'e-leer', taxNumber: '11 111 111 111' });
+  if (!nurLeer) V.listenEintragHinzufuegen(S, F, { id: 'e-voll', system: 'DE', taxNumber: '22 222 222 222' });
+  const { jwe } = await V.empfaengerDateiErzeugen({ id: 'k-1', name: 'Kreis', bausteine: ['bereich:' + S], ausnahmen: [] }, PW_KREIS);
+  const K = laden();
+  const { umschlag, passwort } = await K.empfaengerJweAnnehmen(jwe, PW_KREIS);
+  await K.depotLaden(JSON.parse(JSON.stringify(umschlag)), passwort);
+  K.akteurSelbstErklaeren('Anna');
+  const imAusschnitt = ((K.getData().sektoren[S] || {})[F] || []).map((e) => e.id);
+  assert.deepEqual(imAusschnitt, nurLeer ? [] : ['e-voll'], 'Vorbedingung: der Eintrag ohne übrige Angabe fehlt im Ausschnitt');
+  return { V, K, umschlag, passwort, alle: nurLeer ? ['e-leer'] : ['e-leer', 'e-voll'] };
+}
+const ohneVerlauf = (d) => { const k = JSON.parse(JSON.stringify(d)); if (k.urheberschaft) delete k.urheberschaft[S]; return k; };
+
+for (const nurLeer of [false, true]) for (const verlauf of [true, false]) {
+  const fall = (nurLeer ? 'die ganze Liste fehlt' : 'eine Zeile fehlt') + ', das Depot ' + (verlauf ? 'mit' : 'ohne') + ' Verlauf der Liste';
+  test('[Fehlende Zeile·Vergleich] ' + fall + ': in beiden Reihenfolgen bleibt der Eintrag', async () => {
+    const { V, K, alle } = await depotUndAusschnitt(nurLeer);
+    if (!verlauf) V.setData(ohneVerlauf(V.getData()));
+    assert.equal(!!((V.getData().urheberschaft || {})[S] || {})[F], verlauf, 'Vorbedingung: der Verlauf der Liste');
+    const voll = JSON.parse(JSON.stringify(V.getData())), ausschnitt = JSON.parse(JSON.stringify(K.getData()));
+    // Zuerst der Ausschnitt, dann das Depot: Ziel der Schreibung ist das Depot.
+    const zumDepot = V.fassungenVergleichen(ausschnitt, V.getData());
+    assert.deepEqual(zeilenDerListe(zumDepot).filter((z) => z.art === 'weg'), []);
+    V.fassungenZusammenfuehren(zumDepot, {});
+    assert.deepEqual(ids(V), alle, 'im Depot fehlt nichts');
+    assert.deepEqual(V.getData().sektoren[S][F].find((e) => e.id === 'e-leer').taxNumber, '11 111 111 111', 'mit seiner Angabe');
+    // Zuerst das Depot, dann der Ausschnitt: Ziel ist der Ausschnitt, der Eintrag des Depots kommt hinzu.
+    const zumAusschnitt = K.fassungenVergleichen(voll, K.getData());
+    assert.deepEqual(zeilenDerListe(zumAusschnitt).filter((z) => z.art === 'weg'), []);
+    K.fassungenZusammenfuehren(zumAusschnitt, {});
+    assert.ok(ids(K).includes('e-leer'), 'der Eintrag des Depots geht nicht verloren');
+  });
+}
+
+test('[Fehlende Zeile·Öffnen] die Datei für den Kreis trägt eine eigene Kennung: neben dem Depot geöffnet oder eingehängt ändert sie es nicht', async () => {
+  const { V, umschlag, passwort, alle } = await depotUndAusschnitt(false);
+  const uuidVorher = V._aktuelleDepotUUID(), vorher = V.getData();
+  assert.ok(umschlag.depotUUID && umschlag.depotUUID !== uuidVorher, 'zwei verschiedene Kennungen');
+  V.subDepotEinhaengen(V.depotDateiAusUmschlag(JSON.parse(JSON.stringify(umschlag))), { bezeichnung: 'Kreis', inhaberin: 'Anna' });
+  assert.deepEqual(ids(V), alle, 'nach dem Einhängen');
+  const gesichert = await V.depotSerialisieren();
+  // Erst das Depot, dann die Datei: es wird nichts zusammengeführt.
+  await V.depotLaden(JSON.parse(JSON.stringify(umschlag)), passwort);
+  V.akteurSelbstErklaeren('Anna');
+  V._fassungenNachOeffnenPruefen(vorher, uuidVorher);
+  assert.deepEqual(ids(V), ['e-voll'], 'der Ausschnitt bleibt der Ausschnitt');
+  // Dann wieder das Depot: alles ist da.
+  const ausschnitt = V.getData(), uuidAusschnitt = V._aktuelleDepotUUID();
+  await V.depotLaden(gesichert, PW);
+  V.inhaberAkteurEtablieren();
+  V._fassungenNachOeffnenPruefen(ausschnitt, uuidAusschnitt);
+  assert.deepEqual(ids(V), alle, 'das Depot ist unverändert');
+});
+
+test('[Fehlende Zeile·Rot-Beweis] läse der Vergleich eine fehlende Zeile als Löschung, ginge der Eintrag in jeder Reihenfolge verloren', async () => {
+  const html = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
+  const pflanzen = {
+    zumAusschnitt: ['if (nurAlt) { zeilen.push(', 'if (nurAlt) { if (!eb) continue; zeilen.push('],
+    zumDepot: ["else zeilen.push({ schluessel: id, art: 'frage', uebernehmen: 'behalten', alt: null, neu: eb });", "else zeilen.push({ schluessel: id, art: 'weg', alt: null, neu: eb });"],
+  };
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fehlende-zeile-'));
+  try {
+    for (const [name, [anker, ersatz]] of Object.entries(pflanzen)) {
+      assert.equal(html.split(anker).length, 2, 'der Anker steht genau einmal: ' + anker);
+      const pfad = path.join(dir, name + '.html');
+      const frisch = () => { fs.writeFileSync(pfad, html.replace(anker, () => ersatz)); return pfad; };
+      const { V, K } = await depotUndAusschnitt(false);
+      const M = ladeKernAus(frisch()).V;
+      await M.depotAnlegen(PW);
+      M.akteurSelbstErklaeren('Anna');
+      const voll = JSON.parse(JSON.stringify(V.getData())), ausschnitt = JSON.parse(JSON.stringify(K.getData()));
+      const [alt, neu] = name === 'zumDepot' ? [ausschnitt, ohneVerlauf(voll)] : [voll, ausschnitt];
+      M.setData(neu);
+      M.fassungenZusammenfuehren(M.fassungenVergleichen(alt, M.getData()), {});
+      assert.ok(!ids(M).includes('e-leer'), name);
+    }
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});

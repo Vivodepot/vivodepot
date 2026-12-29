@@ -52,10 +52,13 @@ derived: the app sets up no new copy and leaves an existing one as it is.
 
 The mechanism has been proven with test material: rules switch with a loaded module, and taking
 it out restores the previous state byte for byte (decision record U2-ADR-309; structural check
-with a `GB` test fixture in `tests/a481-rechtsraum-gb-beleg.test.js`). No real foreign law ships
-with the project. A country module has to bring the substance itself, researched for that
-country: which instruments exist, their form requirements, deadlines and wording. A legal system
-module does not translate the interface. Language is a separate axis ([textsatz.md](textsatz.md)).
+with a `GB` test fixture in `tests/a481-rechtsraum-gb-beleg.test.js`). A country module has to
+bring the substance itself, researched for that country: which instruments exist, their form
+requirements, deadlines and wording. A legal system module does not translate the interface.
+Language is a separate axis ([textsatz.md](textsatz.md)).
+
+Besides Germany there is a module for England and Wales with one instrument, the lasting power of
+attorney. It names the form and the source and does not carry the wording of the document.
 
 ## Check and take in
 

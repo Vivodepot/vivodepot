@@ -59,7 +59,7 @@ test('[Hilfe·Kein-Weg] die Hilfe zum Weitergeben nennt „Link senden“, das S
   for (const T of [DE, EN]) {
     assert.ok(T['hilfe:weitergeben-empfaengerin.abschnitt0'].includes(T['strings:linkSendenKnopf.text']));
   }
-  assert.match(DE['hilfe:speichern-sicherung.einleitung'], /Beim Speichern schickt die Anwendung nichts ins Netz\./);
+  assert.match(DE['hilfe:speichern-sicherung.einleitung'], /Beim Speichern wird nichts ins Netz geschickt\./);
   assert.match(EN['hilfe:speichern-sicherung.einleitung'], /When saving, the app sends nothing over the network\./);
 });
 

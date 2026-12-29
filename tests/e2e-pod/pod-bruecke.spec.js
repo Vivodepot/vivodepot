@@ -419,7 +419,7 @@ test('[Pod·Stufe2] aus dem Kern: abgelegt nach Bestätigung, Adresse zurück, a
 /* Rückprobe der eigenen Sicherung am Solid-Server (Nachtrag zu U2-ADR-512, Befund POD-SICHERUNG-NIE-ZURUECKGELESEN). Gemessen ist dieser eine Server. */
 const POD_KOPIE = /\/person\/vivodepot\/d\/[A-Za-z0-9_-]{22}$/;
 const ERFOLG = 'Im Pod abgelegt bei localhost';
-const NEUTRAL = 'Die Probe, ob sie sich öffnen lässt, kam nicht zustande';
+const NEUTRAL = 'konnte aber nicht geprüft werden';
 const VERGLEICH = "return a.length === b.length && a.every((x, i) => x === b[i]) ? 'ok' : 'offen';";
 /* Ein Byte Weißraum anders: Die Hülle geht weiter auf, nur der Vergleich der Bytes kann es sehen. */
 function byteGekippt(puffer) {

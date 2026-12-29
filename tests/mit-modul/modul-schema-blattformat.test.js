@@ -21,7 +21,7 @@ gleichlaufProben({
     ['mit Rechtsraum', mit({ rechtsraum: 'US' })],
     ['Rechtsraum null', mit({ rechtsraum: null })],
     ['Rechtsraum leer', mit({ rechtsraum: '' })],
-    ['mit Einlass-Marken', mit({ moduleVersion: 4, appVersion: 'v1', ungeprueft: true, eingelassenAm: '2026-09-26',
+    ['mit Einlass-Marken', mit({ moduleVersion: 4, appVersion: 1, ungeprueft: true, eingelassenAm: '2026-09-26',
       anbieterId: 'a', anbieterIdGeprueft: false })],
   ],
   negativ: [

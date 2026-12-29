@@ -20,7 +20,7 @@ async function unbestaetigtAnlegen(page, breite) {
   await expect(page.locator('.tb-save-status')).toHaveClass(/ist-unbestaetigt/, { timeout: 5000 });
 }
 
-test('[N1·375] nach der Sicherungskopie steht am Handy die Frage beim Knopf „Ja, angekommen“', async ({ page }) => {
+test('[N1·375] nach der Sicherungskopie steht am Handy die Frage beim Knopf „Ja, gespeichert“', async ({ page }) => {
   await unbestaetigtAnlegen(page, 375);
   const frage = page.locator('#tb-save-status .tb-save-frage');
   const knopf = page.locator('#tb-save-knopf');
@@ -59,4 +59,41 @@ test('[N3] der Browser-Druck einer Bereichsseite enthält die Feldinhalte, ein o
   expect(await sichtbar(), 'mit offenem Druckblatt ist die Bereichsseite im Druck ausgeblendet').toBe(false);
   await page.evaluate(() => document.getElementById('probe-blatt').remove());
   expect(await sichtbar(), 'nach dem Schließen des Blatts druckt die Bereichsseite wieder').toBe(true);
+});
+
+/* APP-DRUCK-NACHT-DUNKEL (22.12.2026): Bei eingeschalteter Nacht druckte die App helle Schrift auf dunklem Grund. */
+test('[Druck·Nacht] die Bereichsseite druckt bei Nacht wie am Tag: dunkle Schrift auf Weiß, auch mit hohem Kontrast', async ({ page }) => {
+  await page.goto(KERN_URL_PRIVAT_DE);
+  await page.waitForSelector('#w-anlegen', { state: 'visible' });
+  await depotAnlegen(page, { name: 'Maria Mustermann' });
+  await oeffneSektor(page, 'identity');
+  await page.addStyleTag({ content: '*, *::before, *::after { transition: none !important; animation: none !important; }' });
+  const messen = (klassen) => page.evaluate((an) => {
+    for (const k of ['dark-mode', 'high-contrast']) document.documentElement.classList.toggle(k, an.includes(k));
+    const zf = document.createElement('canvas'); zf.width = zf.height = 1; const g = zf.getContext('2d', { willReadFrequently: true });
+    const malen = (farben) => { g.fillStyle = '#ffffff'; g.fillRect(0, 0, 1, 1); for (const f of farben) { g.fillStyle = f; g.fillRect(0, 0, 1, 1); } return [...g.getImageData(0, 0, 1, 1).data].slice(0, 3); };
+    const lin = (v) => { v /= 255; return v <= 0.04045 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); };
+    const L = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+    const farben = [], schwach = [];
+    for (const e of document.querySelectorAll('body, #app, #app *')) {
+      if (!e.checkVisibility()) continue;
+      const s = getComputedStyle(e), wer = e.id || e.className || e.tagName;
+      farben.push([wer, s.color, s.backgroundColor, s.borderTopColor, s.borderLeftColor].join(' | '));
+      if (!e.closest('#content') || e.closest('button') || !(e.matches('input, textarea, select') || [...e.childNodes].some((n) => n.nodeType === 3 && n.nodeValue.trim()))) continue;
+      const k = 1.05 / (L(malen([s.color])) + 0.05);   // gegen Weiß: Hintergründe druckt der Browser ab Werk nicht
+      if (k < 4.5) schwach.push(wer + ' ' + k.toFixed(2) + ':1');
+    }
+    return { farben, schwach, grund: getComputedStyle(document.body).backgroundColor };
+  }, klassen);
+  const dunkel = await messen(['dark-mode']);
+  expect(dunkel.schwach.length, 'Rot-Beweis: die Nacht am Schirm fiele auf Papier auf').toBeGreaterThan(5);
+  await page.emulateMedia({ media: 'print' });
+  const tag = await messen([]);
+  expect(tag.farben.length).toBeGreaterThan(20);
+  expect(tag.grund).toBe('rgb(255, 255, 255)');
+  expect(tag.schwach).toEqual([]);
+  expect(await messen(['dark-mode'])).toEqual(tag);
+  const kontrast = await messen(['high-contrast']);
+  expect(kontrast.schwach).toEqual([]);
+  expect(await messen(['dark-mode', 'high-contrast'])).toEqual(kontrast);
 });

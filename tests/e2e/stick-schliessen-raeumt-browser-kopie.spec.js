@@ -44,7 +44,7 @@ async function fsaAttrappe(page) {
         name: 'stick.vivodepot',
         createWritable: async () => { let s = ''; return {
           write: async (c) => { s += typeof c === 'string' ? c : await c.text(); },
-          close: async () => { window.__geschrieben = s; },
+          close: async () => { if (window.__hold) { window.__closing = true; await window.__hold; } window.__geschrieben = s; },
         }; },
       }),
     });
@@ -85,6 +85,33 @@ test('[Stick] Schließen sichert auf den Stick und räumt danach die Browser-Kop
 
     await expect.poll(() => kopieDa(page), { timeout: 10000 }).toBe(0);
     expect(await page.evaluate(() => window.__geschrieben.length), 'auf dem Stick liegen keine Bytes').toBeGreaterThan(100);
+  } finally { stick.aufraeumen(); }
+});
+
+/* EINGABE-WAEHREND-DATEISCHREIBEN-GILT-ALS-GESICHERT (2026-12-27): a change entered while the file is written is only in the browser copy. The copy
+   stays, the depot stays open, and closing once more writes the change and clears the copy. */
+test('[Stick] a change entered while the file is written keeps the browser copy and the depot open', async ({ page }) => {
+  const stick = stickDateiBauen();
+  const unsavedInFile = () => page.evaluate(() => window.__vdOeffentlich.schliessenWarnungNoetig());
+  try {
+    await fsaAttrappe(page);
+    await depotAnlegenUndFuellen(page, 'file://' + stick.ziel);
+    await page.evaluate(() => { window.__hold = new Promise((r) => { window.__release = r; }); window.__vdOeffentlich.flowAppSchliessen(); });
+    await page.locator('#m-ok').click();
+    await page.waitForFunction(() => window.__closing === true, null, { timeout: 15000 });
+    await page.evaluate(() => {
+      window.__vdOeffentlich.sektorFeldSetzen('identity', 'givenName', 'Berta');
+      window.__hold = null; window.__release();
+    });
+    await page.waitForFunction(() => window.__geschrieben !== null, null, { timeout: 15000 });
+    await page.waitForTimeout(1500);
+    expect(await kopieDa(page), 'the copy holds the only trace of the change').toBe(1);
+    expect(await page.evaluate(() => window.__vdOeffentlich.ankerDaten().sektoren.identity.givenName), 'the depot is still open').toBe('Berta');
+    expect(await unsavedInFile(), 'closing warns').toBe(true);
+
+    await page.evaluate(() => window.__vdOeffentlich.flowAppSchliessen());
+    await page.locator('#m-ok').click();
+    await expect.poll(() => kopieDa(page), { timeout: 15000 }).toBe(0);
   } finally { stick.aufraeumen(); }
 });
 

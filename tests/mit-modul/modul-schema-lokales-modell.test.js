@@ -15,7 +15,7 @@ gleichlaufProben({
     ['ein Verweis', basis],
     ['ohne herkunft und modulTyp', ohne('herkunft')],
     ['Sprache mit Region', mit({ sprache: 'en-GB' })],
-    ['mit Einlass-Marken', mit({ appVersion: 'v1', ungeprueft: false, eingelassenAm: '2026-10-29', anbieterId: 'a', anbieterIdGeprueft: true, pruefstufe: 'intern' })],
+    ['mit Einlass-Marken', mit({ appVersion: 1, ungeprueft: false, eingelassenAm: '2026-10-29', anbieterId: 'a', anbieterIdGeprueft: true, pruefstufe: 'intern' })],
   ],
   negativ: [
     ['kein Objekt', null, 'kein-objekt'],

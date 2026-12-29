@@ -78,7 +78,6 @@
  "vivodepot.html|+ escapeHTML(STRINGS.fragenBlattFuer.replace('{name}', () => frageVerweisName({ ref }))) + '</button>').join(' ')": 1,
  "vivodepot.html|.replace('{blatt}', blattName))": 1,
  "vivodepot.html|.replace('{blatt}', p.verworfen[0]))": 1,
- "vivodepot.html|.replace('{n}', String(vergleich.automatisch.length)))": 1,
  "vivodepot.html|.replaceAll('{name}', name).replace('{gegenstand}', w.gegenstand).replace('{datum}', datumKurz(w.erklaertAm)))": 1,
  "vivodepot.html|// Befund 1.7": 1,
  "vivodepot.html|// D48": 1,

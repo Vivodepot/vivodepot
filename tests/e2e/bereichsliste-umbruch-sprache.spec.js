@@ -39,5 +39,14 @@ for (const [sprache, url] of [['de', KERN_URL_PRIVAT_DE], ['en', KERN_URL_PRIVAT
       expect(z.umbruch, z.text + ': bricht an beliebiger Stelle').not.toBe('anywhere');
       expect(z.trennung, z.text + ': keine Silbentrennung').toBe('auto');
     }
+    // Designhandbuch, Lücke 12: Der Stand steht in jeder Zeile gleich stark, auch in der gewählten Rubrik (dort stand er fett).
+    const staende = (nacht) => page.evaluate((x) => { document.documentElement.classList.toggle('dark-mode', x);
+      return [...document.querySelectorAll('.bereich-liste-stand')].filter((e) => e.getClientRects().length)
+        .map((e) => ({ text: e.textContent, gewaehlt: !!e.closest('[aria-current="true"]'), staerke: getComputedStyle(e).fontWeight })); }, nacht);
+    for (const [nacht, staerke] of [[false, '400'], [true, '500']]) {
+      const s = await staende(nacht);
+      expect(s.some((e) => e.gewaehlt && /\d+\/\d+/.test(e.text)), 'die gewählte Rubrik trägt einen Stand').toBe(true);
+      for (const e of s) expect(e.staerke, (nacht ? 'nachts, ' : '') + e.text).toBe(staerke);
+    }
   });
 }

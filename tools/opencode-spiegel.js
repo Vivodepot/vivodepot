@@ -23,6 +23,11 @@
      node tools/opencode-spiegel.js --pruefen <tag> --unterzeichnende <datei>
      node tools/opencode-spiegel.js --token-frist                  Projekt-Token? Warnung < 14 Tage, Abbruch wenn abgelaufen
      node tools/opencode-spiegel.js --release <tag> --quelle <ordner>
+     node tools/opencode-spiegel.js --release <tag> --nachtrag     Release eines vorhandenen Tags, aus dem Stand dieses Tags
+   `--nachtrag` läuft nur über den Workflow, nie von Hand: Die Signatur des Tags prüft dort der Schritt davor (`--pruefen`), und danach
+   läuft Code aus diesem Tag.
+   Eine fehlende Release-Seite nachtragen (der Lauf wartet wie jeder Tag-Lauf auf die Freigabe; <neu> ist die Fassung, deren Werkzeug läuft):
+     gh workflow run mirror-to-opencode.yml -R vivodepot/vivodepot --ref <neu> -f nachtrag=<tag>
    Probe: tests/opencode-spiegel.test.js
    ════════════════════════════════════════════════════════════════════════════ */
 const fs = require('node:fs');
@@ -38,8 +43,21 @@ const ERSTE_SIGNIERTE = 857;   // ab v1.0.857 sind die Tags SSH-signiert (SECURI
 const WARN_TAGE = 14;
 const FASSUNG = /^v1\.0\.(\d+)$/;
 
+/* Rein: Nachgetragen wird nur ein signiertes Tag. Beim Nachtragen läuft das Werkzeug aus diesem Tag, mit dem Token in der Umgebung;
+   ältere Tags lässt `tagPruefen` ohne Signatur durch. Liefert den Grund, der dagegen spricht, sonst null. */
+function nachtragGrund(tag) {
+  const m = FASSUNG.exec(tag || '');
+  if (!m) return 'Nachtrag ' + tag + ' ist kein Fassungs-Tag v1.0.<n>';
+  return Number(m[1]) < ERSTE_SIGNIERTE ? 'Nachtrag ' + tag + ': die Tags vor v1.0.' + ERSTE_SIGNIERTE + ' sind nicht signiert' : null;
+}
+
 /* Rein: welche Refs dieser Lauf nach openCoDE schiebt. Nie mehr als das, was ihn ausgelöst hat. */
-function spiegelPlan({ refTyp, refName, ereignis }) {
+function spiegelPlan({ refTyp, refName, ereignis, nachtrag }) {
+  if (nachtrag) {   // von Hand, für ein vorhandenes Tag: nur aus einem Tag-Lauf, denn nur der wartet auf die Freigabe
+    if (nachtragGrund(nachtrag)) return { fehler: nachtragGrund(nachtrag) };
+    if (refTyp !== 'tag' || !FASSUNG.test(refName || '')) return { fehler: 'ein Nachtrag startet auf einem Fassungs-Tag, nicht auf ' + refTyp + ' ' + refName };
+    return { tag: nachtrag, refspecs: ['refs/tags/' + nachtrag + ':refs/tags/' + nachtrag] };
+  }
   if (refTyp === 'tag') {
     if (!FASSUNG.test(refName || '')) return { fehler: 'Tag ' + refName + ' ist kein Fassungs-Tag v1.0.<n>' };
     return { tag: refName, refspecs: ['refs/tags/' + refName + ':refs/tags/' + refName] };
@@ -77,38 +95,54 @@ function tokenArt(nutzer) {
 
 /* Pakete hochladen, Release anlegen, zurücklesen. `api(methode, pfad, {body, datei})` → { status, text }.
    Ein bestehendes Release wird nicht angefasst, nur nachgeprüft. */
-/* Ein gefertigtes Stück noch einmal, aus einem Abzug des Tags (git archive): Buffer, oder null, wenn es keinen Abzug gibt oder das Stück
-   sich nicht fertigen lässt. Der Abzug liegt im Temp und wird immer entfernt. */
-function ausTagFertigen(quelle, tag, name) {
-  const abzug = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-spiegel-tag-'));
+/* Der Stand des Tags als Ordner im Temp (git archive); null, wenn es das Tag nicht gibt. Wer ihn holt, räumt ihn mit `weg()` weg. */
+function abzugDesTags(quelle, tag) {
+  const ordner = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-spiegel-tag-'));
+  const weg = () => fs.rmSync(ordner, { recursive: true, force: true });
   try {
     const tar = spawnSync('git', ['-C', quelle, 'archive', '--format=tar', 'refs/tags/' + tag + '^{commit}'], { maxBuffer: 2048 * 1024 * 1024, env: require('./lib/ohne-git-umgebung.js').ohneGitUmgebung() });
-    if (tar.status !== 0) return null;
-    const x = require('./lib/kind-mit-eingabe.js').kindMitEingabe('tar', ['-x', '-C', abzug], { eingabe: tar.stdout, werfen: false, zeitgrenzeMs: 30 * 60 * 1000 });
-    if (x.status !== 0) return null;
-    return R.anhangInhalt(abzug, name);
-  } catch { return null; } finally { fs.rmSync(abzug, { recursive: true, force: true }); }
+    if (tar.status !== 0) { weg(); return null; }
+    const x = require('./lib/kind-mit-eingabe.js').kindMitEingabe('tar', ['-x', '-C', ordner], { eingabe: tar.stdout, werfen: false, zeitgrenzeMs: 30 * 60 * 1000 });
+    if (x.status !== 0) { weg(); return null; }
+    return { ordner, weg };
+  } catch { weg(); return null; }
+}
+/* Eine Anlage, wie das Tag sie ergibt: Buffer, oder null, wenn sie sich nicht fertigen lässt. Gefertigt wird mit dem Werkzeug des Tags
+   selbst: Ein neueres kann aus demselben Stand andere Bytes machen. Trägt der Stand kein eigenes Werkzeug mit dieser Funktion, gilt das
+   hiesige. */
+function anlageAusAbzug(ordner, name) {
+  try {
+    const eigenes = path.join(ordner, 'tools', 'opencode-release-vorbereiten.js');
+    const W = fs.existsSync(eigenes) ? require(eigenes) : R;
+    return (typeof W.anhangInhalt === 'function' ? W : R).anhangInhalt(ordner, name);
+  } catch { return null; }
+}
+function ausTagFertigen(quelle, tag, name) {
+  const abzug = abzugDesTags(quelle, tag);
+  if (!abzug) return null;
+  try { return anlageAusAbzug(abzug.ordner, name); } finally { abzug.weg(); }
 }
 /* Byte für Byte das Tag (22.12.2026): Im öffentlichen Repo liegen keine Pro-Module; die Anhänge wurden vor dem Signieren des Tags auf
    Pro-Texte geprüft ('am-tag'). Darum muss jede Anlage in der Quelle genau die Datei des signierten Tags sein: `tagDatei(name)` liefert sie
    aus dem Tag (Buffer). Fehlt der Vergleich oder weicht eine Anlage ab, wird nichts hochgeladen.
-   Ein Stück, das erst beim Release gefertigt wird (etwa ein Aussteller aus dem Rezept), liegt nicht als Datei im Tag: Für dieses Stück
-   liefert `tagDatei` das Ergebnis einer zweiten Fertigung aus dem Tag-Stand (git archive des Tags, dasselbe Werkzeug). Ist diese
-   Fertigung nicht bytegleich mit der Anlage, oder lässt sie sich nicht fertigen, hält der Spiegel an. Welche Stücke das sind, sagt
-   GEFERTIGT in tools/opencode-release-vorbereiten.js; verglichen wird die Anlage, die hochgeladen wird (anhangInhalt). */
-async function veroeffentlichen({ tag, quelle, api, log = () => {}, tagDatei }) {
+   Eine Anlage ist meist nicht die Datei im Tag, sondern beim Release gefertigt (der Kern mit Bibliotheken und Listen, seine Prüfsumme,
+   der Aussteller aus dem Rezept). `tagDatei` liefert darum für JEDE Anlage das Ergebnis einer zweiten Fertigung aus einem Abzug des Tags
+   (27.12.2026; bis dahin wurden Kern und Prüfsumme mit der rohen Datei verglichen, und der Spiegel hielt bei v1.0.1117 an). Ist die
+   Fertigung nicht bytegleich mit der Anlage, die hochgeladen wird, oder lässt sie sich nicht fertigen, hält der Spiegel an.
+   `datum` steht nur beim Nachtragen: Das Release trägt dann den Tag seiner Fassung und steht nicht als neueste da. */
+async function veroeffentlichen({ tag, quelle, api, log = () => {}, tagDatei, datum, anhang = R.anhangInhalt }) {
   if (typeof tagDatei !== 'function') throw new Error('ohne Vergleich mit dem signierten Tag ' + tag + ' kein Release (tagDatei fehlt)');
   for (const d of R.ANHAENGE) {
     const soll = tagDatei(d);
-    if (!soll || !fs.existsSync(path.join(quelle, d)) || !Buffer.from(soll).equals(R.anhangInhalt(quelle, d))) throw new Error(d + ' ist nicht Byte für Byte die Datei des signierten Tags ' + tag + ' — nichts hochgeladen');
+    if (!soll || !fs.existsSync(path.join(quelle, d)) || !Buffer.from(soll).equals(anhang(quelle, d))) throw new Error(d + ' ist nicht Byte für Byte die Datei des signierten Tags ' + tag + ' — nichts hochgeladen');
   }
-  const r = R.releaseVorbereiten({ quelle, fassung: tag, proPruefung: 'am-tag' });
+  const r = R.releaseVorbereiten({ quelle, fassung: tag, proPruefung: 'am-tag', anhang });
   if (r.fehler.length) throw new Error(r.fehler.join('; '));
   for (const h of r.hinweise || []) log(h);
   const version = tag.slice(1);
   const ziel = fs.mkdtempSync(path.join(os.tmpdir(), 'vd-opencode-release-'));
   try {
-    R.releaseVorbereiten({ quelle, fassung: tag, ziel, proPruefung: 'am-tag' });
+    R.releaseVorbereiten({ quelle, fassung: tag, ziel, proPruefung: 'am-tag', anhang });
     const besteht = await api('GET', '/releases/' + encodeURIComponent(tag));
     if (besteht.status === 200) {
       log('Release ' + tag + ' besteht schon — nichts hochgeladen');
@@ -118,7 +152,8 @@ async function veroeffentlichen({ tag, quelle, api, log = () => {}, tagDatei }) 
         if (a.status !== 200 && a.status !== 201) throw new Error('Hochladen von ' + d.name + ': HTTP ' + a.status);
         log('hochgeladen: ' + d.name);
       }
-      const a = await api('POST', '/releases', { body: fs.readFileSync(path.join(ziel, 'release.json'), 'utf8') });
+      const release = JSON.parse(fs.readFileSync(path.join(ziel, 'release.json'), 'utf8'));
+      const a = await api('POST', '/releases', { body: JSON.stringify(datum ? { ...release, released_at: datum } : release) });
       if (a.status !== 200 && a.status !== 201) throw new Error('Release anlegen: HTTP ' + a.status);
       log('Release ' + tag + ' angelegt');
     }
@@ -138,6 +173,41 @@ async function veroeffentlichen({ tag, quelle, api, log = () => {}, tagDatei }) 
   }
 }
 
+/* Beim Nachtragen gibt es keinen Checkout, der mit dem Tag zu vergleichen wäre. Verglichen wird mit dem, was unter diesem Tag schon
+   veröffentlicht ist: SHA256SUMS am GitHub-Release. `summen` ist deren Text. Liefert den Grund, der dagegen spricht, sonst null. */
+function nachtragAbweichung(summen, anlagen) {
+  const soll = new Map(String(summen || '').split('\n').map((z) => /^([0-9a-f]{64}) [ *](\S+)$/.exec(z.trim())).filter(Boolean).map((m) => [m[2], m[1]]));
+  for (const [name, inhalt] of anlagen) {
+    if (!inhalt) return name + ' lässt sich aus dem Tag nicht fertigen';
+    if (!soll.has(name)) return name + ' steht nicht in den veröffentlichten Prüfsummen';
+    if (crypto.createHash('sha256').update(inhalt).digest('hex') !== soll.get(name)) return name + ' weicht von der veröffentlichten Prüfsumme ab';
+  }
+  return null;
+}
+const summenHolen = async (tag) => {
+  const r = await fetch('https://github.com/' + R.GITHUB_REPO + '/releases/download/' + tag + '/SHA256SUMS');
+  return r.status === 200 ? r.text() : '';
+};
+
+/* Der Aufruf des Workflows. Im Tag-Lauf kommen die Anlagen aus dem Checkout und werden mit dem Abzug des Tags verglichen. Beim Nachtragen
+   fertigt sie das Werkzeug des Tags aus dem Tag, und sie müssen die veröffentlichten sein. */
+async function releaseAusTag({ tag, repo, nachtrag = false, api, log, summenLesen = summenHolen }) {
+  if (nachtrag && nachtragGrund(tag)) throw new Error(nachtragGrund(tag));   // vor dem Abzug: aus ihm liefe Code
+  const abzug = abzugDesTags(repo, tag);
+  if (!abzug) throw new Error('das Tag ' + tag + ' lässt sich nicht lesen');
+  try {
+    const tagDatei = (d) => anlageAusAbzug(abzug.ordner, d);
+    if (!nachtrag) return await veroeffentlichen({ tag, quelle: repo, api, tagDatei, log });
+    const anlagen = new Map(R.ANHAENGE.map((d) => [d, tagDatei(d)]));
+    const ab = nachtragAbweichung(await summenLesen(tag), anlagen);
+    if (ab) throw new Error('Nachtrag ' + tag + ': ' + ab + ' — nichts hochgeladen');
+    const datum = String(spawnSync('git', ['-C', repo, 'for-each-ref', '--format=%(creatordate:iso-strict)', 'refs/tags/' + tag], { encoding: 'utf8', env: require('./lib/ohne-git-umgebung.js').ohneGitUmgebung() }).stdout || '').trim();
+    if (!datum) throw new Error('das Tag ' + tag + ' trägt kein Datum');
+    const fertig = (d) => anlagen.get(d);
+    return await veroeffentlichen({ tag, quelle: abzug.ordner, api, datum, log, tagDatei: fertig, anhang: (_, d) => fertig(d) });
+  } finally { abzug.weg(); }
+}
+
 function tokenApi(token) {
   return async (methode, pfad, { body, datei, binaer } = {}) => {
     const kopf = { 'PRIVATE-TOKEN': token };
@@ -154,7 +224,7 @@ function git(args) { return spawnSync('git', args, { encoding: 'utf8' }); }
 async function main(argv) {
   const wert = (n) => { const i = argv.indexOf(n); return i >= 0 ? argv[i + 1] : undefined; };
   if (argv.includes('--plan')) {
-    const p = spiegelPlan({ refTyp: process.env.GITHUB_REF_TYPE, refName: process.env.GITHUB_REF_NAME, ereignis: process.env.GITHUB_EVENT_NAME });
+    const p = spiegelPlan({ refTyp: process.env.GITHUB_REF_TYPE, refName: process.env.GITHUB_REF_NAME, ereignis: process.env.GITHUB_EVENT_NAME, nachtrag: process.env.VD_NACHTRAG });
     if (p.fehler) { console.error('[spiegel] ' + p.fehler); return 1; }
     console.log(p.refspecs.join('\n'));
     return 0;
@@ -188,10 +258,7 @@ async function main(argv) {
   }
   if (wert('--release')) {
     const tag = wert('--release');
-    const quelle = path.resolve(wert('--quelle') || '.');
-    const tagDatei = (d) => { const x = spawnSync('git', ['-C', quelle, 'show', 'refs/tags/' + tag + '^{commit}:' + d], { maxBuffer: 512 * 1024 * 1024, env: require('./lib/ohne-git-umgebung.js').ohneGitUmgebung() }); return x.status === 0 ? x.stdout : null; };
-    const ausDemTag = (d) => (R.GEFERTIGT.includes(d) ? ausTagFertigen(quelle, tag, d) : tagDatei(d));
-    await veroeffentlichen({ tag, quelle, api, tagDatei: ausDemTag, log: (z) => console.log('[spiegel] ' + z) });
+    await releaseAusTag({ tag, repo: path.resolve(wert('--quelle') || '.'), nachtrag: argv.includes('--nachtrag'), api, log: (z) => console.log('[spiegel] ' + z) });
     return 0;
   }
   console.error('[spiegel] unbekannter Aufruf — s. Kopf der Datei.');
@@ -199,4 +266,4 @@ async function main(argv) {
 }
 
 if (require.main === module) main(process.argv.slice(2)).then((c) => { process.exitCode = c; }, (e) => { console.error('[spiegel] ABBRUCH: ' + e.message); process.exitCode = 1; });
-module.exports = { ausTagFertigen, spiegelPlan, tagPruefen, tokenFrist, tokenArt, veroeffentlichen, ERSTE_SIGNIERTE, WARN_TAGE };
+module.exports = { nachtragAbweichung, summenHolen, abzugDesTags, anlageAusAbzug, ausTagFertigen, releaseAusTag, spiegelPlan, tagPruefen, tokenFrist, tokenArt, veroeffentlichen, ERSTE_SIGNIERTE, WARN_TAGE };

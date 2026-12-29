@@ -10,11 +10,11 @@
       "label": "Identität & Person",
       "format": "SD_JWT_VC",
       "icon": "user",
-      "einfuehrungstext": "Name, Foto, Kontakt — das Deckblatt Ihres Depots.",
+      "einfuehrungstext": "Name, Foto, Kontakt",
       "exporte": [
         {
           "format": "sd-jwt-vc-identitaet",
-          "label": "Angaben zur Person als Selbstauskunft zum Import in andere Programme"
+          "label": "Angaben zur Person (Selbstauskunft)"
         },
         {
           "format": "vcard-identitaet",
@@ -194,7 +194,7 @@
               "id": "maritalStatus",
               "label": "Familienstand",
               "typ": "auswahl",
-              "hint": "Bestimmt die gesetzliche Erbfolge.",
+              "hint": "Beeinflusst die gesetzliche Erbfolge.",
               "optionen": [
                 {
                   "wert": "ledig",
@@ -253,7 +253,7 @@
               "id": "dateOfSeparation",
               "label": "Trennungsdatum",
               "typ": "datum",
-              "hint": "Stichtag für Steuer und Vermögensauskunft; Beweislast trägt, wer sich darauf beruft.",
+              "hint": "Wichtig für die Auskunft über das Vermögen und für die Steuer.",
               "sichtbarWenn": {
                 "feld": "maritalStatus",
                 "wert": [
@@ -402,7 +402,6 @@
               "id": "profilePhotoCoverPage",
               "label": "Profilfoto (Deckblatt)",
               "typ": "ref",
-              "hint": "Ein Foto als Deckblatt Ihres Depots.",
               "entitaet": "mappe"
             },
             {
@@ -583,7 +582,7 @@
       "label": "Meine Menschen",
       "format": "GENERISCH",
       "icon": "users",
-      "einfuehrungstext": "Familie, Freunde, Ansprechpersonen — wer Ihnen wichtig ist und wie man sie erreicht. Auch jene, die sonst niemand kennt.",
+      "einfuehrungstext": "Familie, Freunde, Ansprechpersonen",
       "exporte": [
         {
           "format": "vcard-menschen",
@@ -599,7 +598,7 @@
         {
           "id": "menschen-liste",
           "label": "Menschen",
-          "hint": "Menschen, die Ihnen wichtig sind. Manche kennt jeder, manche kennt sonst niemand — alle gehören hierher: auch nicht-verheiratete Partnerinnen und Partner, beste Freundinnen und Freunde, wichtige Bezugspersonen.",
+          "hint": "Auch nicht verheiratete Partnerinnen und Partner, Freundinnen, Freunde und Bezugspersonen.",
           "felder": [
             {
               "id": "menschen",
@@ -792,7 +791,7 @@
                   "id": "legalRepresentationParental",
                   "label": "Gesetzliche Vertretung (elterliche Sorge)",
                   "typ": "auswahl",
-                  "hint": "Die elterliche Sorge ist keine Vollmacht, die man erteilt. Sie gilt von Gesetzes wegen. Wenn Sie später ein eigenes Depot für Ihr Kind anlegen, brauchen Sie diese Angabe dafür.",
+                  "hint": "Die elterliche Sorge ist keine Vollmacht, die man erteilt. Wer sie hat, bestimmen das Gesetz oder das Familiengericht. Wenn Sie später ein eigenes Depot für Ihr Kind anlegen, brauchen Sie diese Angabe dafür.",
                   "optionen": [
                     {
                       "wert": "gemeinsam",
@@ -1138,7 +1137,7 @@
               "label": "Pflegezeit / Familienpflegezeit",
               "typ": "text",
               "beispiel": "Pflegezeit beim Arbeitgeber beantragt, 3 Monate ab 09/2026",
-              "hint": "Beschäftigte können sich für die Pflege naher Angehöriger freistellen lassen — Pflegezeit (bis 6 Monate) oder Familienpflegezeit (Teilzeit, bis 24 Monate).",
+              "hint": "Wer nahe Angehörige zu Hause pflegt, kann sich freistellen lassen: bis 6 Monate ganz oder teilweise (Pflegezeit, Anspruch bei mehr als 15 Beschäftigten) oder bis 24 Monate in Teilzeit mit mindestens 15 Wochenstunden (Familienpflegezeit, Anspruch bei mehr als 25 Beschäftigten ohne Auszubildende). Beides zusammen dauert höchstens 24 Monate je Angehörigem. In kleineren Betrieben muss der Arbeitgeber zustimmen.",
               "sensibel": true
             }
           ]
@@ -1151,7 +1150,7 @@
               "id": "spouseOrCivilPartner",
               "label": "Ehepartnerin/Ehepartner oder Lebenspartnerin/Lebenspartner",
               "typ": "ref",
-              "hint": "Über „Neue Person anlegen“ direkt erfassen. Der Familienstand selbst steht im Bereich Identität.",
+              "hint": "Der Familienstand steht im Bereich Identität.",
               "entitaet": "person",
               "verweisZweck": "familiaer"
             }
@@ -1164,7 +1163,7 @@
       "label": "Mobilität & Reise",
       "format": "GENERISCH",
       "icon": "car",
-      "einfuehrungstext": "Was Sie bewegt — und was Sie brauchen, wenn Sie unterwegs sind oder im Ausland Hilfe nötig wird.",
+      "einfuehrungstext": "Fahrzeuge, Führerschein, Reisepass und Auslandsregistrierung",
       "sektionen": [
         {
           "id": "fahrzeuge-fuehrerschein",
@@ -1300,14 +1299,14 @@
               "label": "Führerschein — frühere Angabe",
               "typ": "text",
               "beispiel": "B, BE — Klasse, Ablageort Geldbeutel",
-              "hint": "Automatisch übernommen: die alte Angabe mischte Klasse und Ablageort in einem Text (vor der Trennung in zwei Felder).",
+              "hint": "Aus einer früheren Fassung übernommen.",
               "sensibel": true
             },
             {
               "id": "drivingLicenceValidUntil",
               "label": "Führerschein — gültig bis",
               "typ": "datum",
-              "hint": "Das Ablaufdatum steht auf Ihrem Führerschein. Ältere Führerscheine müssen unter Umständen umgetauscht werden — Näheres erfahren Sie bei Ihrer Führerscheinstelle.",
+              "hint": "Das Ablaufdatum steht auf Ihrem Führerschein. Wurde er vor dem 19. Januar 2013 ausgestellt, gilt ein fester Umtauschtag; danach ist er ungültig. Der Tag hängt vom Ausstellungsjahr oder Ihrem Geburtsjahr ab. Ihre Führerscheinstelle nennt ihn.",
               "sensibel": true,
               "marken": [
                 "laeuftAb"
@@ -1330,7 +1329,6 @@
               "id": "passportIssuedOn",
               "label": "Reisepass — ausgestellt am",
               "typ": "datum",
-              "hint": "Trägt zum Vorschlag für „gültig bis“ bei — Sie sehen das echte Datum in Ihrem Reisepass.",
               "sensibel": true,
               "marken": [
                 "giltAb"
@@ -1350,7 +1348,7 @@
               "id": "elefandRegistrations",
               "label": "ELEFAND-Registrierungen",
               "typ": "liste",
-              "hint": "Jede Registrierung als eigener Eintrag. ELEFAND ist die Krisenvorsorgeliste des Auswärtigen Amts. Bei Naturkatastrophen, Krisen oder Konflikten im Ausland kann die Botschaft Sie so erreichen und evakuieren. Registrierung: elefand.diplo.de",
+              "hint": "Jede Registrierung als eigener Eintrag. ELEFAND ist die Krisenvorsorgeliste des Auswärtigen Amts. Bei Naturkatastrophen, Krisen oder Konflikten im Ausland kann die Botschaft Sie so schneller erreichen, informieren und in Hilfsmaßnahmen einbeziehen. Registrierung: krisenvorsorgeliste.diplo.de",
               "unterFelder": [
                 {
                   "id": "system",
@@ -1402,7 +1400,7 @@
       "exporte": [
         {
           "format": "sd-jwt-vc-finanzen",
-          "label": "Angaben zu Finanzen als Selbstauskunft zum Import in andere Programme"
+          "label": "Angaben zu Finanzen (Selbstauskunft)"
         }
       ],
       "wizards": [],
@@ -1437,7 +1435,7 @@
               "label": "Betriebliche Altersvorsorge (bAV) — Anbieter",
               "typ": "text",
               "beispiel": "Allianz Pensionskasse",
-              "hint": "Der Anbieter — z. B. eine Versicherung oder Pensionskasse. Bleibt Freitext, der Markt ändert sich."
+              "hint": "Zum Beispiel eine Versicherung oder Pensionskasse."
             },
             {
               "id": "companyPensionScheme",
@@ -1555,7 +1553,7 @@
               "id": "accounts",
               "label": "Konten",
               "typ": "liste",
-              "hint": "Jedes Konto als eigener Eintrag — welche Konten es gibt, für den Erbfall und die Übersicht. Kein Kontostand, keine Auszüge.",
+              "hint": "Für Erbfall und Übersicht. Keine Kontostände oder Auszüge eintragen.",
               "unterFelder": [
                 {
                   "id": "institution",
@@ -1584,7 +1582,7 @@
                   "id": "bankingPowersOfAttorneyFrom",
                   "label": "Bankvollmachten aus dem Bereich Vorsorge",
                   "typ": "refMehrfach",
-                  "hint": "Kreuzen Sie an, welche Bankvollmachten für dieses Konto gelten. Mehrere sind möglich. Die bevollmächtigte Person tragen Sie im Bereich Vorsorge ein, hier nicht noch einmal.",
+                  "hint": "Die bevollmächtigte Person tragen Sie im Bereich Vorsorge ein.",
                   "entitaet": "bank-power-of-attorney"
                 },
                 {
@@ -1727,7 +1725,7 @@
               "id": "assetsForTheEstate",
               "label": "Vermögenswerte für den Nachlass",
               "typ": "liste",
-              "hint": "Jeder Vermögenswert als eigener Eintrag. Ein Überblick, was im Erbfall vorhanden ist — die Zugänge selbst stehen in den Konto- und Vorsorge-Feldern.",
+              "hint": "Vermögen, das zum Nachlass gehört. Zugänge tragen Sie bei Konten und Vorsorge ein.",
               "ebene": "modul",
               "unterFelder": [
                 {
@@ -1739,11 +1737,206 @@
                 },
                 {
                   "id": "withWhom",
-                  "label": "Ort / Stelle",
+                  "label": "Ort / Institution",
                   "typ": "text",
                   "beispiel": "München, Schwanthalerstraße",
                   "sensibel": true
                 }
+              ]
+            },
+            {
+              "id": "medicalInvoices",
+              "label": "Arztrechnungen",
+              "typ": "liste",
+              "hint": "Jede Rechnung als eigener Eintrag. Diagnosen und einzelne Leistungen stehen nur in der Rechnung.",
+              "sensibel": true,
+              "ebene": "modul",
+              "unterFelder": [
+                {
+                  "id": "invoiceIssuer",
+                  "label": "Rechnungssteller",
+                  "typ": "text",
+                  "sensibel": true
+                },
+                {
+                  "id": "invoiceNumber",
+                  "label": "Rechnungsnummer",
+                  "typ": "text",
+                  "sensibel": true
+                },
+                {
+                  "id": "invoiceDate",
+                  "label": "Rechnungsdatum",
+                  "typ": "datum",
+                  "sensibel": true
+                },
+                {
+                  "id": "treatedPerson",
+                  "label": "Behandelte Person",
+                  "typ": "text",
+                  "sensibel": true
+                },
+                {
+                  "id": "treatmentFrom",
+                  "label": "Beginn der Behandlung",
+                  "typ": "datum",
+                  "sensibel": true
+                },
+                {
+                  "id": "treatmentUntil",
+                  "label": "Ende der Behandlung",
+                  "typ": "datum",
+                  "sensibel": true
+                },
+                {
+                  "id": "invoiceAmount",
+                  "label": "Rechnungsbetrag",
+                  "typ": "text",
+                  "sensibel": true
+                },
+                {
+                  "id": "currency",
+                  "label": "Rechnungswährung",
+                  "typ": "auswahl",
+                  "sensibel": true,
+                  "optionen": [
+                    {
+                      "wert": "EUR",
+                      "label": "EUR"
+                    },
+                    {
+                      "wert": "USD",
+                      "label": "USD"
+                    },
+                    {
+                      "wert": "GBP",
+                      "label": "GBP"
+                    },
+                    {
+                      "wert": "CHF",
+                      "label": "CHF"
+                    },
+                    {
+                      "wert": "sonstige",
+                      "label": "Sonstige"
+                    }
+                  ]
+                },
+                {
+                  "id": "dueOn",
+                  "label": "Zahlbar bis",
+                  "typ": "datum",
+                  "sensibel": true
+                },
+                {
+                  "id": "paidOn",
+                  "label": "Bezahlt am",
+                  "typ": "datum",
+                  "sensibel": true
+                },
+                {
+                  "id": "submittedToInsurerOn",
+                  "label": "Bei der Versicherung eingereicht am",
+                  "typ": "datum",
+                  "sensibel": true
+                },
+                {
+                  "id": "submittedToFurtherPayerOn",
+                  "label": "Bei einer weiteren Institution eingereicht am",
+                  "typ": "datum",
+                  "hint": "Zum Beispiel bei der Beihilfe.",
+                  "sensibel": true
+                },
+                {
+                  "id": "reimbursedAmount",
+                  "label": "Erstatteter Betrag",
+                  "typ": "text",
+                  "sensibel": true
+                },
+                {
+                  "id": "taxEarmarked",
+                  "label": "Für die Steuererklärung vorgemerkt",
+                  "typ": "auswahl",
+                  "sensibel": true,
+                  "optionen": [
+                    {
+                      "wert": "ja",
+                      "label": "ja"
+                    },
+                    {
+                      "wert": "nein",
+                      "label": "nein"
+                    }
+                  ]
+                }
+              ]
+            }
+          ],
+          "karten": [
+            {
+              "id": "fg-finanzen-steuern",
+              "label": "Steuern & Beratung",
+              "felder": [
+                "taxIdsTaxNumbers",
+                "taxAdvisor",
+                "taxAdvisorContact",
+                "latestTaxReturnStorageLocation",
+                "taxSoftware",
+                "taxParticulars",
+                "financialAdvisorNameContact"
+              ]
+            },
+            {
+              "id": "fg-finanzen-altersvorsorge",
+              "label": "Altersvorsorge",
+              "felder": [
+                "companyPensionSchemeBav",
+                "companyPensionScheme",
+                "companyPensionPolicyNumber",
+                "companyPensionAgreedStartDate",
+                "privatePensionProvision",
+                "policyContractNumber",
+                "privatePensionProvisionAgreed"
+              ]
+            },
+            {
+              "id": "fg-finanzen-versicherungen",
+              "label": "Versicherungen",
+              "felder": [
+                "privateInsurancePolicies"
+              ]
+            },
+            {
+              "id": "fg-finanzen-arztrechnungen",
+              "label": "Arztrechnungen",
+              "felder": [
+                "medicalInvoices"
+              ]
+            },
+            {
+              "id": "fg-finanzen-konten",
+              "label": "Konten & Karten",
+              "felder": [
+                "accounts",
+                "creditCards"
+              ]
+            },
+            {
+              "id": "fg-finanzen-vermoegen",
+              "label": "Vermögen & Nachlass",
+              "felder": [
+                "valuablesStorageLocations",
+                "digitalBalances",
+                "cryptoWalletsOverview",
+                "assetsForTheEstate"
+              ]
+            },
+            {
+              "id": "fg-finanzen-schulden",
+              "label": "Schulden & Forderungen",
+              "felder": [
+                "ongoingLoansDebts",
+                "outstandingClaimsGuarantees"
               ]
             }
           ]
@@ -1813,7 +2006,7 @@
               "label": "Einkommen weiterer Personen im Haushalt",
               "typ": "text",
               "beispiel": "2.100 EUR",
-              "hint": "Monatlich, zusammengerechnet — für Anträge, die auf den Haushalt sehen, nicht nur auf Sie.",
+              "hint": "Monatlich, zusammengerechnet. Wird für Anträge gebraucht, die das Haushaltseinkommen berücksichtigen.",
               "sensibel": true
             },
             {
@@ -1848,7 +2041,7 @@
       "label": "Gesundheit",
       "format": "FHIR_IPS",
       "icon": "heartPulse",
-      "einfuehrungstext": "Ärzte, Medikamente, Allergien, Befunde — beisammen für den nächsten Termin und für den Notfall.",
+      "einfuehrungstext": "Ärzte, Medikamente, Allergien, Befunde",
       "exporte": [
         {
           "format": "fhir-ips",
@@ -2308,6 +2501,61 @@
               "ebene": "modul"
             },
             {
+              "id": "electronicPatientRecordStatus",
+              "label": "Elektronische Patientenakte (ePA)",
+              "typ": "auswahl",
+              "hint": "Hier halten Sie fest, was Sie erklärt haben. Den Widerspruch selbst erklären Sie gegenüber Ihrer Krankenkasse oder in deren App (§ 344 SGB V).",
+              "sensibel": true,
+              "optionen": [
+                {
+                  "wert": "available",
+                  "label": "angelegt, kein Widerspruch"
+                },
+                {
+                  "wert": "objected",
+                  "label": "der gesamten Akte widersprochen"
+                },
+                {
+                  "wert": "partly-objected",
+                  "label": "angelegt, einzelnen Teilen widersprochen"
+                }
+              ],
+              "ebene": "modul"
+            },
+            {
+              "id": "electronicPatientRecordObjectedFunctions",
+              "label": "Widersprochene Funktionen",
+              "typ": "mehrfachauswahl",
+              "sensibel": true,
+              "optionen": [
+                {
+                  "wert": "medication",
+                  "label": "Medikationsprozess"
+                },
+                {
+                  "wert": "erp-submission",
+                  "label": "Übernahme der Daten aus E-Rezepten"
+                }
+              ],
+              "sichtbarWenn": {
+                "feld": "electronicPatientRecordStatus",
+                "wert": "partly-objected"
+              },
+              "ebene": "modul"
+            },
+            {
+              "id": "electronicPatientRecordObjectionDetails",
+              "label": "Weitere Widersprüche",
+              "typ": "text",
+              "beispiel": "Zugriff der Zahnarztpraxis · Befunde aus der Psychotherapie",
+              "sensibel": true,
+              "sichtbarWenn": {
+                "feld": "electronicPatientRecordStatus",
+                "wert": "partly-objected"
+              },
+              "ebene": "modul"
+            },
+            {
               "id": "healthInsuranceCards",
               "label": "Krankenkassenkarten",
               "typ": "liste",
@@ -2589,7 +2837,7 @@
                 },
                 {
                   "id": "institution",
-                  "label": "Stelle",
+                  "label": "Institution",
                   "typ": "text",
                   "beispiel": "Universitätsklinikum, Krankenkasse",
                   "sensibel": true
@@ -2663,7 +2911,7 @@
                   "id": "withdrawalRoute",
                   "label": "Widerrufsweg",
                   "typ": "textarea",
-                  "beispiel": "Stelle, Formular oder App für den Widerruf",
+                  "beispiel": "Institution, Formular oder App für den Widerruf",
                   "hint": "Eine Einwilligung können Sie jederzeit widerrufen; der Widerruf gilt für die Zukunft. Was schon ausgewertet oder in einem Vorhaben verwendet wird, holt er in der Regel nicht zurück. Einen Widerspruch können Sie zurücknehmen.",
                   "sensibel": true
                 },
@@ -2707,7 +2955,10 @@
               "label": "Unterlagen & Befunde",
               "felder": [
                 "findingsOnAUsbStick",
-                "preventiveCheckUpsLatestDates"
+                "preventiveCheckUpsLatestDates",
+                "electronicPatientRecordStatus",
+                "electronicPatientRecordObjectedFunctions",
+                "electronicPatientRecordObjectionDetails"
               ]
             },
             {
@@ -2781,11 +3032,11 @@
       "label": "Bildung & Beruf",
       "format": "BILDUNG",
       "icon": "graduationCap",
-      "einfuehrungstext": "Ihr Weg durch Schule, Ausbildung und Beruf — und wo die Zeugnisse liegen.",
+      "einfuehrungstext": "Schule, Ausbildung, Beruf und Zeugnisse",
       "exporte": [
         {
           "format": "bildungsangaben",
-          "label": "Angaben zu Bildung für Programme, die Bildungsnachweise lesen"
+          "label": "Bildungsangaben (maschinenlesbar)"
         }
       ],
       "sektionen": [
@@ -2797,7 +3048,7 @@
               "id": "schoolLeavingQualification",
               "label": "Schulabschluss",
               "typ": "auswahl",
-              "hint": "Relevant für Rentenansprüche (Ausbildungszeiten) und bei der Heimaufnahme als Teil Ihrer Biografie.",
+              "hint": "Relevant für Rentenansprüche (Ausbildungszeiten).",
               "optionen": [
                 {
                   "wert": "kein_abschluss",
@@ -2836,14 +3087,13 @@
               "label": "Schulabschluss — frühere Angabe",
               "typ": "text",
               "beispiel": "Abitur 1985, Maximiliansgymnasium München",
-              "hint": "Automatisch übernommen: die alte Angabe mischte Abschluss, Jahr und Schule in einem Text."
+              "hint": "Aus einer früheren Fassung übernommen."
             },
             {
               "id": "school",
               "label": "Schule",
               "typ": "text",
-              "beispiel": "Maximiliansgymnasium, München",
-              "hint": "Teil Ihrer Bildungsbiografie — und hilft, Zeugnisse oder Ersatzdokumente später wiederzufinden."
+              "beispiel": "Maximiliansgymnasium, München"
             },
             {
               "id": "vocationalTraining",
@@ -2900,7 +3150,7 @@
               "label": "Berufsausbildung — frühere Angabe",
               "typ": "text",
               "beispiel": "Bankkauffrau, IHK München, 1988",
-              "hint": "Automatisch übernommen: die alte Angabe mischte Beruf, Betrieb und Jahr in einem Text."
+              "hint": "Aus einer früheren Fassung übernommen."
             },
             {
               "id": "universityDegreeType",
@@ -2965,7 +3215,7 @@
               "label": "Studium — frühere Angabe",
               "typ": "text",
               "beispiel": "Diplom-Volkswirtin, LMU München, 1995",
-              "hint": "Automatisch übernommen: die alte Angabe mischte Abschlussart, Fach, Hochschule und Jahr in einem Text."
+              "hint": "Aus einer früheren Fassung übernommen."
             },
             {
               "id": "certificatesQualifications",
@@ -2979,14 +3229,14 @@
               "label": "Beruf / Tätigkeit",
               "typ": "text",
               "beispiel": "Volkswirtin, Bayerische Landesbank",
-              "hint": "Aktueller oder früherer Hauptberuf. Wichtig für Biografie und für Rentenansprüche, Betriebsrenten oder Versorgungswerks-Leistungen. Vorschläge sind grobe Kategorien, keine Grenze — die genaue Bezeichnung bleibt frei."
+              "hint": "Aktueller oder früherer Hauptberuf. Wichtig für Rentenansprüche, Betriebsrenten oder Versorgungswerks-Leistungen."
             },
             {
               "id": "employer",
               "label": "Arbeitgeber",
               "typ": "ref",
               "beispiel": "Bayerische Landesbank",
-              "hint": "Bei wem sind oder waren Sie angestellt? Wird für Rentenauskünfte, Betriebsrenten und Zeugnisse gebraucht — das Feld darüber beschreibt die Tätigkeit, dieses den Betrieb.",
+              "hint": "Wird für Rentenauskünfte, Betriebsrenten und Zeugnisse gebraucht.",
               "entitaet": "institution",
               "verweisZweck": "geschaeftlich"
             },
@@ -3003,15 +3253,13 @@
               "id": "employerAddress",
               "label": "Arbeitgeber-Adresse",
               "typ": "text",
-              "beispiel": "Brienner Str. 18, 80333 München",
-              "hint": "Damit die Adresse griffbereit ist, wenn Sie oder Angehörige sie brauchen — etwa für Rentenauskünfte oder Nachfragen."
+              "beispiel": "Brienner Str. 18, 80333 München"
             },
             {
               "id": "lastEmployer",
               "label": "Letzter Arbeitgeber",
               "typ": "text",
-              "beispiel": "Bayerische Landesbank",
-              "hint": "Gehört zu Ihrer beruflichen Übersicht — und ist der Kontakt für spätere Fragen zu Rente oder Zeugnissen."
+              "beispiel": "Bayerische Landesbank"
             },
             {
               "id": "typeOfIncome",
@@ -3054,7 +3302,7 @@
               "label": "Einkommensart — frühere Angabe",
               "typ": "text",
               "beispiel": "Angestellt, Nebentätigkeit selbstständig",
-              "hint": "Automatisch übernommen: Teile der alten Angabe waren keinem Katalogwert eindeutig zuzuordnen (vor der Umstellung auf ein Auswahlfeld).",
+              "hint": "Aus einer früheren Fassung übernommen.",
               "sensibel": true
             },
             {
@@ -3062,7 +3310,6 @@
               "label": "Brutto-Monatseinkommen",
               "typ": "text",
               "beispiel": "5.200 EUR",
-              "hint": "Ihr aktuelles Bruttogehalt pro Monat — für Ihre eigene Übersicht und dort, wo Einkommensnachweise gebraucht werden.",
               "sensibel": true
             },
             {
@@ -3070,7 +3317,6 @@
               "label": "Netto-Monatseinkommen",
               "typ": "text",
               "beispiel": "3.150 EUR",
-              "hint": "Ihr Nettoeinkommen pro Monat — für Ihre eigene Übersicht.",
               "sensibel": true
             },
             {
@@ -3078,7 +3324,7 @@
               "label": "Gehaltsnachweis (Ablageort)",
               "typ": "text",
               "beispiel": "Online im BayernLB-Postfach, PDF in „Finanzen 2024“",
-              "hint": "Behörden verlangen diesen als Beleg — die Angabe hilft Angehörigen und Ihnen beim schnellen Auffinden.",
+              "hint": "Wird von Behörden als Beleg verlangt.",
               "sensibel": true
             },
             {
@@ -3135,7 +3381,7 @@
       "exporte": [
         {
           "format": "sd-jwt-vc-sozialversicherung",
-          "label": "Angaben zur Sozialversicherung als Selbstauskunft zum Import in andere Programme"
+          "label": "Angaben zur Sozialversicherung (Selbstauskunft)"
         }
       ],
       "wizards": [
@@ -3207,7 +3453,7 @@
               "id": "careLevel",
               "label": "Pflegegrad",
               "typ": "auswahl",
-              "hint": "Pflegegrad 1–5 wird vom Medizinischen Dienst (MD) festgestellt. Maßgeblich für Leistungen der Pflegekasse.",
+              "hint": "Den Pflegegrad (1 bis 5) legt die Pflegekasse oder die private Pflegeversicherung fest. Grundlage ist ein Gutachten, meist vom Medizinischen Dienst oder, bei privat Versicherten, von Medicproof. Vom Pflegegrad hängt ab, welche Leistungen möglich sind.",
               "sensibel": true,
               "optionen": [
                 {
@@ -3326,7 +3572,7 @@
               "label": "Pflegegeld — frühere Angabe",
               "typ": "text",
               "beispiel": "Pflegegeld Pflegegrad 3, 599 EUR/Monat; Kombinationsleistung",
-              "hint": "Automatisch übernommen: die alte Angabe mischte Pflegegrad, Leistungsart und Betrag in einem Text. Der Pflegegrad steht bereits oben.",
+              "hint": "Aus einer früheren Fassung übernommen. Der Pflegegrad steht oben.",
               "sensibel": true
             }
           ]
@@ -3451,7 +3697,6 @@
               "label": "Ambulanter Pflegedienst — Name & Kontakt",
               "typ": "ref",
               "beispiel": "Sozialstation St. Anna, München",
-              "hint": "Welcher ambulante Pflegedienst betreut die Pflege? Über „Neue Institution anlegen“ direkt erfassen.",
               "sensibel": true,
               "entitaet": "institution",
               "verweisZweck": "aerztlich",
@@ -3523,7 +3768,7 @@
       "label": "Vorsorge & Recht",
       "format": "GENERISCH",
       "icon": "scale",
-      "einfuehrungstext": "Vollmacht, Testament, Patientenverfügung — damit Ihr Wille gilt.",
+      "einfuehrungstext": "Vollmacht, Testament, Patientenverfügung",
       "exporte": [
         {
           "format": "ics-vorsorge",
@@ -3553,7 +3798,6 @@
               "id": "provisionInstruments",
               "label": "Vorsorgedokumente",
               "typ": "liste",
-              "hint": "Tragen Sie jedes Vorsorgedokument als eigenen Eintrag ein, etwa eine Vollmacht oder eine Patientenverfügung. Wählen Sie zuerst die Art. Danach erscheinen die passenden Felder.",
               "unterFelder": [
                 {
                   "id": "instrument",
@@ -3602,7 +3846,7 @@
                   "optionen": [
                     {
                       "wert": "eigenhaendig",
-                      "label": "vollständig von Hand geschrieben und unterschrieben",
+                      "label": "vollständig mit eigener Hand geschrieben und unterschrieben",
                       "sichtbarWenn": {
                         "feld": "instrument",
                         "wert": [
@@ -3745,6 +3989,109 @@
                   "typ": "ref",
                   "sensibel": true,
                   "entitaet": "mappe"
+                },
+                {
+                  "id": "custodyAt",
+                  "label": "Verwahrt",
+                  "typ": "auswahl",
+                  "hint": "Ein eigenhändig geschriebenes Testament kann auf Verlangen beim Amtsgericht in besondere amtliche Verwahrung gegeben werden (§ 2248 BGB).",
+                  "optionen": [
+                    {
+                      "wert": "zuhause",
+                      "label": "selbst (zu Hause oder an einem eigenen Ort)",
+                      "sichtbarWenn": {
+                        "feld": "instrument",
+                        "wert": "will"
+                      }
+                    },
+                    {
+                      "wert": "notar",
+                      "label": "bei einer Notarin oder einem Notar"
+                    },
+                    {
+                      "wert": "amtsgericht",
+                      "label": "beim Amtsgericht (besondere amtliche Verwahrung)"
+                    }
+                  ],
+                  "sichtbarWenn": {
+                    "feld": "instrument",
+                    "wert": [
+                      "will",
+                      "contract-of-inheritance"
+                    ]
+                  }
+                },
+                {
+                  "id": "custodyOffice",
+                  "label": "Verwahrstelle",
+                  "typ": "text",
+                  "beispiel": "Amtsgericht Musterstadt oder Notariat Beispiel",
+                  "sichtbarWenn": {
+                    "feld": "custodyAt",
+                    "wert": [
+                      "notar",
+                      "amtsgericht"
+                    ]
+                  }
+                },
+                {
+                  "id": "custodyRegisterNumber",
+                  "label": "Verwahrnummer oder Verwahrbuchnummer",
+                  "typ": "text",
+                  "hint": "Die Verwahrbuchnummer steht auf dem Hinterlegungsschein.",
+                  "sensibel": true,
+                  "sichtbarWenn": {
+                    "feld": "custodyAt",
+                    "wert": "amtsgericht"
+                  }
+                },
+                {
+                  "id": "depositCertificateLocation",
+                  "label": "Ablageort des Hinterlegungsscheins",
+                  "typ": "text",
+                  "sensibel": true,
+                  "sichtbarWenn": {
+                    "feld": "custodyAt",
+                    "wert": "amtsgericht"
+                  }
+                },
+                {
+                  "id": "registeredInCentralWillRegister",
+                  "label": "Im Zentralen Testamentsregister registriert",
+                  "typ": "auswahl",
+                  "hint": "Registriert werden notarielle und amtlich verwahrte Testamente sowie Erbverträge, und zwar durch die Notarin, den Notar oder das Gericht; der Inhalt wird dort nicht gespeichert (§ 78d Bundesnotarordnung).",
+                  "optionen": [
+                    {
+                      "wert": "ja",
+                      "label": "ja"
+                    },
+                    {
+                      "wert": "nein",
+                      "label": "nein"
+                    },
+                    {
+                      "wert": "unbekannt",
+                      "label": "weiß ich nicht"
+                    }
+                  ],
+                  "sichtbarWenn": {
+                    "feld": "custodyAt",
+                    "wert": [
+                      "notar",
+                      "amtsgericht"
+                    ]
+                  }
+                },
+                {
+                  "id": "centralWillRegisterNumber",
+                  "label": "Registernummer im Zentralen Testamentsregister",
+                  "typ": "text",
+                  "hint": "Das Register teilt die Nummer der Notarin, dem Notar oder dem Gericht mit.",
+                  "sensibel": true,
+                  "sichtbarWenn": {
+                    "feld": "registeredInCentralWillRegister",
+                    "wert": "ja"
+                  }
                 },
                 {
                   "id": "dateOfLastChange",
@@ -4349,7 +4696,7 @@
                   "id": "copyDepositedInTheRegister",
                   "label": "Abschrift im Register hinterlegt",
                   "typ": "auswahl",
-                  "hint": "Das Zentrale Vorsorgeregister kann zu Ihrer Registrierung auch eine elektronische Abschrift Ihrer Vorsorgevollmacht, Betreuungsverfügung oder Patientenverfügung aufnehmen. Einreichen kann sie nur ein Notariat oder eine beim Register zugelassene Stelle, etwa eine Anwaltskanzlei, ein Betreuungsverein oder eine Betreuungsbehörde, nicht Sie selbst. Einsehen können die Abschrift vor allem Sie selbst, die Stelle, die sie eingereicht hat, Betreuungsgerichte sowie Ärztinnen und Ärzte, die über eine dringende Behandlung entscheiden müssen. Die Abschrift ersetzt nicht das Original. Ob die Verfügung noch gilt, zeigt das Register nicht. Hat eine Stelle eine Abschrift für Sie hinterlegt? Dann tragen Sie es hier ein.",
+                  "hint": "Das Zentrale Vorsorgeregister kann zu Ihrer Registrierung auch eine elektronische Abschrift Ihrer Vorsorgevollmacht, Betreuungsverfügung oder Patientenverfügung aufnehmen. Einreichen kann sie nur ein Notariat oder eine beim Register zugelassene Institution, etwa eine Anwaltskanzlei, ein Betreuungsverein oder eine Betreuungsbehörde, nicht Sie selbst. Einsehen können die Abschrift vor allem Sie selbst, die Institution, die sie eingereicht hat, Betreuungsgerichte sowie Ärztinnen und Ärzte, die über eine dringende Behandlung entscheiden müssen. Die Abschrift ersetzt nicht das Original. Ob die Verfügung noch gilt, zeigt das Register nicht. Hat eine Institution eine Abschrift für Sie hinterlegt? Dann tragen Sie es hier ein.",
                   "sensibel": true,
                   "optionen": [
                     {
@@ -4384,7 +4731,7 @@
                   "id": "depositedBy",
                   "label": "Hinterlegt durch",
                   "typ": "ref",
-                  "hint": "Die Stelle, die die Abschrift eingestellt hat — Betreuungsbehörde, Betreuungsverein, Anwaltskanzlei oder Notariat.",
+                  "hint": "Die Institution, die die Abschrift eingestellt hat — Betreuungsbehörde, Betreuungsverein, Anwaltskanzlei oder Notariat.",
                   "sensibel": true,
                   "sichtbarWenn": {
                     "feld": "copyDepositedInTheRegister",
@@ -4424,11 +4771,11 @@
                     },
                     {
                       "wert": "person",
-                      "label": "Eine bestimmte Person entscheidet"
+                      "label": "Ein Mensch, den ich bestimmt habe, entscheidet"
                     },
                     {
                       "wert": "familie",
-                      "label": "Familie entscheidet"
+                      "label": "Keine Erklärung: Meine nächsten Angehörigen entscheiden"
                     }
                   ],
                   "sichtbarWenn": {
@@ -4449,10 +4796,30 @@
                   "verweisZweck": "vollmacht"
                 },
                 {
+                  "id": "organDonationRestriction",
+                  "label": "Art der Einschränkung",
+                  "typ": "auswahl",
+                  "sensibel": true,
+                  "optionen": [
+                    {
+                      "wert": "except",
+                      "label": "mit Ausnahme folgender Organe und Gewebe"
+                    },
+                    {
+                      "wert": "only",
+                      "label": "nur folgende Organe und Gewebe"
+                    }
+                  ],
+                  "sichtbarWenn": {
+                    "feld": "organDonation",
+                    "wert": "teil"
+                  }
+                },
+                {
                   "id": "whatRestriction",
                   "label": "Einschränkung",
                   "typ": "textarea",
-                  "beispiel": "z. B. nur Herz und Nieren; keine Hornhaut; nur für Transplantation, nicht für Forschung",
+                  "beispiel": "z. B. Herz, Nieren, Hornhaut",
                   "sensibel": true,
                   "sichtbarWenn": {
                     "feld": "organDonation",
@@ -4474,7 +4841,7 @@
                   "id": "postMortemDataDonation",
                   "label": "Datenspende nach dem Tod",
                   "typ": "auswahl",
-                  "hint": "Hier halten Sie fest, ob Ihre Gesundheitsdaten nach Ihrem Tod der Forschung dienen sollen. Für eine solche Erklärung gibt es in Deutschland bisher keine Regelung wie den Organspendeausweis und kein Register. Eine allgemeine Stelle, die Daten Verstorbener auf eine solche Erklärung hin annimmt, ist uns nicht bekannt. Universitätskliniken können Sie bei einem Aufenthalt um eine Einwilligung in die Forschung bitten. Seit August 2026 können sie außerdem eine Einwilligung zur Obduktion anbieten, falls Sie während des Klinikaufenthalts sterben. Darin können Sie auch erlauben, dass Daten und Proben aus der Obduktion für die Forschung genutzt werden. Ob Ihre Klinik das anbietet, erfahren Sie dort. Ihre Angabe hier verpflichtet niemanden, Daten herauszugeben oder anzunehmen. Sie sagt Ihren Angehörigen, was Sie wollen. Wenn Sie gesetzlich versichert sind, gelangt ein Teil Ihrer Daten schon nach dem Gesetz in die Forschung. Die Abrechnungsdaten Ihrer Krankenkasse gehen pseudonymisiert an das Forschungsdatenzentrum Gesundheit; einen Widerspruch dagegen sieht das Gesetz nicht vor. Bestimmte Daten Ihrer elektronischen Patientenakte gehen pseudonymisiert dorthin, wenn Sie nicht widersprechen, zuerst nur Ihre Medikationsliste. Die Übermittlung beginnt voraussichtlich zwischen Mitte Dezember 2026 und Anfang 2027. Den Widerspruch erklären Sie zu Lebzeiten in der ePA-App Ihrer Krankenkasse oder bei deren Ombudsstelle. Ihre Angabe hier ersetzt diesen Widerspruch nicht.",
+                  "hint": "Hier halten Sie fest, ob Ihre Gesundheitsdaten nach Ihrem Tod der Forschung dienen sollen. Für eine solche Erklärung gibt es in Deutschland bisher keine Regelung wie den Organspendeausweis und kein Register. Eine allgemeine Institution, die Daten Verstorbener auf eine solche Erklärung hin annimmt, ist uns nicht bekannt. Universitätskliniken können Sie bei einem Aufenthalt um eine Einwilligung in die Forschung bitten. Seit August 2026 können sie außerdem eine Einwilligung zur Obduktion anbieten, falls Sie während des Klinikaufenthalts sterben. Darin können Sie auch erlauben, dass Daten und Proben aus der Obduktion für die Forschung genutzt werden. Ob Ihre Klinik das anbietet, erfahren Sie dort. Ihre Angabe hier verpflichtet niemanden, Daten herauszugeben oder anzunehmen. Sie sagt Ihren Angehörigen, was Sie wollen. Wenn Sie gesetzlich versichert sind, gelangt ein Teil Ihrer Daten schon nach dem Gesetz in die Forschung. Die Abrechnungsdaten Ihrer Krankenkasse gehen pseudonymisiert an das Forschungsdatenzentrum Gesundheit; einen Widerspruch dagegen sieht das Gesetz nicht vor. Bestimmte Daten Ihrer elektronischen Patientenakte sind ebenfalls dafür vorgesehen, pseudonymisiert und nur, wenn Sie nicht widersprechen. Den Anfang macht die Medikationsliste. Ab wann übermittelt wird, sagt Ihnen Ihre Krankenkasse. Sie können jederzeit widersprechen, auch schon vor dem Start. Bereits übermittelte Daten werden dann gelöscht; laufende Forschungsvorhaben dürfen Daten, die sie schon verwenden, weiter nutzen. Den Widerspruch erklären Sie zu Lebzeiten in der ePA-App Ihrer Krankenkasse oder bei deren Ombudsstelle. Ihre Angabe hier ersetzt diesen Widerspruch nicht.",
                   "sensibel": true,
                   "optionen": [
                     {
@@ -4649,6 +5016,65 @@
                   "entitaet": "person"
                 },
                 {
+                  "id": "contractPartners",
+                  "label": "Vertragspartner beim Erbvertrag",
+                  "typ": "refMehrfach",
+                  "hint": "Die Personen, mit denen Sie den Erbvertrag geschlossen haben.",
+                  "sensibel": true,
+                  "sichtbarWenn": {
+                    "feld": "instrument",
+                    "wert": "contract-of-inheritance"
+                  },
+                  "entitaet": "person"
+                },
+                {
+                  "id": "executorNamed",
+                  "label": "Testamentsvollstreckung angeordnet",
+                  "typ": "auswahl",
+                  "hint": "Das Amt beginnt nach dem Tod, sobald die benannte Person es gegenüber dem Nachlassgericht annimmt (§ 2202 BGB).",
+                  "optionen": [
+                    {
+                      "wert": "ja",
+                      "label": "ja"
+                    },
+                    {
+                      "wert": "nein",
+                      "label": "nein"
+                    }
+                  ],
+                  "sichtbarWenn": {
+                    "feld": "instrument",
+                    "wert": [
+                      "will",
+                      "contract-of-inheritance"
+                    ]
+                  }
+                },
+                {
+                  "id": "executor",
+                  "label": "Testamentsvollstreckerin oder Testamentsvollstrecker",
+                  "typ": "refMehrfach",
+                  "sensibel": true,
+                  "sichtbarWenn": {
+                    "feld": "executorNamed",
+                    "wert": "ja"
+                  },
+                  "entitaet": "person",
+                  "verweisZweck": "vollmacht"
+                },
+                {
+                  "id": "executorSubstitute",
+                  "label": "Ersatzperson für die Testamentsvollstreckung",
+                  "typ": "refMehrfach",
+                  "sensibel": true,
+                  "sichtbarWenn": {
+                    "feld": "executorNamed",
+                    "wert": "ja"
+                  },
+                  "entitaet": "person",
+                  "verweisZweck": "vollmacht"
+                },
+                {
                   "id": "aboutTheWill",
                   "label": "Zum Testament",
                   "typ": "hinweis",
@@ -4659,11 +5085,21 @@
                   }
                 },
                 {
+                  "id": "contractOfInheritanceNotarial",
+                  "label": "Zum Erbvertrag",
+                  "typ": "hinweis",
+                  "hint": "Hier halten Sie fest, dass ein Erbvertrag vorhanden ist und wo er liegt. Geschlossen wird er bei einer Notarin oder einem Notar, beide Seiten sind dabei gleichzeitig anwesend (§ 2276 BGB).",
+                  "sichtbarWenn": {
+                    "feld": "instrument",
+                    "wert": "contract-of-inheritance"
+                  }
+                },
+                {
                   "id": "personalNotesOnThis",
                   "label": "Persönliche Notizen dazu",
                   "typ": "textarea",
                   "beispiel": "Gedanken und offene Fragen, die ich festhalten möchte",
-                  "hint": "Was Sie hier notieren, sind Ihre eigenen Notizen. Ein Testament wird daraus nicht.",
+                  "hint": "Diese Notizen sind kein Testament.",
                   "sichtbarWenn": {
                     "feld": "instrument",
                     "wert": [
@@ -5384,7 +5820,7 @@
               "id": "provisionDocumentsCheckedIn",
               "label": "Vorsorgedokumente bei Pflegebedarf geprüft?",
               "typ": "auswahl",
-              "hint": "Vollmacht, Betreuungsverfügung und Patientenverfügung sollten vorliegen, bevor die Pflege beginnt. Sonst ist im Ernstfall unklar, wer verbindlich entscheiden darf.",
+              "hint": "Vollmacht, Betreuungsverfügung und Patientenverfügung sollten vorliegen, bevor die Pflege beginnt. Ohne Vollmacht kann das Betreuungsgericht bei Bedarf eine rechtliche Betreuung einrichten.",
               "optionen": [
                 {
                   "wert": "ja",
@@ -5966,7 +6402,7 @@
       "label": "Verwaltung & Behörden",
       "format": "VERWALTUNG",
       "icon": "landmark",
-      "einfuehrungstext": "Ihre Zugänge, Geräte und digitalen Spuren — damit niemand vor verschlossenen Türen steht.",
+      "einfuehrungstext": "Zugänge, Geräte und Online-Konten",
       "exporte": [
         {
           "format": "xoev-verwaltung",
@@ -6008,7 +6444,6 @@
                   "label": "BundID — Unterlagen (Ablageort)",
                   "typ": "text",
                   "beispiel": "Ordner „Digitale Zugänge“, Schreibtisch",
-                  "hint": "Damit Sie und im Ernstfall Angehörige wissen, wo Ihre BundID-Zugangsdaten liegen.",
                   "sensibel": true
                 }
               ]
@@ -6037,7 +6472,7 @@
               "label": "BundID — Verifizierungsstufe (frühere Angabe)",
               "typ": "text",
               "beispiel": "Niveau hoch (mit eID-Funktion)",
-              "hint": "Automatisch übernommen, weil die alte Angabe keinem Katalogwert eindeutig entsprach."
+              "hint": "Aus einer früheren Fassung übernommen."
             },
             {
               "id": "ongoingAdministrativeCases",
@@ -6157,7 +6592,7 @@
                   "label": "Gegenseite",
                   "typ": "text",
                   "beispiel": "Vermieter Herbert Osterwald",
-                  "hint": "Wer Ihnen in dieser Sache gegenübersteht — eine Person, eine Firma, eine Behörde. Nicht die Stelle, bei der der Vorgang läuft (die steht oben).",
+                  "hint": "Wer Ihnen in dieser Sache gegenübersteht — eine Person, eine Firma, eine Behörde. Nicht die Institution, bei der der Vorgang läuft (die steht oben).",
                   "sensibel": true
                 },
                 {
@@ -6201,7 +6636,7 @@
               "label": "Cloud-Dienste",
               "typ": "text",
               "beispiel": "iCloud (200 GB), Dropbox",
-              "hint": "Hier liegen alle wichtigen Dokumente. Zugangsdaten im Passwort-Manager."
+              "hint": "Speichern Sie die Zugangsdaten im Passwort-Manager."
             },
             {
               "id": "mainEmailAddress",
@@ -6233,6 +6668,40 @@
               "label": "Social Media",
               "typ": "text",
               "beispiel": "Instagram @maria, LinkedIn, Mastodon"
+            },
+            {
+              "id": "digitalEstateWish",
+              "label": "Wunsch für meine Online-Konten nach dem Tod",
+              "typ": "auswahl",
+              "hint": "Gilt für die Konten in diesem Abschnitt insgesamt.",
+              "optionen": [
+                {
+                  "wert": "delete",
+                  "label": "löschen"
+                },
+                {
+                  "wert": "hand-over",
+                  "label": "übergeben"
+                },
+                {
+                  "wert": "delete-and-hand-over",
+                  "label": "teils löschen, teils übergeben"
+                }
+              ]
+            },
+            {
+              "id": "digitalEstateRecipient",
+              "label": "Übergeben an",
+              "typ": "refMehrfach",
+              "sichtbarWenn": {
+                "feld": "digitalEstateWish",
+                "wert": [
+                  "hand-over",
+                  "delete-and-hand-over"
+                ]
+              },
+              "entitaet": "person",
+              "verweisZweck": "familiaer"
             },
             {
               "id": "passwordManager",
@@ -6295,7 +6764,6 @@
               "label": "Bankschließfach — Bank & Filiale",
               "typ": "text",
               "beispiel": "Sparkasse München, Filiale Sendling",
-              "hint": "Ein Bankschließfach ist ein gemietetes Fach in der Bank, wo wichtige Dokumente sicher aufbewahrt werden.",
               "sensibel": true,
               "ebene": "modul"
             },
@@ -6319,7 +6787,7 @@
               "id": "homeKeyWhoHoldsOne",
               "label": "Wohnungsschlüssel — wer hat einen?",
               "typ": "liste",
-              "hint": "Jede Person mit Ersatzschlüssel als eigener Eintrag. Im Notfall die schnellste Möglichkeit, Zugang zur Wohnung zu bekommen.",
+              "hint": "Je Person mit Ersatzschlüssel ein Eintrag.",
               "sensibel": true,
               "ebene": "modul",
               "unterFelder": [
@@ -6364,6 +6832,61 @@
               "beispiel": "Altes Wallet von 2017, Zugang bei Tochter Anna",
               "sensibel": true,
               "ebene": "modul"
+            }
+          ],
+          "karten": [
+            {
+              "id": "fg-verwaltung-geraete",
+              "label": "Geräte",
+              "felder": [
+                "computerDevices",
+                "smartphone",
+                "cloudServices"
+              ]
+            },
+            {
+              "id": "fg-verwaltung-email-social",
+              "label": "E-Mail & Soziale Netzwerke",
+              "felder": [
+                "mainEmailAddress",
+                "furtherEmailAddress",
+                "protonMailEncryptedEmail",
+                "socialMedia",
+                "digitalEstateWish",
+                "digitalEstateRecipient"
+              ]
+            },
+            {
+              "id": "fg-verwaltung-passwoerter",
+              "label": "Passwörter & Zugangscodes",
+              "felder": [
+                "passwordManager",
+                "masterPasswordStorageLocation",
+                "passwordBackupStorageLocation",
+                "computerPasswordStorage",
+                "smartphonePinStorageLocation"
+              ]
+            },
+            {
+              "id": "fg-verwaltung-physische-sicherung",
+              "label": "Physische Sicherung",
+              "felder": [
+                "safeLocation",
+                "safeCodeStorageLocation",
+                "bankSafeDepositBoxBankBranch",
+                "keyStorageLocation",
+                "alarmSystemCodeStorageLocation",
+                "homeKeyWhoHoldsOne"
+              ]
+            },
+            {
+              "id": "fg-verwaltung-kryptowerte",
+              "label": "Kryptowerte",
+              "felder": [
+                "seedPhraseStorageLocation",
+                "hardwareWallet",
+                "olderInheritedCryptoAccess"
+              ]
             }
           ]
         }
@@ -6542,7 +7065,7 @@
               "label": "Mietkaution — Bank & Betrag",
               "typ": "text",
               "beispiel": "Sparkasse München, 3.000 EUR auf Sperrkonto",
-              "hint": "Die Kaution liegt oft auf einem separaten Sperrkonto bei einer Bank. Nach Kündigung muss sie aktiv zurückgefordert werden.",
+              "hint": "Der Vermieter muss eine gezahlte Kaution getrennt von seinem Vermögen anlegen. Nach dem Ende des Mietverhältnisses hat er eine angemessene Zeit, um seine Ansprüche zu prüfen. Was danach übrig bleibt, muss er zurückzahlen. Geschieht das nicht, fordern Sie es schriftlich zurück.",
               "sensibel": true,
               "sichtbarWenn": {
                 "feld": "ownedOrRented",
@@ -6982,7 +7505,7 @@
       "label": "Krisenvorsorge",
       "format": "GENERISCH",
       "icon": "package",
-      "einfuehrungstext": "Wasser, Vorräte, Notfallplan — was im Ernstfall zählt.",
+      "einfuehrungstext": "Vorräte und Notfallplan",
       "sektionen": [
         {
           "id": "preparedness",
@@ -7021,7 +7544,7 @@
               "id": "drinkingWaterSupplyEarlierNote",
               "label": "Trinkwasser-Vorrat — frühere Angabe zur Haltbarkeit",
               "typ": "text",
-              "hint": "Automatisch übernommen, als hier noch ein Datum fehlte (vor der Umstellung auf ein Datumsfeld). Kann gelöscht werden, sobald oben ein Datum steht."
+              "hint": "Aus einer früheren Fassung übernommen. Kann gelöscht werden, sobald oben ein Datum steht."
             },
             {
               "id": "foodSuppliesWhatIsStored",
@@ -7049,7 +7572,7 @@
               "id": "foodSuppliesEarlierNoteOnShelf",
               "label": "Vorräte — frühere Angabe zur Haltbarkeit",
               "typ": "text",
-              "hint": "Automatisch übernommen, als hier noch ein Datum fehlte (vor der Umstellung auf ein Datumsfeld). Kann gelöscht werden, sobald oben ein Datum steht."
+              "hint": "Aus einer früheren Fassung übernommen. Kann gelöscht werden, sobald oben ein Datum steht."
             },
             {
               "id": "torch",
@@ -7161,7 +7684,6 @@
               "id": "cashReserveInPlace",
               "label": "Bargeld-Reserve vorhanden",
               "typ": "auswahl",
-              "hint": "BBK-Checkliste nennt Bargeld sowohl im Notgepäck als auch zusätzlich zuhause — keine Betragsangabe der BBK, darum hier ohne Betrag.",
               "optionen": [
                 {
                   "wert": "ja",
@@ -7301,7 +7823,7 @@
       "label": "Persönliches",
       "format": "GENERISCH",
       "icon": "star",
-      "einfuehrungstext": "Was bleibt, wenn das Praktische geregelt ist — Erinnerungen, Wünsche, Worte, die zählen.",
+      "einfuehrungstext": "Erinnerungen, Briefe und Wünsche",
       "sektionen": [
         {
           "id": "erinnerungen-briefe",
@@ -7312,7 +7834,7 @@
               "label": "Physische Fotos (Ablageort)",
               "typ": "text",
               "beispiel": "Fotoalben im Bücherregal, Kiste Dachboden",
-              "hint": "Wo liegen Fotoalben, alte Briefe, Tagebücher, Kinderzeichnungen? Diese Dinge sind für Angehörige oft unbezahlbar.",
+              "hint": "Zum Beispiel Fotoalben, alte Briefe, Tagebücher, Kinderzeichnungen.",
               "sensibel": true
             },
             {
@@ -7449,7 +7971,7 @@
             },
             {
               "id": "whatElseIWantToSayWhatElse",
-              "label": "Was ich noch sagen möchte — was noch wichtig ist",
+              "label": "Was ich noch sagen möchte",
               "typ": "textarea",
               "beispiel": "frei verfasste Worte, Gedanken, Wünsche",
               "sensibel": true

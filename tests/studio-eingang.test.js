@@ -57,11 +57,19 @@ const befundeFachbegriffe = (html) => { const t = texte(eingangVon(html)); retur
 const befundeDirekt = (html) => kacheln(eingangVon(html)).filter((k) => DIREKT.test(k.text.beide)).map((k) => k.id);
 const gesundheitsKacheln = (html) => kacheln(eingangVon(html)).filter((k) => GESUNDHEIT.test(k.text.beide)).map((k) => k.id);
 
+/* Setzt an einer Kachel einen anderen Text ein, gleich wie der heutige lautet: So prüft der Rot-Beweis die Messung und nicht den Wortlaut. */
+function kachelMitText(html, id, de) {
+  const a = html.indexOf('id="' + id + '"'), marke = '<span class="ek-text"';
+  const i = html.indexOf('>', html.indexOf(marke, a)) + 1;
+  assert.ok(a > 0 && i > a && html.indexOf(marke, a) - a < 6000, 'Vorbedingung: die Kachel ' + id + ' trägt einen Text');
+  return html.slice(0, i) + de + html.slice(html.indexOf('</span>', i));
+}
+
 test('[Eingang · 1] keine Fachbegriffe im Eingang, deutsch und englisch', () => {
   assert.deepEqual(befundeFachbegriffe(HTML), []);
 });
 test('[Eingang · 1 · Rot-Beweis] ein Fachbegriff an einer Kachel wird gefunden', () => {
-  const kopie = HTML.replace('Sie sagen, welche Angaben Sie brauchen.', 'Für IT-Fachleute: FHIR, JSON und Prüfwerkzeuge.');
+  const kopie = kachelMitText(HTML, 'ein-anfrage', 'Für IT-Fachleute: FHIR, JSON und Prüfwerkzeuge.');
   assert.notEqual(kopie, HTML);
   assert.ok(befundeFachbegriffe(kopie).length);
 });
@@ -70,7 +78,7 @@ test('[Eingang · 2] kein Kacheltext verspricht eine Direktübertragung', () => 
   assert.deepEqual(befundeDirekt(HTML), []);
 });
 test('[Eingang · 2 · Rot-Beweis] „direkt in ihr Depot“ (der Entwurfstext vor der Übergabe-Entscheidung) wird gefunden', () => {
-  const kopie = HTML.replace('Sie exportieren Unterlagen als Datei in offenen Formaten. Die Person legt sie in ihrem Depot ab.', 'Personen erhalten Ihre Unterlagen direkt in ihr Depot.');
+  const kopie = kachelMitText(HTML, 'ein-bereitstellen', 'Personen erhalten Ihre Unterlagen direkt in ihr Depot.');
   assert.notEqual(kopie, HTML);
   assert.deepEqual(befundeDirekt(kopie), ['ein-bereitstellen']);
 });
@@ -89,8 +97,8 @@ test('[Eingang · 4] höchstens eine der Ziel-Kacheln spricht von Gesundheit ode
   assert.ok(gesundheitsKacheln(HTML).length <= 1, gesundheitsKacheln(HTML).join(', '));
 });
 test('[Eingang · 4 · Rot-Beweis] zwei Gesundheitskacheln fallen auf', () => {
-  const kopie = HTML.replace('Sie exportieren Unterlagen als Datei in offenen Formaten.', 'Für Ihre Praxis: Anamnese und Pflegeplan.')
-    .replace('Sie sagen, welche Angaben Sie brauchen.', 'Für Kliniken: Aufnahme ins Krankenhaus.');
+  const kopie = kachelMitText(kachelMitText(HTML, 'ein-bereitstellen', 'Für Ihre Praxis: Anamnese und Pflegeplan.'),
+    'ein-anfrage', 'Für Kliniken: Aufnahme ins Krankenhaus.');
   assert.ok(gesundheitsKacheln(kopie).length >= 2);
 });
 

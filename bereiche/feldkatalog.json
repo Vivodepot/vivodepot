@@ -1,7 +1,7 @@
 {
   "hinweis": "ERZEUGT von einem nicht öffentlichen Werkzeug aus vivodepot.html SEKTOREN und den nicht öffentlichen Bereichs-Vorlagen. Nicht von Hand bearbeiten — Kern und Template-Dateien sind die Quelle. Der Template-Generator liest von hier, damit eine Anfrage nur Kennungen nennen kann, die es gibt.",
   "schluesselraum": "kennung",
-  "anzahl": 609,
+  "anzahl": 641,
   "felder": [
     {
       "kennung": "health.medicationOngoing/dose",
@@ -452,6 +452,16 @@
       "label": "Social Media"
     },
     {
+      "kennung": "administration.digitalEstateWish",
+      "bereich": "administration",
+      "label": "Wunsch für meine Online-Konten nach dem Tod"
+    },
+    {
+      "kennung": "administration.digitalEstateRecipient",
+      "bereich": "administration",
+      "label": "Übergeben an"
+    },
+    {
       "kennung": "administration.passwordManager",
       "bereich": "administration",
       "label": "Passwort-Manager",
@@ -602,6 +612,39 @@
       "kennung": "advanceCare.provisionInstruments/attachedDocument",
       "bereich": "advanceCare",
       "label": "Unterschriebenes Dokument",
+      "sensibel": true
+    },
+    {
+      "kennung": "advanceCare.provisionInstruments/custodyAt",
+      "bereich": "advanceCare",
+      "label": "Verwahrt"
+    },
+    {
+      "kennung": "advanceCare.provisionInstruments/custodyOffice",
+      "bereich": "advanceCare",
+      "label": "Verwahrstelle"
+    },
+    {
+      "kennung": "advanceCare.provisionInstruments/custodyRegisterNumber",
+      "bereich": "advanceCare",
+      "label": "Verwahrnummer oder Verwahrbuchnummer",
+      "sensibel": true
+    },
+    {
+      "kennung": "advanceCare.provisionInstruments/depositCertificateLocation",
+      "bereich": "advanceCare",
+      "label": "Ablageort des Hinterlegungsscheins",
+      "sensibel": true
+    },
+    {
+      "kennung": "advanceCare.provisionInstruments/registeredInCentralWillRegister",
+      "bereich": "advanceCare",
+      "label": "Im Zentralen Testamentsregister registriert"
+    },
+    {
+      "kennung": "advanceCare.provisionInstruments/centralWillRegisterNumber",
+      "bereich": "advanceCare",
+      "label": "Registernummer im Zentralen Testamentsregister",
       "sensibel": true
     },
     {
@@ -821,6 +864,12 @@
       "sensibel": true
     },
     {
+      "kennung": "advanceCare.provisionInstruments/organDonationRestriction",
+      "bereich": "advanceCare",
+      "label": "Art der Einschränkung",
+      "sensibel": true
+    },
+    {
       "kennung": "advanceCare.provisionInstruments/whatRestriction",
       "bereich": "advanceCare",
       "label": "Einschränkung",
@@ -875,9 +924,37 @@
       "sensibel": true
     },
     {
+      "kennung": "advanceCare.provisionInstruments/contractPartners",
+      "bereich": "advanceCare",
+      "label": "Vertragspartner beim Erbvertrag",
+      "sensibel": true
+    },
+    {
+      "kennung": "advanceCare.provisionInstruments/executorNamed",
+      "bereich": "advanceCare",
+      "label": "Testamentsvollstreckung angeordnet"
+    },
+    {
+      "kennung": "advanceCare.provisionInstruments/executor",
+      "bereich": "advanceCare",
+      "label": "Testamentsvollstreckerin oder Testamentsvollstrecker",
+      "sensibel": true
+    },
+    {
+      "kennung": "advanceCare.provisionInstruments/executorSubstitute",
+      "bereich": "advanceCare",
+      "label": "Ersatzperson für die Testamentsvollstreckung",
+      "sensibel": true
+    },
+    {
       "kennung": "advanceCare.provisionInstruments/aboutTheWill",
       "bereich": "advanceCare",
       "label": "Zum Testament"
+    },
+    {
+      "kennung": "advanceCare.provisionInstruments/contractOfInheritanceNotarial",
+      "bereich": "advanceCare",
+      "label": "Zum Erbvertrag"
     },
     {
       "kennung": "advanceCare.provisionInstruments/personalNotesOnThis",
@@ -1769,7 +1846,97 @@
     {
       "kennung": "finance.assetsForTheEstate/withWhom",
       "bereich": "finance",
-      "label": "Ort / Stelle",
+      "label": "Ort / Institution",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices",
+      "bereich": "finance",
+      "label": "Arztrechnungen",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/invoiceIssuer",
+      "bereich": "finance",
+      "label": "Rechnungssteller",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/invoiceNumber",
+      "bereich": "finance",
+      "label": "Rechnungsnummer",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/invoiceDate",
+      "bereich": "finance",
+      "label": "Rechnungsdatum",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/treatedPerson",
+      "bereich": "finance",
+      "label": "Behandelte Person",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/treatmentFrom",
+      "bereich": "finance",
+      "label": "Beginn der Behandlung",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/treatmentUntil",
+      "bereich": "finance",
+      "label": "Ende der Behandlung",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/invoiceAmount",
+      "bereich": "finance",
+      "label": "Rechnungsbetrag",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/currency",
+      "bereich": "finance",
+      "label": "Rechnungswährung",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/dueOn",
+      "bereich": "finance",
+      "label": "Zahlbar bis",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/paidOn",
+      "bereich": "finance",
+      "label": "Bezahlt am",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/submittedToInsurerOn",
+      "bereich": "finance",
+      "label": "Bei der Versicherung eingereicht am",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/submittedToFurtherPayerOn",
+      "bereich": "finance",
+      "label": "Bei einer weiteren Institution eingereicht am",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/reimbursedAmount",
+      "bereich": "finance",
+      "label": "Erstatteter Betrag",
+      "sensibel": true
+    },
+    {
+      "kennung": "finance.medicalInvoices/taxEarmarked",
+      "bereich": "finance",
+      "label": "Für die Steuererklärung vorgemerkt",
       "sensibel": true
     },
     {
@@ -1954,6 +2121,24 @@
       "sensibel": true
     },
     {
+      "kennung": "health.electronicPatientRecordStatus",
+      "bereich": "health",
+      "label": "Elektronische Patientenakte (ePA)",
+      "sensibel": true
+    },
+    {
+      "kennung": "health.electronicPatientRecordObjectedFunctions",
+      "bereich": "health",
+      "label": "Widersprochene Funktionen",
+      "sensibel": true
+    },
+    {
+      "kennung": "health.electronicPatientRecordObjectionDetails",
+      "bereich": "health",
+      "label": "Weitere Widersprüche",
+      "sensibel": true
+    },
+    {
       "kennung": "health.healthInsuranceCards",
       "bereich": "health",
       "label": "Krankenkassenkarten"
@@ -2129,7 +2314,7 @@
     {
       "kennung": "health.researchDecisions/institution",
       "bereich": "health",
-      "label": "Stelle",
+      "label": "Institution",
       "sensibel": true
     },
     {
@@ -3150,7 +3335,7 @@
     {
       "kennung": "personal.whatElseIWantToSayWhatElse",
       "bereich": "personal",
-      "label": "Was ich noch sagen möchte — was noch wichtig ist",
+      "label": "Was ich noch sagen möchte",
       "sensibel": true
     },
     {

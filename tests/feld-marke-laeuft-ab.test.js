@@ -140,7 +140,8 @@ test('[M1·Zug1] wie viele der eingebauten Datumsfelder tragen die Marke — von
   // 51 → 52 (17.11.2026, S-7b U2-ADR-527): socialInsurance.reducedRateProofs/reductionValidUntil, ohne Marke.
   // 52 → 53 (13.12.2026, Schema 111): das Datum je Impfung (health.vaccinations/date), ohne Marke.
   // 53 → 57 (15.12.2026, Vorausplanung für den Notfall): Gespräch, ärztliche Gegenzeichnung, eigene Unterschrift, nächste Überprüfung, ohne Marke.
-  assert.equal(datumsfelder, 57, 'von siebenundfünfzig Datumsfeldern insgesamt');
+  // 57 → 64 (22.12.2026, Nachtrag U2-ADR-424): sieben Daten einer Arztrechnung, ohne Marke.
+  assert.equal(datumsfelder, 64, 'von vierundsechzig Datumsfeldern insgesamt');
   // Ein Geburtsdatum läuft nicht ab — das ist der Sinn der Marke, nicht ihr Nebeneffekt.
   assert.equal(V.feldHatMarke('identitaet', 'birthDate', 'laeuftAb'), false);
   // `ausweis_gueltig` existiert seit Glied 3 nicht mehr als Skalarfeld — kein Absturz, keine Marke.
@@ -201,6 +202,6 @@ test('[M1·Zug1] es gibt KEINE Liste erlaubter Felder — der Schlüssel bleibt 
   // die Nachpflege-Stelle, an der die Erkennungstabelle sieben Tage hinterherlief.
   const rumpf = src.slice(src.indexOf('function feldHatMarke'), src.indexOf('function feldGueltigkeitLesen'));
   assert.ok(rumpf.includes('feldDefFuer('), 'die Marke wird am aufgelösten Feld gelesen');
-  assert.ok(rumpf.includes('data.feldDefinitionen'), 'und, wenn dort nichts steht, an der eingewanderten Definition');
+  assert.ok(rumpf.includes('depot.feldDefinitionen') && rumpf.includes('depot = _shownDepot()'), 'und, wenn dort nichts steht, an der eingewanderten Definition');
   assert.ok(!/ERLAUBTE_FELDER|FELD_ALLOWLIST/.test(rumpf), 'und nirgends gegen eine Feldliste geprüft');
 });

@@ -15,7 +15,7 @@ const pruefe = new Ajv({ allErrors: true, strict: false }).compile(lies('docs/fr
 const klon = (x) => JSON.parse(JSON.stringify(x));
 
 const erfunden = {
-  modulTyp: 'fragenliste', moduleVersion: 1, herkunft: 'probe-fragenliste', bereich: 'probe', sprache: 'de', titel: 'Testliste', adressat: 'mensch',
+  modulTyp: 'fragenliste', moduleVersion: 1, id: 'probe-fragenliste', herkunft: 'probe', ziele: ['probe.feld'], bereich: 'probe', sprache: 'de', titel: 'Testliste', adressat: 'mensch',
   quellen: [{ id: 'quelle-a', titel: 'Erfundene Quelle', kennung: 'https://quelle.example/a', lizenz: 'CC-BY-4.0', wortlautUebernehmbar: true }],
   fragen: [
     { id: 'frage-a', text: 'Testfrage A?', quelle: 'quelle-a', bezug: 'befund', beleg: 'Abschnitt 1' },
@@ -27,6 +27,8 @@ const erfunden = {
 test('[Fragenliste·Schema] eine erfundene Liste erfüllt Schema und Verweise', () => {
   assert.equal(pruefe(erfunden), true, JSON.stringify(pruefe.errors));
   assert.deepEqual(verweise(erfunden), []);
+  assert.equal(pruefe(Object.assign(klon(erfunden), { ziele: [] })), true, 'ohne Bezug zu einer Angabe');
+  assert.equal(pruefe(Object.assign(klon(erfunden), { appVersion: 1, kaufbelegPflicht: true })), true, 'Angaben des Autors');
 });
 
 test('[Fragenliste·Schema] jede Liste ab Werk erfüllt Schema und Verweise', () => {
@@ -45,6 +47,10 @@ test('[Fragenliste·Schema·Rot-Beweis] falscher Typ, fehlende Angaben und unbek
     'falscher Typ': (m) => { m.modulTyp = 'bereich'; },
     'ohne Lizenz': (m) => { delete m.quellen[0].lizenz; },
     'fremder Bezug': (m) => { m.fragen[0].bezug = 'geraten'; },
+    'ohne Kennung': (m) => { delete m.id; },
+    'Ziel ohne Feld': (m) => { m.ziele = ['probe']; },
+    'Kaufpflicht ohne Wert true': (m) => { m.kaufbelegPflicht = false; },
+    'Mindestfassung als Text': (m) => { m.appVersion = '1'; },
     'unbekannter Schlüssel': (m) => { m.code = 'x'; },
   };
   for (const [name, aendern] of Object.entries(faelle)) {

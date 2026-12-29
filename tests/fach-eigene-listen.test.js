@@ -1,7 +1,7 @@
 'use strict';
 /* Befund FACH-NOTFALLKONTAKT-OHNE-PERSON (23.12.2026, HOCH): Das Fach eines Empfängerkreises öffnet eine Einheit nur, wenn der Zuschnitt sie
    ganz trägt. Personen, Institutionen und Vorsorgedokumente trägt er fast immer gekürzt: Der Notfallkontakt stand im Fach ohne Name und
-   Nummer, die Hausarztpraxis und die Bankvollmacht fehlten. Jetzt stehen die drei Listen gekürzt in eigenen Einheiten (COMPARTMENT_LISTS).
+   Nummer, die Hausarztpraxis und die Bankvollmacht fehlten. Jetzt stehen die Listen gekürzt in eigenen Einheiten (COMPARTMENT_LISTS).
    Gehalten wird: das Fach trägt genau die Listen der Datei für den Kreis; es kann nichts darüber hinaus entschlüsseln; Zahl und Länge der
    Einheiten verraten weder Kreise noch Inhalt; die Inhaberin liest und speichert die volle Liste. Alle Angaben sind erfunden. */
 const { test } = require('node:test');
@@ -90,7 +90,7 @@ test('[Fach·Eigene Listen] die Bankvollmacht steht im Fach Finanzen, ohne ihre 
   assert.doesNotMatch(JSON.stringify(d), /GEHEIMORT/);
 });
 
-test('[Fach·Eigene Listen·Klasse] jeder enge Baustein: das Fach trägt genau die drei Listen der Datei für den Kreis', async () => {
+test('[Fach·Eigene Listen·Klasse] jeder enge Baustein: das Fach trägt genau die Listen der Datei für den Kreis', async () => {
   const { V } = await depot([]);
   const enge = V.empfaengerBausteineAlle().filter((b) => !b.weit).map((b) => b.id);
   assert.ok(enge.length >= 10);
@@ -101,7 +101,7 @@ test('[Fach·Eigene Listen·Klasse] jeder enge Baustein: das Fach trägt genau d
     const soll = kopie(V.empfaengerZuschnittModell(k));
     await V.empfaengerkreisFachEinrichten(k, PW_FACH + 0);
     const ist = kopie((await fach(await datei(V), 0)).getData());
-    for (const name of ['menschen', 'institutionen', 'provisionInstruments']) assert.deepEqual(liste(ist, name), liste(soll, name), b + ' · ' + name);
+    for (const name of ['menschen', 'institutionen', 'provisionInstruments', 'dokumente']) assert.deepEqual(liste(ist, name), liste(soll, name), b + ' · ' + name);
   }
 });
 
@@ -133,7 +133,7 @@ async function aufbau(V) {
 }
 test('[Fach·Eigene Listen·Hülle] Zahl und Längen sind gleich, ob kein Kreis, einer, drei oder ein abgelaufener ein Fach hat', async () => {
   const soll = await aufbau((await depot([])).V);
-  assert.equal(soll.eigene, soll.faecher * 3, 'je Eintrag hinter Platz 0 und je Liste genau eine Einheit');
+  assert.equal(soll.eigene, soll.faecher * 4, 'je Eintrag hinter Platz 0 und je Liste genau eine Einheit');
   assert.ok(soll.laengen.every((n) => n % soll.faecher === 0), 'je Liste alle Einheiten gleich lang: ' + soll.laengen);
   assert.deepEqual(await aufbau((await depot([['bereich:health']])).V), soll);
   assert.deepEqual(await aufbau((await depot([['bereich:health'], ['bereich:finance'], ['bereich:pets']])).V), soll);
@@ -165,7 +165,7 @@ test('[Fach·Eigene Listen·Hülle] bei langen Listen ist jede eigene Einheit so
   for (const kreise of [[], [['bereich:health']], [['bereich:health'], ['bereich:finance'], ['bereich:advanceCare']]]) {
     const { eigene, volle } = await eigeneLaengen(kreise);
     assert.ok(volle.menschen > 4096, 'Kontrolle: die volle Liste ist länger als eine Stufe');
-    assert.equal(eigene.length, 9);
+    assert.equal(eigene.length, 12);
     for (const [name, laenge] of eigene) assert.equal(laenge, volle[name], kreise.length + ' Kreise · ' + name);
   }
 });
@@ -239,5 +239,37 @@ test('[Fach·Eigene Listen·Rot-Beweis] ohne die eigenen Einheiten fehlen Person
     const u = await datei(V);
     const g = (await fach(u, 0)).getData(), f = (await fach(u, 1)).getData();
     assert.deepEqual([liste(g, 'menschen').length, liste(g, 'institutionen').length, liste(f, 'provisionInstruments').length], [0, 0, 0]);
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
+
+/* Eine Vollmacht, von der die Person alles zurücknimmt, steht im Fach nicht einmal mit ihrer Kennung: Eine gekürzte Liste öffnet nie die volle Einheit, und
+   bleibt keine Zeile, gibt es keine eigene Einheit, auch keine leere. */
+const VOLLMACHT_ANGABEN = ['instrument', 'typeOfPowerOfAttorney', 'authorizedPersons', 'storageLocation'];
+async function vollmachtenZurueck(bausteine, opts) {
+  const { V } = await depot(bausteine, opts);
+  for (const id of VOLLMACHT_ANGABEN) V.sensibelFeldSetzen('advanceCare', 'liste:provisionInstruments:enduring-power-of-attorney:' + id, true);
+  return datei(V);
+}
+const zeilenKennung = (einheiten, id) => JSON.stringify(einheiten).replace(/\\/g, '').includes('"id":"' + id + '"');
+test('[Fach·Leere Zeile] fällt eine Zeile weg, öffnet das Fach nie die volle Liste; fällt jede weg, gibt es keine Einheit dafür', async () => {
+  const u = await vollmachtenZurueck([['bereich:finance'], ['bereich:advanceCare']]);
+  const finanzen = await allesEntschluesselbare(u, 0), vorsorge = await allesEntschluesselbare(u, 1);
+  for (const id of ['v-bank', 'v-vorsorge']) {
+    assert.ok(!zeilenKennung(finanzen, id), 'Finanzen: ' + id);
+    assert.ok(!zeilenKennung(vorsorge, id), 'Vorsorge: ' + id);
+  }
+  assert.ok(!finanzen.some((x) => JSON.stringify(x) === '[]' || x === '[]'), 'keine leere Einheit');
+  assert.deepEqual(liste((await fach(u, 0)).getData(), 'provisionInstruments'), []);
+  assert.deepEqual(liste((await fach(u, 1)).getData(), 'provisionInstruments').map((z) => z.id), ['v-fremd'], 'die Patientenverfügung bleibt');
+});
+test('[Fach·Leere Zeile·Rot-Beweis] ohne die Kürzung öffnet das Fach die Kennungen der zurückgenommenen Vollmachten', async () => {
+  const html = fs.readFileSync(KERN, 'utf8'), stelle = 'function _withoutEmptiedParts(subset, source) {\n';
+  assert.equal(html.split(stelle).length, 2, 'die Stelle steht nicht mehr an ihrem Ort, die Probe muss nachgezogen werden');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'fach-leere-zeile-'));
+  try {
+    const opts = { htmlPfad: path.join(dir, 'vivodepot.html'), backen: true };
+    fs.writeFileSync(opts.htmlPfad, html.replace(stelle, (a) => a + '  return subset;\n'));
+    const u = await vollmachtenZurueck([['bereich:finance'], ['bereich:advanceCare']], opts);
+    assert.ok(zeilenKennung(await allesEntschluesselbare(u, 1), 'v-bank'));
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

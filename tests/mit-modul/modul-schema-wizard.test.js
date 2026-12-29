@@ -21,7 +21,7 @@ gleichlaufProben({
       schritte: [{ feld: { id: 'geburt_datum', typ: 'date' }, frage: 'Wann?' }] })],
     ['Ziel mit leerer Situation und Bereich', w({ ziel: { situation: '', sektor: 'finance' } })],
     ['mehrere Assistenten, Sprache mit Region, Einlass-Marken, ohne modulTyp', { ...ohne('modulTyp'), sprache: 'en-GB',
-      wizards: { 'zz-a': wiz, 'zz-b': { ...wiz, icon: '' } }, appVersion: 'v1', ungeprueft: false,
+      wizards: { 'zz-a': wiz, 'zz-b': { ...wiz, icon: '' } }, appVersion: 1, ungeprueft: false,
       eingelassenAm: '2026-09-26T00:00:00Z', anbieterId: 'a', anbieterIdGeprueft: true }],
   ],
   negativ: [

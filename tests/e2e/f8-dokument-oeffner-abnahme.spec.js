@@ -79,7 +79,7 @@ test.describe('F8-Nachlese: Patientenverfügung (kernGate + lueckenFelder=["adre
     await expect(page.locator('#pv-dok-overlay')).toHaveCount(0);
     // GEÄNDERT (Auftrag, 12.09.2026): Autosave-Toasts (ADR-237) stapeln sich neben
     // dem generischen Locator (s. einlass-register-institutionsart-bei-offenem-depot.spec.js).
-    const toast = page.locator('#toast-host .toast', { hasText: 'fehlen' });
+    const toast = page.locator('#toast-host .toast', { hasText: 'Bitte ergänzen Sie Name und Geburtsdatum' });
     await expect(toast).toBeVisible();
     await expect(toast).toContainText(/Geburtsdatum|unvollständig|Identität/i);
     await page.screenshot({ path: 'test-results/f8-abnahme-pv-kein-geburtsdatum-toast.png' });
@@ -120,7 +120,7 @@ test.describe('F8-Nachlese: Vollmacht (kernGate + lueckenFelder=["geburtsort","a
     await expect(page.locator('#pv-dok-overlay')).toHaveCount(0);
     // GEÄNDERT (Auftrag, 12.09.2026): Autosave-Toasts (ADR-237) stapeln sich neben
     // dem generischen Locator (s. einlass-register-institutionsart-bei-offenem-depot.spec.js).
-    const toast = page.locator('#toast-host .toast', { hasText: 'fehlen' });
+    const toast = page.locator('#toast-host .toast', { hasText: 'Bitte ergänzen Sie Name und Geburtsdatum' });
     await expect(toast).toBeVisible();
     await expect(toast).toContainText(/Geburtsdatum|unvollständig|Identität/i);
     await page.screenshot({ path: 'test-results/f8-abnahme-vm-kein-geburtsdatum-toast.png' });
@@ -162,7 +162,7 @@ test.describe('F8-Nachlese: Betreuungsverfügung (kernGate + lueckenFelder=["geb
     await expect(page.locator('#pv-dok-overlay')).toHaveCount(0);
     // GEÄNDERT (Auftrag, 12.09.2026): Autosave-Toasts (ADR-237) stapeln sich neben
     // dem generischen Locator (s. einlass-register-institutionsart-bei-offenem-depot.spec.js).
-    const toast = page.locator('#toast-host .toast', { hasText: 'fehlen' });
+    const toast = page.locator('#toast-host .toast', { hasText: 'Bitte ergänzen Sie Name und Geburtsdatum' });
     await expect(toast).toBeVisible();
     await expect(toast).toContainText(/Geburtsdatum|unvollständig|Identität/i);
     await page.screenshot({ path: 'test-results/f8-abnahme-bv-kein-geburtsdatum-toast.png' });

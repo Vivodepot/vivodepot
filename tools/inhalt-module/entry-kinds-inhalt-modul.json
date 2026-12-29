@@ -15,6 +15,7 @@
       "suffix": "strength",
       "intake": ["dosis", "instruction", "strength", "pzn", "doseForm", "unit"],
       "listFields": ["pzn", "doseForm", "unit", "startDate", "endDate", "prescriber", "strength"],
+      "apart": ["pzn"],
       "outputFields": ["strength", "doseForm", "startDate", "endDate"],
       "parts": { "field": "ingredients", "keys": ["substance", "strength"] },
       "row": [

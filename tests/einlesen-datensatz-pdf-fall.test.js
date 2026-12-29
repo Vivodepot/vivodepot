@@ -159,7 +159,7 @@ test('[PDF-Fall·nicht zuordenbar] eine Person ohne Namen kommt nicht an und ste
   for (const z of vollmachten(B)) for (const p of z.authorizedPersons || []) assert.ok(!p.ref, 'kein Verweis ins Leere');
 });
 test('[PDF-Fall·Rot-Beweis·nicht zuordenbar] ohne die Meldung fällt die Person still', async () => {
-  const melden = "if (!name && Array.isArray(offen)) offen.push(x);";
+  const melden = "if (!name && Array.isArray(offen)) offen.push(uf);";
   assert.equal(KERN.split(melden).length, 2, 'die Stelle gibt es genau einmal');
   const datei = path.join(wegwerfVerzeichnis('pdf-fall-'), 'vivodepot.html');
   fs.writeFileSync(datei, KERN.replace(melden, ''));

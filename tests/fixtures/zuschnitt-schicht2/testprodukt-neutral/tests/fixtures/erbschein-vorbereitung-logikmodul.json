@@ -82,6 +82,66 @@
       "sektor": "advanceCare",
       "feld": "heirsBriefOverview"
     },
+    "testament_testamentsvollstreckung": {
+      "typ": "listenfeld",
+      "sektor": "advanceCare",
+      "feld": "provisionInstruments",
+      "diskriminante": {
+        "feld": "instrument",
+        "wert": "will"
+      },
+      "unterfeld": "executorNamed"
+    },
+    "testament_testamentsvollstrecker_namen": {
+      "typ": "listenfeldPersonenNamen",
+      "sektor": "advanceCare",
+      "feld": "provisionInstruments",
+      "diskriminante": {
+        "feld": "instrument",
+        "wert": "will"
+      },
+      "unterfeld": "executor"
+    },
+    "testament_testamentsvollstrecker_ersatz": {
+      "typ": "listenfeldPersonenNamen",
+      "sektor": "advanceCare",
+      "feld": "provisionInstruments",
+      "diskriminante": {
+        "feld": "instrument",
+        "wert": "will"
+      },
+      "unterfeld": "executorSubstitute"
+    },
+    "erbvertrag_testamentsvollstreckung": {
+      "typ": "listenfeld",
+      "sektor": "advanceCare",
+      "feld": "provisionInstruments",
+      "diskriminante": {
+        "feld": "instrument",
+        "wert": "contract-of-inheritance"
+      },
+      "unterfeld": "executorNamed"
+    },
+    "erbvertrag_testamentsvollstrecker_namen": {
+      "typ": "listenfeldPersonenNamen",
+      "sektor": "advanceCare",
+      "feld": "provisionInstruments",
+      "diskriminante": {
+        "feld": "instrument",
+        "wert": "contract-of-inheritance"
+      },
+      "unterfeld": "executor"
+    },
+    "erbvertrag_testamentsvollstrecker_ersatz": {
+      "typ": "listenfeldPersonenNamen",
+      "sektor": "advanceCare",
+      "feld": "provisionInstruments",
+      "diskriminante": {
+        "feld": "instrument",
+        "wert": "contract-of-inheritance"
+      },
+      "unterfeld": "executorSubstitute"
+    },
     "geburtsurkunde_ort": {
       "typ": "feld",
       "sektor": "identity",
@@ -231,41 +291,107 @@
             "typ": "liste"
           },
           "luecke": "— nicht erfasst —"
+        },
+        {
+          "typ": "immer",
+          "texte": [
+            "Testtext 25"
+          ]
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "testament_testamentsvollstreckung",
+          "frage": "Testtext 26",
+          "format": {
+            "typ": "codeListeLabel",
+            "sektor": "advanceCare",
+            "feld": "provisionInstruments",
+            "unterfeld": "executorNamed"
+          },
+          "luecke": "Testtext 27"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "testament_testamentsvollstrecker_namen",
+          "frage": "Testtext 28",
+          "format": {
+            "typ": "liste"
+          },
+          "luecke": "Testtext 27"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "testament_testamentsvollstrecker_ersatz",
+          "frage": "Testtext 29",
+          "format": {
+            "typ": "liste"
+          },
+          "luecke": "Testtext 27"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "erbvertrag_testamentsvollstreckung",
+          "frage": "Testtext 30",
+          "format": {
+            "typ": "codeListeLabel",
+            "sektor": "advanceCare",
+            "feld": "provisionInstruments",
+            "unterfeld": "executorNamed"
+          },
+          "luecke": "Testtext 27"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "erbvertrag_testamentsvollstrecker_namen",
+          "frage": "Testtext 31",
+          "format": {
+            "typ": "liste"
+          },
+          "luecke": "Testtext 27"
+        },
+        {
+          "typ": "frageAntwortOderLuecke",
+          "feldId": "erbvertrag_testamentsvollstrecker_ersatz",
+          "frage": "Testtext 32",
+          "format": {
+            "typ": "liste"
+          },
+          "luecke": "Testtext 27"
         }
       ]
     },
     {
-      "titel": "Testtext 25",
+      "titel": "Testtext 33",
       "bloecke": [
         {
           "typ": "immer",
           "texte": [
-            "Testtext 26"
+            "Testtext 34"
           ]
         },
         {
           "typ": "frageAntwortOderLuecke",
           "feldId": "geburtsurkunde_ort",
-          "frage": "Testtext 27",
+          "frage": "Testtext 35",
           "luecke": "— nicht erfasst —"
         },
         {
           "typ": "frageAntwortOderLuecke",
           "feldId": "eheurkunde_ort",
-          "frage": "Testtext 28",
+          "frage": "Testtext 36",
           "luecke": "— nicht erfasst —"
         },
         {
           "typ": "frageAntwortOderLuecke",
           "feldId": "stammbuch_ort",
-          "frage": "Testtext 29",
+          "frage": "Testtext 37",
           "luecke": "— nicht erfasst —"
         },
         {
           "typ": "immer",
           "texte": [
-            "Testtext 30",
-            "Testtext 31"
+            "Testtext 38",
+            "Testtext 39"
           ]
         }
       ]
@@ -274,13 +400,13 @@
   "dokAusgabe": {
     "h1": "Testtext 1",
     "klasse": "erbschein-dok",
-    "herkunftText": "Testtext 32",
+    "herkunftText": "Testtext 40",
     "unterschrift": false,
-    "unterschriftErsatzHinweis": "Testtext 33",
-    "fussText": "Testtext 34",
+    "unterschriftErsatzHinweis": "Testtext 41",
+    "fussText": "Testtext 42",
     "knopfAttr": "erbschein-dokument",
     "dateiBasis": "Erbschein-Vorbereitung",
-    "toolbarHinweis": "Testtext 35",
+    "toolbarHinweis": "Testtext 43",
     "karte": {
       "klasse": "erbschein-auszug-karte",
       "hinweisKennung": "erbscheinAuszugHint",

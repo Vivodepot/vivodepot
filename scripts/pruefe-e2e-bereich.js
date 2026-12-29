@@ -41,6 +41,9 @@
    den gemeinsamen Vorfahren mit origin/u2-kanon, einschließlich uncommitteter Änderungen und
    neuer, noch ungetrackter Dateien. Die ENTSCHEIDUNG ist dieselbe Funktion wie im pre-push
    (anlassEntscheiden) — nur die Dateiliste kommt aus einer anderen Quelle.
+   VD_E2E_BASIS (28.12.2026; nur zusammen mit --arbeitsbaum): der volle Lauf hinter einer Landung steht auf dem Kanon-Kopf, dort ist der
+   Unterschied zum Kanon leer. Er nennt darum den letzten Commit, dessen Beleg gefahrene Browser-Strecken trägt. Die Basis darf den
+   Bereich nur vergrößern; jeder andere Wert, auch „voll“, heißt: nicht messbar, alles fährt.
 
    --ohne-haupt (16.10.2026; nur zusammen mit --arbeitsbaum): die Vorbereitung einer Landung lässt den Chromium-Hauptlauf
    aus, wenn ihn beim Commit der eigene Prüfrechner übernimmt. Gefahren wird der ganze Rest: die Specs der Hauptkonfiguration,
@@ -49,6 +52,10 @@
    Im pre-push (16.10.2026, gegen die Ref-Zeilen von stdin; dort über VD_E2E_TEIL): --ohne-haupt fährt Cross, Firefox und drei Browser, während der
    Prüfrechner parallel den Hauptlauf fährt; --nur-haupt fährt danach allein den Hauptlauf, wenn der Prüfrechner kein Urteil
    brachte. Zusammen ergeben beide genau die Läufe ohne Schalter. Beide zugleich sind ein Fehler.
+
+   --ganze-strecke (28.12.2026; only with --arbeitsbaum, never with a part): the caller needs the whole track, not the answer whether
+   there is an occasion. All four runs start without asking the changed files. A record that says „whole track“ needs it: a skipped run
+   behind exit 0 would be a green record without a single probe.
    ════════════════════════════════════════════════════════════════════════ */
 const os = require('node:os');
 const { execFileSync, spawnSync } = require('node:child_process');
@@ -154,6 +161,11 @@ function oberflaechenMitProbe(repo = REPO_WURZEL, verzeichnisse = [E2E_PFAD, E2E
   return html.filter((h) => !DATEISATZ.includes(h) && texte.some((q) => q.includes(h))).sort();
 }
 
+/* SOURCE FILES OF THE CORE (28.12.2026): vivodepot.html and vivodepot-lesen.html are built from core-source/. A change there is a change
+   of the core, also while both HTML files stay byte for byte the same (moving or splitting files). Without this rule such a change gave
+   no occasion, and the browser record for crypto, lock and data loss was not even asked for (istOberflaeche reads the same rule). */
+const CORE_SOURCE_PATH = 'core-source/';
+
 /* DEMO-SZENARIEN (16.10.2026, Befund DEMO-SZENARIO-OHNE-E2E-ANLASS): eine E2E-Probe baut jede Demo aus ihrem Szenario und
    klickt sie durch. Eine reine Änderung an einem Szenario (Schritttext, Beispiel-Depot, Dokument) gab trotzdem keinen Lauf, weil
    die Regel nur Oberflächen und Proben kannte. Der Ordner zählt ganz, auch die Depots und Erzeuger darin. Dass jedes Szenario mit
@@ -180,9 +192,13 @@ function geaenderteDateien(lokalSha, remoteSha) {
 /* Die geänderten Dateien des Arbeitsbaums gegenüber dem gemeinsamen Vorfahren mit dem Kanon:
    Commits seit dem Vorfahren, uncommittete Änderungen (gestagt oder nicht) und neue Dateien.
    Nicht messbar (kein Kanon-Ref) → null, der Anlass gilt als gegeben. */
-function geaenderteDateienArbeitsbaum(kanon = 'origin/u2-kanon', g = git) {
+function geaenderteDateienArbeitsbaum(kanon = 'origin/u2-kanon', g = git, gesetzt = '') {
   try {
-    const basis = g('merge-base', 'HEAD', kanon).trim();
+    let basis = g('merge-base', 'HEAD', kanon).trim();
+    if (gesetzt) {
+      if (!/^[0-9a-f]{40,64}$/.test(gesetzt) || g('merge-base', gesetzt, basis).trim() !== gesetzt) return null;
+      basis = gesetzt;
+    }
     const geaendert = g('diff', '--name-only', basis).split('\n').filter(Boolean);
     const neu = g('ls-files', '--others', '--exclude-standard').split('\n').filter(Boolean);
     return [...new Set([...geaendert, ...neu])];
@@ -201,7 +217,7 @@ function firefoxAnlassGegeben(dateien, flaechen = null) {
   if (dateien === null) return { ja: true, grund: 'neuer Zweig oder kein messbarer Bereich' };
   const erzeugnis = new Set(erzeugnisTraeger(dateien));
   const drei = flaechen || dreiBrowserTraeger();
-  const t = dateien.filter((d) => FIREFOX_TRAEGER.includes(d) || drei.includes(d) || d.startsWith(E2E_FIREFOX_PFAD) || d.startsWith(E2E_DREI_BROWSER_PFAD) || erzeugnis.has(d));
+  const t = dateien.filter((d) => FIREFOX_TRAEGER.includes(d) || d.startsWith(CORE_SOURCE_PATH) || drei.includes(d) || d.startsWith(E2E_FIREFOX_PFAD) || d.startsWith(E2E_DREI_BROWSER_PFAD) || erzeugnis.has(d));
   return t.length ? { ja: true, grund: 'Firefox-relevant geändert: ' + t.join(', ') } : { ja: false, grund: 'weder Oberfläche noch Firefox-Probe im Bereich' };
 }
 
@@ -209,6 +225,8 @@ function anlassGegeben(dateien, oberflaechen = null, szenarienPfade = DEMO_SZENA
   if (dateien === null) return { ja: true, grund: 'neuer Zweig oder kein messbarer Bereich' };
   const traeger = dateien.filter((d) => DATEISATZ.includes(d));
   if (traeger.length) return { ja: true, grund: 'Trägerdatei geändert: ' + traeger.join(', ') };
+  const source = dateien.filter((d) => d.startsWith(CORE_SOURCE_PATH));
+  if (source.length) return { ja: true, grund: 'Quelldatei des Kerns geändert: ' + source.slice(0, 5).join(', ') + (source.length > 5 ? ' … (' + source.length + ')' : '') };
   const mitProbe = oberflaechen || oberflaechenMitProbe();
   const flaechen = dateien.filter((d) => mitProbe.includes(d));
   if (flaechen.length) return { ja: true, grund: 'Oberfläche mit E2E-Probe geändert: ' + flaechen.join(', ') };
@@ -263,15 +281,26 @@ function teilungLesen(argv, env) {
   const ohneHaupt = argv.includes('--ohne-haupt') || teil === 'ohne-haupt';
   const nurHaupt = argv.includes('--nur-haupt') || teil === 'nur-haupt';
   if (ohneHaupt && nurHaupt) return { fehler: '--ohne-haupt und --nur-haupt schließen einander aus.' };
-  return { ohneHaupt, nurHaupt, arbeitsbaum: argv.includes('--arbeitsbaum') };
+  const arbeitsbaum = argv.includes('--arbeitsbaum');
+  if (!argv.includes('--ganze-strecke')) return { ohneHaupt, nurHaupt, arbeitsbaum };
+  if (!arbeitsbaum || ohneHaupt || nurHaupt) return { fehler: '--ganze-strecke gilt nur mit --arbeitsbaum und ohne Teilung (--ohne-haupt, --nur-haupt, VD_E2E_TEIL).' };
+  return { ohneHaupt, nurHaupt, arbeitsbaum, wholeTrack: true };
 }
 
-function main() {
-  const t = teilungLesen(process.argv, process.env);
+/* `deps` (spawn, bereit, last of laeufeFahren) is only for the probe of the whole track. --berichte <folder>: each run of the whole track leaves its JSON report there. */
+function main({ argv = process.argv, env = process.env, deps = {} } = {}) {
+  const t = teilungLesen(argv, env);
   if (t.fehler) { console.error('[e2e-bereich] ABBRUCH: ' + t.fehler); return 1; }
+  if (t.wholeTrack) {
+    const asked = { ja: true, grund: 'ganze Strecke verlangt (--ganze-strecke)' };
+    const i = argv.indexOf('--berichte');
+    const keep = i >= 0 ? argv[i + 1] : null;
+    const spawn = (befehl, args, opts) => spawnMitBericht(befehl, [...args, ...(args.includes('--') ? [] : ['--']), '--forbid-only'], opts, { keep, env, innen: deps.spawn });
+    return laeufeFahren(asked, asked, { zugkopfGrenze: env.VD_ZUGKOPF_LAST_GRENZE, ...deps, spawn });
+  }
   const { ohneHaupt, nurHaupt } = t;
   if (t.arbeitsbaum) {
-    const e = anlassEntscheiden(geaenderteDateienArbeitsbaum());
+    const e = anlassEntscheiden(geaenderteDateienArbeitsbaum(undefined, undefined, process.env.VD_E2E_BASIS));
     return laeufeFahren(e.anlass, e.firefox, { ohneHaupt, nurHaupt, lueckenSpecs: specsAusArgv(process.argv), zugkopfGrenze: process.env.VD_ZUGKOPF_LAST_GRENZE });
   }
   const roh = require('node:fs').readFileSync(0, 'utf8').trim();
@@ -321,13 +350,14 @@ function mitBericht(befehl, args) {
   if (befehl === 'npx') return [...args, '--reporter=list,json'];
   return args.includes('--') ? [...args, '--reporter=list,json'] : [...args, '--', '--reporter=list,json'];
 }
-function spawnMitBericht(befehl, args, opts = {}, { innen = spawnSync, env = process.env } = {}) {
+function spawnMitBericht(befehl, args, opts = {}, { innen = spawnSync, env = process.env, keep = null } = {}) {
   if (env.CI) return innen(befehl, args, opts);
   const fs = require('node:fs');
   const ordner = fs.mkdtempSync(require('node:path').join(os.tmpdir(), 'vd-e2e-bericht-'));
   const datei = require('node:path').join(ordner, 'bericht.json');
   try {
     const r = innen(befehl, mitBericht(befehl, args), { ...opts, env: { ...(opts.env || env), PLAYWRIGHT_JSON_OUTPUT_NAME: datei } });
+    if (keep && fs.existsSync(datei)) fs.copyFileSync(datei, require('node:path').join(keep, require('node:path').basename(ordner) + '.json'));
     let rot = [];
     try { rot = roteReisenAus(JSON.parse(fs.readFileSync(datei, 'utf8'))); } catch (_) { /* kein Bericht: Abbruch vor den Reisen */ }
     return { ...r, rot };
@@ -435,6 +465,6 @@ function laeufeFahren(anlass, firefox, { hauptVomRunner = false, ohneHaupt = fal
   return 0;
 }
 
-module.exports = { teilungLesen, dreiBrowserTraeger, erzeugnisTraeger, DEMO_SZENARIEN_PFADE, roteReisenAus, mitBericht, spawnMitBericht, rotZeilen, specsAusArgv, oberflaechenMitProbe, anlassGegeben, OBERFLAECHE_AM_KOPF, anlassEntscheiden, geaenderteDateien, geaenderteDateienArbeitsbaum, laeufeFahren, lastMehrfach, LAST_SCHRANKE, AUSGANG_UNGEMESSEN, LAST_MESSUNGEN, E2E_PFAD, E2E_CROSS_PFAD, E2E_FIREFOX_PFAD, firefoxAnlassGegeben };
+module.exports = { main, teilungLesen, dreiBrowserTraeger, erzeugnisTraeger, DEMO_SZENARIEN_PFADE, roteReisenAus, mitBericht, spawnMitBericht, rotZeilen, specsAusArgv, oberflaechenMitProbe, anlassGegeben, OBERFLAECHE_AM_KOPF, anlassEntscheiden, geaenderteDateien, geaenderteDateienArbeitsbaum, laeufeFahren, lastMehrfach, LAST_SCHRANKE, AUSGANG_UNGEMESSEN, LAST_MESSUNGEN, E2E_PFAD, E2E_CROSS_PFAD, E2E_FIREFOX_PFAD, firefoxAnlassGegeben };
 
 if (require.main === module) process.exit(main());

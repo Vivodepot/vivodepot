@@ -126,7 +126,7 @@ test('[Einfach-Weg · eine Seite] ein Beispiel nennt die Art, solange keine gew�
   V.ASSISTENT.art = '';
   V.startBeispielLaden('verein');
   assert.equal(V.ASSISTENT.art, 'verein');
-  V.startBeispielLaden('schule');
+  V.startBeispielLaden('schule'); V.startBeispielLaden('schule');   // der erste Klick fragt, weil schon Datenfelder dastehen
   assert.equal(V.ASSISTENT.art, 'verein');
 });
 
@@ -285,8 +285,8 @@ test('[Einfach-Weg · Fachwörter] Rechtsraum, USt-ID und .vdkey/.jwk haben im D
 test('[Einfach-Weg · Fachwörter] Meldungen im Dialog nennen in der Einfach-Sicht keine Fachwörter (DE und EN)', () => {
   const { V, sandbox } = ladeGenerator(FX);
   assert.equal(typeof sandbox.einfachWorte, 'function', 'keine Einfach-Fassung der Meldungen (einfachWorte)');
-  const meldungen = ['Anbieter-Stammdaten unvollständig: Bitte geben Sie das Land an.', 'Das Template hat keine Pflichtfelder — das ist ungewöhnlich. Bitte prüfen Sie, ob das beabsichtigt ist.',
-    'Das Template hat mehr als 50 Felder — eventuell zu detailliert für die ausfüllende Person.'];
+  const meldungen = ['Anbieter-Stammdaten unvollständig: Bitte geben Sie das Land an.', 'Die Vorlage hat keine Pflichtfelder — das ist ungewöhnlich. Bitte prüfen Sie, ob das beabsichtigt ist.',
+    'Die Vorlage hat mehr als 50 Felder — eventuell zu detailliert für die ausfüllende Person.'];
   for (const sprache of ['de', 'en']) {
     V.spracheFuerProbeSetzen(sprache);
     for (const m of meldungen) {

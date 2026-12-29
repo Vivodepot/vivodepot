@@ -45,7 +45,8 @@ test('[Verweis·Sensible-Datei] eine offene Datei geht über den Verweis weiter 
   const V = await depotMitVerweisen();
   const eng = zuschnitt(V, ['bereich:identity']);
   assert.ok(ids(eng.mappe).includes('m-offen'), 'Kontrolle: der Verweis zieht die offene Datei nach');
-  assert.deepEqual(eng.sektoren.identity.profilePhotoCoverPage, { ref: 'm-psych' }, 'der Verweis selbst bleibt stehen');
+  assert.ok(!('profilePhotoCoverPage' in eng.sektoren.identity) && !('verweisAufDatei' in eng.sektoren.identity), 'der Verweis auf die zurückgehaltene Datei fällt mit weg (Nachtrag zu U2-ADR-156 vom 23.12.2026)');
+  assert.deepEqual(eng.sektoren.identity.verweisAufOffen, { ref: 'm-offen' }, 'der auf die offene bleibt');
   const weit = V.empfaengerBausteineAlle().find((b) => b.weit);
   assert.ok(weit, 'Kontrolle: es gibt einen weiten Baustein');
   assert.ok(ids(zuschnitt(V, [weit.id]).mappe).includes('m-psych'), 'weit heißt weit (U2-ADR-156 §3)');

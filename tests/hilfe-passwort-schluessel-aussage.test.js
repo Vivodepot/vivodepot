@@ -20,14 +20,15 @@ const exportLesen = () => JSON.parse(lies(['docs', 'hilfe-website-' + 'export.js
 const KERN = lies('vivodepot.html');
 
 /* Die Aussage: das Passwort sei der einzige Schlüssel/Weg, oder es gebe keinen Weg ohne Passwort. */
-const EINZIGER_DE = /Passwort[^.]{0,40}(?:ist|sind)\s+(?:der|die|das)\s+einzige[rn]?\s+(?:Schlüssel|Weg)|einzige[rn]?\s+(?:Schlüssel|Weg)[^.]{0,30}Passwort|(?:Passwort|Sicherungskopien)[^.]*die einzigen (?:beiden )?Dinge|keinen Weg,\s+(?:es|das Depot)\s+zu umgehen|gibt es keinen Weg zurück/i;
-const EINZIGER_EN = /password[^.]{0,40}is\s+the\s+only\s+(?:key|way)|only\s+(?:key|way)[^.]{0,30}password|only\s+(?:two\s+)?things? you need|there\s+is\s+no\s+way\s+around\s+it|there\s+is\s+no\s+way\s+back/i;
+const EINZIGER_DE = /Passwort[^.]{0,40}(?:ist|sind)\s+(?:der|die|das)\s+einzige[rn]?\s+(?:Schlüssel|Weg)|einzige[rn]?\s+(?:Schlüssel|Weg)[^.]{0,30}Passwort|(?:Passwort|Sicherungskopien)[^.]*die einzigen (?:beiden )?Dinge|keinen Weg,\s+(?:es|das Depot)\s+zu umgehen|gibt es keinen Weg zurück|nur\s+(?:Ihr|das)\s+Passwort\s+öffnet|öffnet\s+nur\s+(?:Ihr|das)\s+Passwort/i;
+const EINZIGER_EN = /password[^.]{0,40}is\s+the\s+only\s+(?:key|way)|only\s+(?:key|way)[^.]{0,30}password|only\s+(?:two\s+)?things? you need|there\s+is\s+no\s+way\s+around\s+it|there\s+is\s+no\s+way\s+back|only\s+your\s+password\s+opens/i;
 
 /* Texte, die die Aussage tragen dürfen, weil der Kern sie nur OHNE eingerichteten Code zeigt (unten geprüft). */
 const NUR_OHNE_CODE = new Set([
   'strings:dateiVerschluesselungHinweisText.text',
   'strings:whcStatusFehlt.text',
   'strings:whcAblehnenTragweite.text',
+  'strings:whcSpaeterTragweite.text',
 ]);
 
 test('[Passwort-Schlüssel] keine Hilfe-Kennung, kein Textsatz-Text außerhalb der bedingten Stellen sagt „Passwort einziger Schlüssel/Weg“ — Deutsch und Englisch', () => {
@@ -55,6 +56,9 @@ test('[Passwort-Schlüssel] die bedingten Stellen zeigt der Kern nur ohne einger
   const stelle = KERN.indexOf('STRINGS.whcAblehnenTragweite');
   assert.ok(stelle > 0, 'whcAblehnenTragweite wird gezeigt');
   assert.match(KERN.slice(Math.max(0, stelle - 1500), stelle + 200), /whcOhneCodeKnopf|whcAblehnenTitel/, 'steht beim Weg ohne Code');
+  // „Bis dahin öffnet nur Ihr Passwort …“ gehört zum Weg „Später“, bei dem noch kein Code eingerichtet ist, und steht nur dort
+  assert.equal(KERN.split('STRINGS.whcSpaeterTragweite').length, 2);
+  assert.match(KERN, /zweitAktion: \{ label: STRINGS\.whcSpaeterKnopf, textKnopf: true, hinweis: STRINGS\.whcSpaeterTragweite,/);
 });
 
 test('[Passwort-Schlüssel] der Hinweis nach dem Sichern wechselt mit dem Code und widerspricht ihm nie', () => {

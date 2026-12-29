@@ -61,6 +61,36 @@ function stelleMit(V, beispiel) {
   V.anfrageAssistentBeispiel(beispiel);
   return nativ(V.anfrageAssistentState());
 }
+test('[Anfrage-Assistent · Beispiel] ein weiteres Beispiel ersetzt nur unveränderte Angaben des vorigen, eigene Angaben bleiben', () => {
+  const { V } = ladeGenerator(FX), kennungen = () => nativ(V.ANF_AS.felder.map((f) => f.kennung));
+  stelleMit(V, 'schule');
+  const schule = kennungen();
+  V.anfrageAssistentBeispiel('termin');
+  const termin = kennungen();
+  stelleMit(V, 'termin');
+  assert.deepEqual(termin, kennungen(), 'ohne eigene Angaben steht nur das neue Beispiel da');
+  stelleMit(V, 'schule');
+  V.ANF_AS.felder[0].zweck = 'Eigener Grund';
+  V.ANF_AS.felder.push({ kennung: 'eigene.angabe', zweck: 'Eigenes Feld', pflicht: true });
+  V.anfrageAssistentBeispiel('termin');
+  const da = nativ(V.ANF_AS.felder);
+  assert.ok(da.some((f) => f.kennung === schule[0] && f.zweck === 'Eigener Grund'), 'der geänderte Grund bleibt');
+  assert.ok(da.some((f) => f.kennung === 'eigene.angabe'), 'die eigene Angabe bleibt');
+  for (const k of termin) assert.equal(da.filter((f) => f.kennung === k).length, 1, k);
+  assert.ok(nativ(V.anfrageAssistentState()).anfrage.felder.every((f) => !('ausBeispiel' in f)), 'der Vermerk geht nicht in die Anfrage');
+});
+test('[Anfrage-Assistent · Beispiel] der unveränderte Zweck des vorigen Beispiels wird ersetzt, ein eigener bleibt', () => {
+  const { V } = ladeGenerator(FX), zweck = () => nativ(V.anfrageAssistentState()).anfrage.zweck;
+  V.ANF_AS.zweck = '';
+  V.anfrageAssistentBeispiel('schule');
+  const schule = zweck();
+  V.anfrageAssistentBeispiel('termin');
+  const termin = zweck();
+  assert.ok(schule && termin && termin !== schule, 'der Zweck gehört zu den Angaben des neuen Beispiels');
+  V.ANF_AS.zweck = termin + ' am Montag';
+  V.anfrageAssistentBeispiel('schule');
+  assert.equal(zweck(), termin + ' am Montag', 'ein geänderter Zweck bleibt');
+});
 for (const id of ['termin', 'mitglied', 'schule', 'kontakt']) {
   test('[Anfrage-Assistent · Vertrag ' + id + '] das Beispiel besteht pruefeAnfrage, und die App nimmt die Anfrage an', () => {
     const { V } = ladeGenerator(FX);

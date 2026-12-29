@@ -149,6 +149,41 @@ test('[ADR-Ratsche·Rot-Beweis] --arbeitsstand sieht eine neue präfixlose Numme
   } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
 });
 
+test('[ADR prefix · source files · red proof] a line that moved from the HTML file into core-source is known; a new, a changed and a '
+  + 'copied line are red', () => {
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'adr-prefix-source-files-'));
+  const g = (...a) => execFileSync('git', a, { cwd: tmp, encoding: 'utf8', env: ohneGitUmgebung() }).trim();
+  const write = (file, text) => { fs.mkdirSync(path.dirname(path.join(tmp, file)), { recursive: true }); fs.writeFileSync(path.join(tmp, file), text); };
+  const run = () => { g('add', '-A'); try { execFileSync('node', [WERKZEUG, '--arbeitsstand', '--wurzel', tmp], { stdio: 'pipe' }); return 0; } catch (e) { return e.status; } };
+  const old = '// invented: see ADR-070\n';
+  try {
+    g('init', '-q'); g('config', 'user.email', 'probe@example.invalid'); g('config', 'user.name', 'Probe');
+    write('app.html', '<script>\n' + old + '</script>\n');
+    write('other.html', '<p>no number</p>\n');
+    g('add', '-A'); g('commit', '-q', '-m', 'a');
+    g('update-ref', 'refs/remotes/origin/u2-kanon', 'HEAD');
+    write('core-source/app/core/0010.js', old);
+    assert.equal(run(), 0, 'moved word for word');
+    write('core-source/app/core/0020.js', '// invented: see ADR-071\n');
+    assert.equal(run(), 1, 'a new line');
+    write('core-source/app/core/0020.js', '// invented, changed: see ADR-070\n');
+    assert.equal(run(), 1, 'a changed line');
+    write('core-source/app/core/0020.js', old);
+    assert.equal(run(), 1, 'the HTML file has it once, the source files twice');
+    fs.rmSync(path.join(tmp, 'core-source/app/core/0020.js'));
+    write('core-source/other/core/0010.js', old);
+    assert.equal(run(), 1, 'the HTML file of the other app does not have it');
+    fs.rmSync(path.join(tmp, 'core-source/other'), { recursive: true });
+    // From here on the base has the source file too.
+    g('add', '-A'); g('commit', '-q', '-m', 'b');
+    g('update-ref', 'refs/remotes/origin/u2-kanon', 'HEAD');
+    write('core-source/app/core/0030.js', old);
+    assert.equal(run(), 1, 'a copy next to the source file of the base');
+    write('core-source/app/core/0010.js', '// nothing\n');
+    assert.equal(run(), 0, 'moved from one source file into another');
+  } finally { fs.rmSync(tmp, { recursive: true, force: true }); }
+});
+
 test('[ADR-Ratsche] Basis nach einem Rebase: alter Remote-Stand kein Vorfahr → Vorfahr mit dem Kanon', () => {
   const git = (...a) => execFileSync('git', a, { encoding: 'utf8', cwd: path.join(__dirname, '..') }).trim();
   const kopf = git('rev-parse', 'HEAD');

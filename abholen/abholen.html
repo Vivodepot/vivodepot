@@ -16,22 +16,22 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="abholen.css">
 </head>
-<body data-art="fest">
-<h1 id="titel"></h1>
-<p id="einleitung" class="hinweis"></p>
-<div id="wahl" class="kasten">
+<body class="vd-formate" data-art="fest">
+<h1 id="titel" class="vd-h1"></h1>
+<p id="einleitung" class="vd-hinweis"></p>
+<div id="wahl" class="vd-karte">
   <label><span id="einrichtung-beschriftung"></span>
-    <select id="einrichtung"></select></label>
-  <button id="anmelden" type="button"></button>
+    <select id="einrichtung" class="vd-feld--auswahl"></select></label>
+  <button id="anmelden" class="vd-knopf--haupt" type="button"></button>
   <p><a id="anderer-weg" href="abholen-andere-adresse.html"></a></p>
 </div>
-<div id="ergebnis" class="kasten" hidden>
+<div id="ergebnis" class="vd-karte" hidden>
   <p id="stand" role="status"></p>
-  <p id="nicht-angeboten" class="hinweis" hidden></p>
+  <p id="nicht-angeboten" class="vd-hinweis" hidden></p>
   <div id="dateien"></div>
-  <button id="abmelden" type="button"></button>
+  <button id="abmelden" class="vd-knopf--neben" type="button"></button>
 </div>
-<p id="fehler" class="fehler" role="alert" hidden></p>
+<p id="fehler" class="vd-fehler" role="alert" hidden></p>
 <script src="konfiguration.js"></script>
 <script src="smart-patient.js"></script>
 <script src="abholen-daten.js"></script>

@@ -65,7 +65,8 @@ async function kernMitDepot(verweisfelder) { // [{ bereich, feld, mehrfach, enti
   for (const { bereich, feld, mehrfach, entitaet, sichtbarWenn } of verweisfelder) {
     const ref = { ref: entitaet === 'institution' ? 'i-1' : 'p-1' };
     // Ein Feld mit Sichtbarkeitsbedingung geht nur hinaus, wenn die Bedingung erfüllt ist (z. B. Vermieter nur bei Miete).
-    const bedingung = (sichtbarWenn && sichtbarWenn.feld && 'wert' in sichtbarWenn) ? { [sichtbarWenn.feld]: sichtbarWenn.wert } : {};
+    // Nennt die Bedingung mehrere Werte, genügt einer davon.
+    const bedingung = (sichtbarWenn && sichtbarWenn.feld && 'wert' in sichtbarWenn) ? { [sichtbarWenn.feld]: [].concat(sichtbarWenn.wert)[0] } : {};
     d.sektoren[bereich] = Object.assign({}, d.sektoren[bereich], bedingung, { [feld]: mehrfach ? [ref] : ref });
   }
   V.setData(d);

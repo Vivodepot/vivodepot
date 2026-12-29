@@ -68,7 +68,7 @@ test('Installations-Abschnitt in Einstellungen erscheint/verschwindet wie die St
   // getElementById nur einmal getroffen haette.
   const einstellungenAktiv = await page.locator('#einst-install-block').innerHTML();
   expect(einstellungenAktiv).toContain('webapp-install-knopf');
-  expect(einstellungenAktiv).toContain('Vivodepot auf dem Startbildschirm ablegen');
+  expect(einstellungenAktiv).toContain('Vivodepot zum Startbildschirm hinzufügen');
 
   // Klick im Einstellungen-Block loest wirklich den Installations-Fluss aus (Verkabelung ueber
   // die Klasse traf den RICHTIGEN, sichtbaren Knopf — nicht den verborgenen der Startseite).

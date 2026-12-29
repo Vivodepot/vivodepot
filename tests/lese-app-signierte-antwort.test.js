@@ -146,7 +146,7 @@ test('[Signierte Antwort·Abweisung·gebunden] mit einer GEBUNDENEN Kennung (Wag
   // Der rohe Name ohne Domäne ist keine Kennung der Stelle.
   const jws2 = signiere(nutzlast(datensatz(), { aud: STELLE }), paar);
   await assert.rejects(L.antwortSignaturPruefen(jws2, { anbieterId: STELLE, vorgang: VORGANG }), (e) => e.antwortTextSchluessel === 'antwortSignaturFremdeStelle');
-  assert.ok(/für eine andere Stelle signiert/.test(L.STRINGS.antwortSignaturFremdeStelle));
+  assert.ok(/für eine andere Institution signiert/.test(L.STRINGS.antwortSignaturFremdeStelle));
 });
 
 test('[Signierte Antwort·ungebunden·rot] A entschlüsselt und verschlüsselt mit unverändertem Kopf an B: B sagt nur „signiert für A“, nie „für diese Stelle“', async () => {

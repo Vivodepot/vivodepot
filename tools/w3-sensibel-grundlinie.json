@@ -145,6 +145,24 @@
  },
  {
   "sektor": "health",
+  "feld": "electronicPatientRecordStatus",
+  "unterfeld": null,
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
+  "feld": "electronicPatientRecordObjectedFunctions",
+  "unterfeld": null,
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
+  "feld": "electronicPatientRecordObjectionDetails",
+  "unterfeld": null,
+  "gruppe": "A"
+ },
+ {
+  "sektor": "health",
   "feld": "healthInsuranceCards",
   "unterfeld": "storageLocation",
   "gruppe": "A"
@@ -674,6 +692,12 @@
  {
   "sektor": "advanceCare",
   "feld": "provisionInstruments",
+  "unterfeld": "organDonationRestriction",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "provisionInstruments",
   "unterfeld": "whatRestriction",
   "gruppe": "A"
  },
@@ -723,6 +747,24 @@
   "sektor": "advanceCare",
   "feld": "provisionInstruments",
   "unterfeld": "centralRegisterOfPowersOf",
+  "gruppe": "C"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "provisionInstruments",
+  "unterfeld": "custodyRegisterNumber",
+  "gruppe": "C"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "provisionInstruments",
+  "unterfeld": "depositCertificateLocation",
+  "gruppe": "C"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "provisionInstruments",
+  "unterfeld": "centralWillRegisterNumber",
   "gruppe": "C"
  },
  {
@@ -1125,6 +1167,24 @@
   "sektor": "advanceCare",
   "feld": "provisionInstruments",
   "unterfeld": "personsNamedInTheWill",
+  "gruppe": "B"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "provisionInstruments",
+  "unterfeld": "contractPartners",
+  "gruppe": "B"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "provisionInstruments",
+  "unterfeld": "executor",
+  "gruppe": "B"
+ },
+ {
+  "sektor": "advanceCare",
+  "feld": "provisionInstruments",
+  "unterfeld": "executorSubstitute",
   "gruppe": "B"
  },
  {
@@ -1983,5 +2043,95 @@
   "feld": "ecpStorageLocation",
   "unterfeld": null,
   "gruppe": "B"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": null,
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "invoiceIssuer",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "invoiceNumber",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "invoiceDate",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "treatedPerson",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "treatmentFrom",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "treatmentUntil",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "invoiceAmount",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "currency",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "dueOn",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "paidOn",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "submittedToInsurerOn",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "submittedToFurtherPayerOn",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "reimbursedAmount",
+  "gruppe": "A"
+ },
+ {
+  "sektor": "finance",
+  "feld": "medicalInvoices",
+  "unterfeld": "taxEarmarked",
+  "gruppe": "A"
  }
 ]

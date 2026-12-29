@@ -30,8 +30,8 @@ test('[E2E·nur-haupt·Lauf] mit nur-haupt fährt der Lauf genau den Hauptlauf, 
 
 test('[E2E·nur-haupt·main] main() liest die Teilung nur über teilungLesen, ohne eigene Sperre für den Arbeitsbaum', () => {
   const src = require('node:fs').readFileSync(require('node:path').join(__dirname, '..', 'scripts', 'pruefe-e2e-bereich.js'), 'utf8');
-  const main = src.slice(src.indexOf('function main()'), src.indexOf('\n}\n', src.indexOf('function main()')));
-  assert.match(main, /teilungLesen\(process\.argv, process\.env\)/);
+  const main = src.slice(src.indexOf('function main('), src.indexOf('\n}\n', src.indexOf('function main(')));
+  assert.match(main, /^function main\(\{ argv = process\.argv, env = process\.env, deps = \{\} \} = \{\}\) \{\n  const t = teilungLesen\(argv, env\);/);
   assert.doesNotMatch(main, /gilt nur im pre-push/);
   assert.match(main, /laeufeFahren\(e\.anlass, e\.firefox, \{[^}]*nurHaupt/);
 });

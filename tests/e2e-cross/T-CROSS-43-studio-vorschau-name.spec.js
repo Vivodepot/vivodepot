@@ -29,7 +29,7 @@ test.describe('T-CROSS-43 Studio · Vorschau zeigt den Namen', () => {
     await p.setViewportSize({ width: 1280, height: 900 });
     const kopf = p.locator('#anfrage-vorschau .as-kopf b').first();
     await p.click('#start-leer');
-    await expect(kopf).toHaveText('Ihre Stelle');
+    await expect(kopf).toHaveText('Ihre Institution');
     await p.click('#marke-start');
     await p.fill('#as-name', NAME);
     await expect(p.locator('#start-angaben')).not.toHaveAttribute('open', '');   // M5 (22.11.2026): die Angaben öffnen sich nicht beim Tippen

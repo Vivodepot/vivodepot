@@ -3,6 +3,8 @@
    (hell, Nacht, hoher Kontrast) zusammenstellen und var()-Verweise auflösen. Rein, ohne Dateizugriff.
    Probe: tests/branding-palette-folgt-marke.test.js, tests/subdepot-band-personenfarbe.test.js. */
 
+const { amSchirm } = require('../erscheinungsbild-modul.js');
+
 function teilen(s, zeichen) {   // an `zeichen` teilen, nicht in Klammern oder Anführung
   const aus = []; let tiefe = 0; let q = null; let a = 0;
   for (let i = 0; i < s.length; i++) {
@@ -68,10 +70,11 @@ const sicht = (modul, modus) => Object.assign({}, modul.basis, modus === 'basis'
 
 
 /* Die Sicht der App aus einem Erscheinungsbild-Modul: die :root-Werte seines Stils in Kaskadenfolge (ohne @media → basis,
-   :root.dark-mode → dunkel, @media → handy), darüber die Abschnitte basis, dunkel, hochkontrast des Moduls. */
+   :root.dark-mode → dunkel, @media → handy), darüber die Abschnitte basis, dunkel, hochkontrast des Moduls. Gelesen wird die Fassung am
+   Schirm: Der Bau stellt Nachtregeln unter „@media not print“, was nur gedruckt gilt, zählt hier nicht. */
 function appModul(app) {
   const aus = { basis: {}, dunkel: {}, hochkontrast: {}, handy: {} };
-  for (const css of Object.values(app.stil || {})) {
+  for (const css of Object.values(amSchirm(app.stil || {}))) {
     for (const r of regeln(css)) {
       const modus = r.selektor === ':root' ? (r.media ? 'handy' : 'basis') : r.selektor === ':root.dark-mode' && !r.media ? 'dunkel' : null;
       if (!modus) continue;
@@ -83,4 +86,4 @@ function appModul(app) {
 }
 
 
-module.exports = { teilen, deklarationen, regeln, aufloesen, sicht, appModul };
+module.exports = { amSchirm, teilen, deklarationen, regeln, aufloesen, sicht, appModul };

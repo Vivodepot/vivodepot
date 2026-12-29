@@ -21,7 +21,7 @@ const HTML = studioLesefassung(fs.readFileSync(path.join(__dirname, '..', 'vivod
 const RICHTUNG = /\b(links|rechts|oben|unten)\b|\b(on|to) the (left|right)\b|\b(above|below)\b/i;
 const AUSNAHMEN = [
   [/\b[Nn]ach (oben|unten)\b|\bMove (field )?(up|down)\b/, 'Verschieben eines Felds, keine Lage'],
-  [/ganz oben in der Anfrage/, 'Lage im Dokument der Person, nicht auf dem Bildschirm des Studios'],
+  [/\boben in der Anfrage/, 'Lage im Dokument der Person, nicht auf dem Bildschirm des Studios'],
   [/your name above the form/, 'Lage im Dokument der Person (englische Fassung von „über dem Bogen“)'],
 ];
 
@@ -44,16 +44,16 @@ test('[Studio·Texte] kein Text zeigt mit einem Richtungswort auf ein Bedienelem
 
 test('[Studio·Texte] die Messung sieht Textknoten, data-en und L(…) überhaupt', () => {
   const t = texte(HTML);
-  assert.ok(t.includes('Frei, sobald Ihre Schlüsselsicherung geprüft und bestätigt ist.'), 'Textknoten');
-  assert.ok(t.includes('Available as soon as your key backup is checked and confirmed.'), 'data-en');
+  assert.ok(t.includes('Verfügbar, sobald Ihre Schlüsselsicherung geprüft ist.'), 'Textknoten');
+  assert.ok(t.includes('Available as soon as your key backup is checked.'), 'data-en');
   assert.ok(t.includes('Sicherung geprüft, heruntergeladen'), 'L(…)');
   assert.ok(t.length > 500, 'genug Texte gesehen: ' + t.length);
 });
 
 test('[Studio·Texte·Rot-Beweis] der Fund vom 16.10.2026 und ein englisches „on the left“ werden gemeldet', () => {
   const faelle = [
-    HTML.replace('>Frei, sobald Ihre Schlüsselsicherung geprüft und bestätigt ist.<', '>Frei, sobald die Sicherung rechts geprüft und bestätigt ist.<'),
-    HTML.replace("'Drag building blocks here from “Building blocks”.", "'Drag building blocks here from the blocks on the left."),
+    HTML.replace('>Verfügbar, sobald Ihre Schlüsselsicherung geprüft ist.<', '>Frei, sobald die Sicherung rechts geprüft und bestätigt ist.<'),
+    HTML.replace("'Add a building block or drag it here.", "'Add a building block or drag it here from the blocks on the left."),
     HTML.replace("L('Diese Kennung steht schon in der Liste.',", "L('Diese Kennung steht schon in der Liste unten.',"),
   ];
   for (const schlecht of faelle) {

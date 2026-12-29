@@ -705,8 +705,7 @@
                 "id": "arzt_begleitung",
                 "typ": "text",
                 "label": "Testtext 109",
-                "hint": "Testtext 110",
-                "beispiel": "Testtext 111"
+                "beispiel": "Testtext 110"
               }
             },
             {
@@ -714,20 +713,20 @@
                 "id": "arzt_ergebnis",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 112",
-                "beispiel": "Testtext 113"
+                "label": "Testtext 111",
+                "beispiel": "Testtext 112"
               }
             }
           ],
-          "titel": "Testtext 114"
+          "titel": "Testtext 113"
         }
       ]
     },
     "einfach-so": {
       "icon": "star",
       "modus": "eigen",
-      "titel": "Testtext 115",
-      "einfuehrung": "Testtext 116",
+      "titel": "Testtext 114",
+      "einfuehrung": "Testtext 115",
       "anlass": {
         "klasse": 0,
         "icon": "star",
@@ -777,7 +776,7 @@
               "feld": "city"
             }
           ],
-          "titel": "Testtext 117"
+          "titel": "Testtext 116"
         },
         {
           "id": "im-ernstfall-wichtig",
@@ -811,7 +810,7 @@
               "feld": "passwordManager"
             }
           ],
-          "titel": "Testtext 118"
+          "titel": "Testtext 117"
         },
         {
           "id": "was-geregelt-sein-sollte",
@@ -833,15 +832,15 @@
               "feld": "accounts"
             }
           ],
-          "titel": "Testtext 119"
+          "titel": "Testtext 118"
         }
       ]
     },
     "krankenhaus": {
       "icon": "heartPulse",
       "modus": "eigen",
-      "titel": "Testtext 120",
-      "einfuehrung": "Testtext 121",
+      "titel": "Testtext 119",
+      "einfuehrung": "Testtext 120",
       "anlass": {
         "klasse": 2,
         "icon": "heartPulse",
@@ -901,8 +900,8 @@
                 "id": "kh_termin",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 122",
-                "beispiel": "Testtext 123"
+                "label": "Testtext 121",
+                "beispiel": "Testtext 122"
               }
             },
             {
@@ -910,16 +909,16 @@
                 "id": "kh_grund",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 124",
-                "beispiel": "Testtext 125"
+                "label": "Testtext 123",
+                "beispiel": "Testtext 124"
               }
             },
             {
               "feld": {
                 "id": "kh_tasche",
                 "typ": "text",
-                "label": "Testtext 126",
-                "beispiel": "Testtext 127"
+                "label": "Testtext 125",
+                "beispiel": "Testtext 126"
               }
             },
             {
@@ -927,16 +926,16 @@
                 "id": "kh_zuhause",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 128",
-                "beispiel": "Testtext 129"
+                "label": "Testtext 127",
+                "beispiel": "Testtext 128"
               }
             },
             {
               "feld": {
                 "id": "kh_ansprechpartner",
                 "typ": "text",
-                "label": "Testtext 130",
-                "beispiel": "Testtext 131"
+                "label": "Testtext 129",
+                "beispiel": "Testtext 130"
               }
             },
             {
@@ -944,21 +943,21 @@
                 "id": "kh_entlassung",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 132",
-                "hint": "Testtext 133",
-                "beispiel": "Testtext 134"
+                "label": "Testtext 131",
+                "hint": "Testtext 132",
+                "beispiel": "Testtext 133"
               }
             }
           ],
-          "titel": "Testtext 135"
+          "titel": "Testtext 134"
         }
       ]
     },
     "pflegeheim": {
       "icon": "shield",
       "modus": "eigen",
-      "titel": "Testtext 136",
-      "einfuehrung": "Testtext 137",
+      "titel": "Testtext 135",
+      "einfuehrung": "Testtext 136",
       "anlass": {
         "klasse": 2,
         "icon": "shield",
@@ -1014,8 +1013,8 @@
                 "id": "ph_einrichtung",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 138",
-                "beispiel": "Testtext 139"
+                "label": "Testtext 137",
+                "beispiel": "Testtext 138"
               }
             },
             {
@@ -1023,8 +1022,8 @@
                 "id": "ph_einzug",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 140",
-                "beispiel": "Testtext 141"
+                "label": "Testtext 139",
+                "beispiel": "Testtext 140"
               }
             },
             {
@@ -1032,9 +1031,9 @@
                 "id": "ph_kosten",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 142",
-                "hint": "Testtext 143",
-                "beispiel": "Testtext 144"
+                "label": "Testtext 141",
+                "hint": "Testtext 142",
+                "beispiel": "Testtext 143"
               }
             },
             {
@@ -1042,44 +1041,44 @@
                 "id": "ph_heimvertrag",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 145",
-                "beispiel": "Testtext 146"
+                "label": "Testtext 144",
+                "beispiel": "Testtext 145"
               }
             },
             {
               "feld": {
                 "id": "ph_mitnahme",
                 "typ": "text",
-                "label": "Testtext 147",
-                "beispiel": "Testtext 148"
+                "label": "Testtext 146",
+                "beispiel": "Testtext 147"
               }
             },
             {
               "feld": {
                 "id": "ph_wohnung",
                 "typ": "text",
-                "label": "Testtext 149",
-                "beispiel": "Testtext 150"
+                "label": "Testtext 148",
+                "beispiel": "Testtext 149"
               }
             },
             {
               "feld": {
                 "id": "ph_ansprechpartner",
                 "typ": "text",
-                "label": "Testtext 151",
-                "beispiel": "Testtext 152"
+                "label": "Testtext 150",
+                "beispiel": "Testtext 151"
               }
             }
           ],
-          "titel": "Testtext 153"
+          "titel": "Testtext 152"
         }
       ]
     },
     "erbfall": {
       "icon": "fileText",
       "modus": "eigen",
-      "titel": "Testtext 154",
-      "einfuehrung": "Testtext 155",
+      "titel": "Testtext 153",
+      "einfuehrung": "Testtext 154",
       "anlass": {
         "klasse": 3,
         "icon": "fileText",
@@ -1140,7 +1139,7 @@
                 "id": "erb_sterbedatum",
                 "typ": "datum",
                 "keineZukunft": true,
-                "label": "Testtext 156"
+                "label": "Testtext 155"
               }
             },
             {
@@ -1150,10 +1149,10 @@
                 "fristRegel": {
                   "abFeld": "erb_sterbedatum",
                   "dauer": "P3WERKTAGE",
-                  "quelle": "Testtext 157"
+                  "quelle": "Testtext 156"
                 },
-                "label": "Testtext 158",
-                "beispiel": "Testtext 159"
+                "label": "Testtext 157",
+                "beispiel": "Testtext 158"
               }
             },
             {
@@ -1163,30 +1162,30 @@
                 "optionen": [
                   {
                     "wert": "nicht_noetig",
-                    "label": "Testtext 160"
+                    "label": "Testtext 159"
                   },
                   {
                     "wert": "noetig",
-                    "label": "Testtext 161"
+                    "label": "Testtext 160"
                   },
                   {
                     "wert": "beantragt",
-                    "label": "Testtext 162"
+                    "label": "Testtext 161"
                   },
                   {
                     "wert": "erteilt",
-                    "label": "Testtext 163"
+                    "label": "Testtext 162"
                   }
                 ],
-                "label": "Testtext 164",
-                "hint": "Testtext 165"
+                "label": "Testtext 163",
+                "hint": "Testtext 164"
               }
             },
             {
               "feld": {
                 "id": "erb_erbschein_frueher",
                 "typ": "text",
-                "label": "Testtext 166",
+                "label": "Testtext 165",
                 "hint": "Testtext 22"
               }
             },
@@ -1194,20 +1193,20 @@
               "feld": {
                 "id": "erb_testament_eroeffnung",
                 "typ": "text",
-                "label": "Testtext 167",
-                "beispiel": "Testtext 168"
+                "label": "Testtext 166",
+                "beispiel": "Testtext 167"
               }
             },
             {
               "feld": {
                 "id": "erb_nachlassgericht",
                 "typ": "text",
-                "label": "Testtext 169",
-                "beispiel": "Testtext 170"
+                "label": "Testtext 168",
+                "beispiel": "Testtext 169"
               }
             }
           ],
-          "titel": "Testtext 171"
+          "titel": "Testtext 170"
         },
         {
           "id": "wo-die-originale-liegen",
@@ -1218,8 +1217,8 @@
                 "id": "erb_originaldokumente",
                 "sensibel": true,
                 "typ": "textarea",
-                "label": "Testtext 172",
-                "beispiel": "Testtext 173"
+                "label": "Testtext 171",
+                "beispiel": "Testtext 172"
               }
             },
             {
@@ -1235,7 +1234,7 @@
               "feld": "marriageCertificateStorage"
             }
           ],
-          "titel": "Testtext 174"
+          "titel": "Testtext 173"
         },
         {
           "id": "versicherungen",
@@ -1246,9 +1245,9 @@
                 "id": "erb_lebensversicherung",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 175",
-                "hint": "Testtext 176",
-                "beispiel": "Testtext 177"
+                "label": "Testtext 174",
+                "hint": "Testtext 175",
+                "beispiel": "Testtext 176"
               }
             },
             {
@@ -1256,8 +1255,8 @@
                 "id": "erb_sterbegeld",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 178",
-                "beispiel": "Testtext 179"
+                "label": "Testtext 177",
+                "beispiel": "Testtext 178"
               }
             },
             {
@@ -1265,20 +1264,20 @@
                 "id": "erb_unfallversicherung",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 180",
-                "beispiel": "Testtext 181"
+                "label": "Testtext 179",
+                "beispiel": "Testtext 180"
               }
             },
             {
               "feld": {
                 "id": "erb_versicherungen_kuendigen",
                 "typ": "textarea",
-                "label": "Testtext 182",
-                "beispiel": "Testtext 183"
+                "label": "Testtext 181",
+                "beispiel": "Testtext 182"
               }
             }
           ],
-          "titel": "Testtext 184"
+          "titel": "Testtext 183"
         },
         {
           "id": "konten-vermoegen",
@@ -1289,8 +1288,8 @@
                 "id": "erb_konten",
                 "sensibel": true,
                 "typ": "textarea",
-                "label": "Testtext 185",
-                "beispiel": "Testtext 186"
+                "label": "Testtext 184",
+                "beispiel": "Testtext 185"
               }
             },
             {
@@ -1298,8 +1297,8 @@
                 "id": "erb_geldanlagen",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 187",
-                "beispiel": "Testtext 188"
+                "label": "Testtext 186",
+                "beispiel": "Testtext 187"
               }
             },
             {
@@ -1307,8 +1306,8 @@
                 "id": "erb_immobilien",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 189",
-                "beispiel": "Testtext 190"
+                "label": "Testtext 188",
+                "beispiel": "Testtext 189"
               }
             },
             {
@@ -1316,9 +1315,9 @@
                 "id": "erb_schulden",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 191",
-                "hint": "Testtext 192",
-                "beispiel": "Testtext 193"
+                "label": "Testtext 190",
+                "hint": "Testtext 191",
+                "beispiel": "Testtext 192"
               }
             },
             {
@@ -1331,10 +1330,10 @@
                 ],
                 "fristRegel": {
                   "dauer": "P6W",
-                  "quelle": "Testtext 194"
+                  "quelle": "Testtext 193"
                 },
-                "label": "Testtext 195",
-                "hint": "Testtext 196"
+                "label": "Testtext 194",
+                "hint": "Testtext 195"
               }
             },
             {
@@ -1342,12 +1341,12 @@
                 "id": "erb_wertgegenstaende",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 197",
-                "beispiel": "Testtext 198"
+                "label": "Testtext 196",
+                "beispiel": "Testtext 197"
               }
             }
           ],
-          "titel": "Testtext 199"
+          "titel": "Testtext 198"
         },
         {
           "id": "vertraege-laufende-zahlungen",
@@ -1357,16 +1356,16 @@
               "feld": {
                 "id": "erb_vertraege_kuendigen",
                 "typ": "textarea",
-                "label": "Testtext 200",
-                "beispiel": "Testtext 201"
+                "label": "Testtext 199",
+                "beispiel": "Testtext 200"
               }
             },
             {
               "feld": {
                 "id": "erb_wohnung",
                 "typ": "text",
-                "label": "Testtext 202",
-                "beispiel": "Testtext 203"
+                "label": "Testtext 201",
+                "beispiel": "Testtext 202"
               }
             },
             {
@@ -1374,9 +1373,9 @@
                 "id": "erb_renten",
                 "sensibel": true,
                 "typ": "text",
-                "label": "Testtext 204",
-                "hint": "Testtext 205",
-                "beispiel": "Testtext 206"
+                "label": "Testtext 203",
+                "hint": "Testtext 204",
+                "beispiel": "Testtext 205"
               }
             },
             {
@@ -1384,12 +1383,12 @@
                 "id": "erb_digitales",
                 "sensibel": true,
                 "typ": "textarea",
-                "label": "Testtext 207",
-                "beispiel": "Testtext 208"
+                "label": "Testtext 206",
+                "beispiel": "Testtext 207"
               }
             }
           ],
-          "titel": "Testtext 209"
+          "titel": "Testtext 208"
         },
         {
           "id": "kontakte-fuers-erbe",
@@ -1400,35 +1399,35 @@
                 "id": "erb_notar",
                 "typ": "ref",
                 "entitaet": "person",
-                "label": "Testtext 210"
+                "label": "Testtext 209"
               }
             },
             {
               "feld": {
                 "id": "erb_steuerberater",
                 "typ": "text",
-                "label": "Testtext 211",
-                "beispiel": "Testtext 212"
+                "label": "Testtext 210",
+                "beispiel": "Testtext 211"
               }
             },
             {
               "feld": {
                 "id": "erb_zu_informieren",
                 "typ": "textarea",
-                "label": "Testtext 213",
-                "beispiel": "Testtext 214"
+                "label": "Testtext 212",
+                "beispiel": "Testtext 213"
               }
             }
           ],
-          "titel": "Testtext 215"
+          "titel": "Testtext 214"
         }
       ]
     },
     "todesfall-uebernahme": {
       "icon": "fileText",
       "modus": "eigen",
-      "titel": "Testtext 216",
-      "einfuehrung": "Testtext 217",
+      "titel": "Testtext 215",
+      "einfuehrung": "Testtext 216",
       "anlass": {
         "klasse": 3,
         "icon": "fileText",
@@ -1441,45 +1440,45 @@
       "bloecke": [
         {
           "id": "die-ersten-unterlagen",
-          "hint": "Testtext 218",
-          "titel": "Testtext 219"
+          "hint": "Testtext 217",
+          "titel": "Testtext 218"
         },
         {
           "id": "ueberblick-verschaffen",
-          "hint": "Testtext 220",
-          "titel": "Testtext 221"
+          "hint": "Testtext 219",
+          "titel": "Testtext 220"
         },
         {
           "id": "ein-sub-depot-uebernehmen",
-          "hint": "Testtext 222",
-          "titel": "Testtext 223"
+          "hint": "Testtext 221",
+          "titel": "Testtext 222"
         },
         {
           "id": "ein-sub-depot-weitergeben",
-          "hint": "Testtext 224",
-          "titel": "Testtext 225"
+          "hint": "Testtext 223",
+          "titel": "Testtext 224"
         },
         {
           "id": "zugang-zu-den-daten",
-          "hint": "Testtext 226",
-          "titel": "Testtext 227"
+          "hint": "Testtext 225",
+          "titel": "Testtext 226"
         },
         {
           "id": "digitale-nachbildung-ki-verfuegung",
           "eintraege": [
             {
               "quelle": "advanceCare",
-              "feld": "Testtext 228"
+              "feld": "Testtext 227"
             }
           ],
-          "hint": "Testtext 229",
-          "titel": "Testtext 230",
+          "hint": "Testtext 228",
+          "titel": "Testtext 229",
           "bedingung": "ki-hat-daten"
         },
         {
           "id": "rechtliche-einordnung",
-          "hint": "Testtext 231",
-          "titel": "Testtext 232"
+          "hint": "Testtext 230",
+          "titel": "Testtext 231"
         }
       ]
     }

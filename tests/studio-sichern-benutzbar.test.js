@@ -3,14 +3,14 @@ const { studioLesefassung } = require('./studio-lesefassung.js');   // Wortlaut-
 /* ═════════════════════════════════════════════════════════════════
    Studio · Sichern benutzbar (Benutzbarkeitsprüfung 22.11.2026, am Quelltext nachgeprüft)
    ─────────────────────────────────────────────────────────────────
-   H1  Fehlt beim Sichern der Name der Stelle, steht das Feld „Name Ihrer Stelle“ im Kopf der Vorlage, der Fokus geht dorthin,
+   H1  Fehlt beim Sichern der Name der Stelle, steht das Feld „Name Ihrer Institution“ im Kopf der Vorlage, der Fokus geht dorthin,
        die Meldung bleibt am Feld stehen; was dort eingetragen wird, gilt beim nächsten Sichern.
    H3  Tragen Link und QR-Code nur Kennung und Fassung (Abholseite), sagt die Seite es und nennt die Datei als Weg.
    M1  Die Seite nennt, wie viele Dateien heruntergeladen wurden.
    M2  Ohne Datenfelder sichert „Vorlage sichern“ nichts.
    M3  „Weitere Vorlage beginnen“ und „Leere Vorlage“ beginnen leer (Felder, Name, Zweck).
    M4  Ein Beispielwechsel nimmt Name und Zweck des vorigen Beispiels mit; ein selbst eingetragener Name bleibt.
-   M5  „Angaben der Stelle“ geht beim Tippen des Namens nicht von selbst auf.
+   M5  „Angaben der Institution“ geht beim Tippen des Namens nicht von selbst auf.
    M6  Der Knopf heißt „An Vivodepot zur Prüfung schicken ▸“.
    ROT-BEWEIS: der letzte Fall setzt jede Stelle auf den Stand vor dem Wagen zurück und erwartet rot.
    ═════════════════════════════════════════════════════════════════ */
@@ -56,7 +56,7 @@ async function befunde(html) {
     await g.sandbox.vorlageSichern();
     if (!hinaus.length) f.push('H1: der eingetragene Name gilt beim nächsten Sichern nicht');
   } catch (e) { f.push('H1: ' + e.message); }
-  if (!/id="vk-stelle-meldung"[^>]*>Tragen Sie den Namen Ihrer Stelle ein, dann sichern Sie noch einmal\.<\/p>/.test(h)) f.push('H1: Meldung am Feld fehlt');
+  if (!/id="vk-stelle-meldung"[^>]*>Tragen Sie den Namen Ihrer Institution ein, dann sichern Sie noch einmal\.<\/p>/.test(h)) f.push('H1: Meldung am Feld fehlt');
   // H3, M1
   try {
     const { g, gebaut } = studio({ felder: [FELD('Vorname'), FELD('Nachname')], name: 'Ausweis' }, html);
@@ -100,8 +100,8 @@ async function befunde(html) {
     if (g.V.STATE.vorlageName !== 'Eigener Name') f.push('M4: eigener Name überschrieben');
   } catch (e) { f.push('M4: ' + e.message); }
   // M5, M6
-  if (/d\.dataset\.auf = '1'; d\.open = true;/.test(h)) f.push('M5: Angaben der Stelle gehen von selbst auf');
-  if (!/<summary data-en="Details of your organisation \(for submitting\)">Angaben der Stelle \(für das Einreichen\)<\/summary>/.test(h)) f.push('M5: Klappe nennt den Zweck nicht');
+  if (/d\.dataset\.auf = '1'; d\.open = true;/.test(h)) f.push('M5: Angaben der Institution gehen von selbst auf');
+  if (!/<summary data-en="Details of your organisation \(for submitting\)">Angaben der Institution \(für das Einreichen\)<\/summary>/.test(h)) f.push('M5: Klappe nennt den Zweck nicht');
   if (!/id="ns-einreichen" data-en="Send to Vivodepot for review ▸">An Vivodepot zur Prüfung schicken ▸</.test(h)) f.push('M6: Knopf heißt nicht „An Vivodepot zur Prüfung schicken“');
   return f;
 }
@@ -119,7 +119,7 @@ test('[Studio · Sichern benutzbar · Rot-Beweis] jede Stelle auf dem Stand vor 
   await fall(mut('  if (!(state.felder || []).length) {\n    if (box) box.hidden = true;', '  if (false) {\n    if (box) box.hidden = true;'), 'M2');
   await fall(mut('  nachSichernSchliessen();\n  vorlageLeeren();', '  nachSichernSchliessen();'), 'M3');
   await fall(mut("  if (STATE.vorlageNameAusBeispiel && STATE.vorlageName === STATE.vorlageNameAusBeispiel)", '  if (false)'), 'M4');
-  await fall(mut('Angaben der Stelle (für das Einreichen)</summary>', 'Angaben der Stelle</summary>'), 'M5');
+  await fall(mut('Angaben der Institution (für das Einreichen)</summary>', 'Angaben der Institution</summary>'), 'M5');
   await fall(mut('>An Vivodepot zur Prüfung schicken ▸<', '>Einreichen ▸<'), 'M6');
 });
 
@@ -128,8 +128,8 @@ test('[Studio · Sichern benutzbar · Rot-Beweis] jede Stelle auf dem Stand vor 
 function eineMeldung(html) {
   const f = [];
   const s = html.slice(html.indexOf('function vorlageSichern'), html.indexOf('vorlageNameHinweis(false);\n  state.anbieter'));
-  if (/c\.textContent = L\('Bitte tragen Sie zuerst den Namen Ihrer Stelle ein/.test(s)) f.push('Statuszeile wiederholt die Feldmeldung');
-  if (!/sm\.textContent = L\('Bitte tragen Sie zuerst den Namen Ihrer Stelle ein\. Dann sichern Sie noch einmal\.'/.test(s)) f.push('Feldmeldung ohne Satz');
+  if (/c\.textContent = L\('Bitte tragen Sie zuerst den Namen Ihrer Institution ein/.test(s)) f.push('Statuszeile wiederholt die Feldmeldung');
+  if (!/sm\.textContent = L\('Bitte tragen Sie zuerst den Namen Ihrer Institution ein\. Dann sichern Sie noch einmal\.'/.test(s)) f.push('Feldmeldung ohne Satz');
   if (!/\.ns-liste > \.ergebnis-zahl \{ padding: 0 var\(--abstand-4\)/.test(html)) f.push('Hinweis ohne Einrückung');
   return f;
 }

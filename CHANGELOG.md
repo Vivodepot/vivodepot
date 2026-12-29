@@ -19,6 +19,113 @@ bleibt im Satz. Beispiel: „Studio: Erzeugt eine Einrichtung ein Erscheinungsbi
 die Folge. Für die Nutzer heißt das: Sie sehen die Anwendung weiter im gewohnten Aussehen, bis das Erscheinungsbild
 signiert und von Vivodepot bestätigt ist.“ Bestehende Einträge bleiben, wie sie sind.
 
+## [v1.0.1121] – 2026-12-29
+
+### Geändert
+- Ohne Sicherungskopie ist die Speicheranzeige jetzt rot und trägt ein Warndreieck und einen Knopf. Ein Tippen auf die Anzeige nennt den Stand der Sicherungskopie. Das gilt auch, wenn die Sicherungskopie fällig ist.
+- Zusammenführen: Wird die Freigabe einer Angabe durch das Zusammenführen zurückgenommen, nennt die Anwendung die Angabe.
+- Eine Datei, die mit v1121 gespeichert wurde, öffnen ältere Fassungen ab v787 nur zum Lesen.
+- Importieren und Zusammenführen: Lauten zwei Einträge gleich und ergänzen sie sich, zum Beispiel durch einen weiteren Code, kann die Anwendung beides ohne Rückfrage in einem Eintrag behalten, etwa bei Medikamenten. Fragt sie, zeigt sie beide Angaben, zum Beispiel bei verschiedener Dosis. Bei zwei Personen mit demselben Namen kann die Frage auch nennen, worin sie sich unterscheiden.
+- Empfängerkreise: „Nicht exportiert“ nennt jetzt auch Dateien, die der Empfängerkreis nur deshalb nicht bekommt, weil sie als sensibel markiert sind.
+- In Dialogen steht die Beschriftung neben dem Kästchen, die ganze Zeile lässt sich antippen.
+- Sind Nachtmodus und hoher Kontrast zugleich eingeschaltet, zeigt die Anwendung eine eigene Darstellung mit heller Schrift auf dunklem Grund und hohem Kontrast.
+- Die Anwendung druckt jetzt auch bei eingeschaltetem Nachtmodus dunkle Schrift auf weißem Grund.
+- Texte nennen eine Praxis, Behörde oder Bank jetzt „Institution“ statt „Stelle“.
+- Studio: Ein Beispiel ersetzt eigene Eingaben nur noch nach einer Rückfrage. Knöpfe zum Auswählen einer Datei stehen in der Sprache des Studios.
+- Aussteller: Eine signierte Einreichung ohne Signatur über die Angaben zur Einrichtung wird abgelehnt. Ein solches Paket im Studio neu erstellen.
+- Für Entwicklerinnen und Entwickler: `vivodepot.html` und `vivodepot-lesen.html` werden aus Quelldateien im Ordner `core-source/` zusammengesetzt.
+
+### Behoben
+- Lese-App: Ein QR-Code für einen Empfängerkreis, der mit sechs Wörtern verschlüsselt ist, öffnet sich auch, wenn die Wörter mit Leerzeichen oder großgeschrieben eingegeben werden.
+- Auf schmalen Bildschirmen laufen Aufgabenzeilen mit einer eigenen, breiteren Schrift nicht mehr über den Rand. Bei vergrößertem Textabstand gilt das auch für die Beschriftungen der unteren Leiste.
+- Für Entwicklerinnen und Entwickler: Modul-Schemas mit dem Feld `appVersion` beschreiben es als ganze Zahl ab 1. Wo sie bisher Text verlangten, wies die Anwendung ein solches Modul ab.
+
+### Sicherheit
+- VD-SEC-087 (hoch): Behoben in v1121.
+  Fehler: Hatten Sie den Zugang eines Empfängerkreises entfernt oder sein Passwort ersetzt, konnte das Zusammenführen mit einer älteren Datei den alten Zugang zurückbringen. Betroffen sind Fassungen vor v1121.
+  Behebung: Ein entfernter Zugang bleibt entfernt. Unterscheiden sich die Zugänge, gilt der zuletzt eingerichtete. Die Anwendung nennt den Empfängerkreis.
+  Abhilfe: Auf v1121 aktualisieren und nach einem früheren Zusammenführen die Zugänge der Empfängerkreise prüfen.
+- VD-SEC-088 (hoch): Behoben in v1121.
+  Fehler: Das PDF für einen Empfängerkreis konnte mehr nennen, als der Kreis bekommt, zum Beispiel „ausdrücklich keine“, ein Ablaufdatum oder den Namen einer Datei. Betroffen sind Fassungen vor v1121.
+  Behebung: Das PDF zeigt nur, was für den Empfängerkreis freigegeben ist.
+  Abhilfe: Auf v1121 aktualisieren und betroffene PDF neu erstellen. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-089 (hoch): Behoben in v1121.
+  Fehler: Eine Anfrage konnte weiter als geprüft gelten, obwohl ihr Zertifikat inzwischen abgelaufen oder widerrufen war. Betroffen sind Fassungen vor v1121.
+  Behebung: Die Anwendung prüft die Anfrage, wenn Sie sie öffnen, und noch einmal, bevor Sie antworten. Eine abgelaufene Anfrage lässt sich nicht mehr beantworten.
+  Abhilfe: Auf v1121 aktualisieren und offene Anfragen vor dem Antworten noch einmal öffnen.
+- VD-SEC-090 (kritisch): Behoben in v1121.
+  Fehler: Depot-Dateien aus sehr frühen Fassungen enthielten neben dem verschlüsselten Depot einen Auszug für den Notfall, unverschlüsselt. Darin konnten Name, Geburtsdatum und Angaben zur Gesundheit stehen, zum Beispiel Allergien, Medikamente und Diagnosen. Er blieb beim Speichern stehen. Betroffen sind Fassungen vor v1121.
+  Behebung: Beim nächsten Speichern entfällt der Auszug.
+  Abhilfe: Auf v1121 aktualisieren, eine solche Datei öffnen und eine Sicherungskopie erstellen. Die neue Datei enthält den Auszug nicht. Die bisherige Datei enthält ihn weiter, wenn sie nicht überschrieben wurde, ebenso ältere Kopien; nicht mehr benötigte Dateien löschen.
+- VD-SEC-091 (hoch): Behoben in v1121.
+  Fehler: Die Lese-App konnte Inhalte als signiert anzeigen, die die Signatur nicht umfasst. Betroffen sind Fassungen vor v1121.
+  Behebung: Als signiert zeigt die Lese-App nur noch, was die Signatur umfasst. Felder aus einer Vorlage, die sie nicht umfasst, stehen in einem eigenen Abschnitt als „Nicht prüfbar“.
+  Abhilfe: Die Lese-App aus v1121 verwenden und Dateien, bei denen es auf die Prüfung ankommt, damit noch einmal öffnen.
+- VD-SEC-092 (mittel): Behoben in v1121.
+  Fehler: Die Lese-App konnte Namen von Personen aus einer als sensibel markierten Spalte anzeigen. Betroffen sind Fassungen vor v1121.
+  Behebung: Die Lese-App hält diese Namen zurück und sagt das.
+  Abhilfe: Die Lese-App aus v1121 verwenden.
+- VD-SEC-093 (hoch): Behoben in v1121.
+  Fehler: Beim Importieren eines Depots in ein bereits benutztes Depot konnte die Markierung „sensibel“ verloren gehen. Die Angabe stand danach ungeschützt im Depot. Betroffen sind Fassungen vor v1121.
+  Behebung: Die Markierung bleibt an der Angabe.
+  Abhilfe: Auf v1121 aktualisieren und nach einem früheren Import prüfen, ob sensible Angaben markiert sind.
+- VD-SEC-094 (hoch): Behoben in v1121.
+  Fehler: Beim Blatt für einen Arzttermin waren Diagnosen, Allergien und Medikamente schon ausgewählt, auch wenn Sie sie als sensibel markiert hatten. In der JSON-Datei dazu fehlten sie, obwohl das Blatt sie nannte. Betroffen sind Fassungen vor v1121.
+  Behebung: Was Sie als sensibel markiert haben, ist nicht mehr vorausgewählt. Datei und Blatt enthalten dieselben Angaben.
+  Abhilfe: Auf v1121 aktualisieren und eine solche Datei bei Bedarf neu erstellen. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-095 (hoch): Behoben in v1121.
+  Fehler: Hielten Sie einen Eintrag ganz zurück, konnte der Datensatz eines zugehörigen Dokuments einem Empfängerkreis trotzdem zeigen, dass es den Eintrag gibt, auch seine Art, seinen Namen und sein Datum. Betroffen sind Fassungen vor v1121.
+  Behebung: Fehlt der Eintrag für den Kreis, fehlt auch dieser Hinweis.
+  Abhilfe: Auf v1121 aktualisieren und die Dateien für Empfängerkreise neu erstellen. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-096 (hoch): Behoben in v1121.
+  Fehler: Hielten Sie alle Angaben eines Eintrags zurück, blieb in Dateien und PDF eine leere Zeile stehen. Daran war zu erkennen, dass es den Eintrag gibt. Betroffen sind Fassungen vor v1121.
+  Behebung: Eine Zeile, von der nichts übrig ist, fehlt jetzt. Halten Sie alle Angaben einer Liste zurück, steht die Liste vor dem Senden unter dem, was zurückbleibt. Das PDF eines Bereichs nennt sie weiter als zurückgehalten, ohne Angaben daraus.
+  Abhilfe: Auf v1121 aktualisieren und betroffene Dateien neu erstellen. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-097 (hoch): Behoben in v1121.
+  Fehler: Hat Ihr Depot ein Sub-Depot, konnten nach dem Speichern Angaben zu Situationen in dem Teil fehlen, den ein Empfängerkreis mit eigenem Passwort bekommt. Betroffen sind Fassungen vor v1121.
+  Behebung: Der Teil für den Empfängerkreis nimmt seine Angaben aus dem Depot, zu dem er gehört.
+  Abhilfe: Auf v1121 aktualisieren. Jedes Depot, das einen Empfängerkreis mit eigenem Passwort hat, einmal öffnen und darin eine Sicherungskopie erstellen, auch Sub-Depots. Bereits weitergegebene Dateien ändern sich dadurch nicht.
+- VD-SEC-098 (hoch): Behoben in v1121.
+  Fehler: Eine neu angelegte Person konnte verschwinden, wenn Sie danach eine leere Zeile in einer anderen Liste verließen. Betroffen sind Fassungen vor v1121.
+  Behebung: Die Person bleibt.
+  Abhilfe: Auf v1121 aktualisieren und Einträge prüfen, in denen Name oder Telefonnummer einer Person fehlt.
+- VD-SEC-099 (hoch): Behoben in v1121.
+  Fehler: Nach einem Wechsel des Depots konnte Ihre Bestätigung, dass die Datei angekommen ist, das falsche Depot als gesichert markieren. Betroffen sind Fassungen vor v1121.
+  Behebung: Die Bestätigung gilt für das Depot, zu dem die Datei gehört.
+  Abhilfe: Auf v1121 aktualisieren und von jedem Depot eine Sicherungskopie erstellen.
+- VD-SEC-100 (hoch): Behoben in v1121.
+  Fehler: Lauteten zwei Angaben beim Zusammenführen gleich und unterschieden sich trotzdem, zum Beispiel im Code, fiel eine ohne Rückfrage weg. Betroffen sind Fassungen vor v1121.
+  Behebung: Die Anwendung behält beide Angaben, zum Beispiel beide Codes, oder fragt.
+  Abhilfe: Auf v1121 aktualisieren und nach einem früheren Zusammenführen die Angaben mit einer früheren Sicherung vergleichen.
+- VD-SEC-101 (hoch): Behoben in v1121.
+  Fehler: Konnte die Anwendung die gewählte Datei vor dem Speichern nicht lesen, hielt sie sie für leer und überschrieb sie ohne Rückfrage, auch wenn darin ein neuerer Stand von einem anderen Gerät lag. Betroffen sind Fassungen vor v1121.
+  Behebung: Die Anwendung fragt vorher. Das automatische Speichern überschreibt eine solche Datei nicht.
+  Abhilfe: Auf v1121 aktualisieren. Wenn Sie dieselbe Datei auf mehreren Geräten benutzen, die Angaben mit dem Stand auf dem anderen Gerät vergleichen.
+- VD-SEC-102 (hoch): Behoben in v1121.
+  Fehler: Ein Datum für Ablauf oder Beginn, das die Anwendung beim Importieren nicht lesen konnte, ging verloren und löschte ein vorhandenes. Betroffen sind Fassungen vor v1121.
+  Behebung: Es bleibt als Text gespeichert, bis Sie ein Datum eintragen.
+  Abhilfe: Auf v1121 aktualisieren und nach einem früheren Import die Datumsangaben prüfen.
+- VD-SEC-103 (hoch): Behoben in v1121.
+  Fehler: Entfernten Sie eine Erweiterung, fügten sie wieder hinzu und entfernten sie erneut, ohne das Depot dazwischen neu zu öffnen, blieb die ältere Angabe erhalten, und die neuere ging verloren. Betroffen sind Fassungen vor v1121.
+  Behebung: Die neuere Angabe bleibt, eine abweichende ältere steht in der Notiz.
+  Abhilfe: Auf v1121 aktualisieren und Angaben zu Erweiterungen prüfen, die Sie mehrmals entfernt haben.
+- VD-SEC-104 (hoch): Behoben in v1121.
+  Fehler: Was Sie während des Speicherns eingaben, galt als gespeichert, stand aber nicht in der Datei. Betroffen sind Fassungen vor v1121.
+  Behebung: Solche Eingaben gelten als ungespeichert, bis sie geschrieben sind.
+  Abhilfe: Auf v1121 aktualisieren und prüfen, ob Angaben im Depot stehen, die Sie während eines Speicherns eingegeben haben.
+- VD-SEC-105 (hoch): Behoben in v1121.
+  Fehler: Beim Importieren einer Datei mit einzelnen Angaben aus einem anderen Depot fehlte der Name einer Institution, zum Beispiel der Bank, der Krankenkasse oder des Arbeitgebers, ohne Meldung. Betroffen sind die Fassungen ab v1077 vor v1121.
+  Behebung: Der Name wird bei einer solchen Datei mit importiert. Enthält die Datei keinen, nennt die Vorschau das Feld.
+  Abhilfe: Auf v1121 aktualisieren und fehlende Namen im Depot eintragen. Oder die Datei noch einmal importieren und in der Vorschau die Angabe mit dem Namen auswählen.
+- VD-SEC-106 (hoch): Behoben in v1121.
+  Fehler: Hatten beide Fassungen dieselbe Angabe geändert, sagte das Kästchen beim Zusammenführen nicht, welche Fassung es übernimmt. Sie konnten ohne Auswahl weitergehen, dann entfiel eine der beiden Angaben. Betroffen sind Fassungen vor v1121.
+  Behebung: Die Auswahl nennt jetzt die beiden Fassungen, zum Beispiel „auf diesem Gerät“ und „in dieser Datei“. Fragt die Anwendung, weil beide Fassungen die Angabe geändert haben, geht es erst nach einer Auswahl weiter. Hat eine Fassung sie geleert und die andere sie geändert, ist die geänderte vorausgewählt; Sie können das ändern.
+  Abhilfe: Auf v1121 aktualisieren und nach einem früheren Zusammenführen die Angaben im Depot prüfen.
+- VD-SEC-107 (hoch): Behoben in v1121.
+  Fehler: Das Geschlecht, das Sie bei einer Person eingaben, wurde ohne Meldung nicht gespeichert, weder beim Anlegen noch beim Ändern. Betroffen sind die Fassungen ab v1077 vor v1121.
+  Behebung: Das Geschlecht wird gespeichert.
+  Abhilfe: Auf v1121 aktualisieren und die Angabe bei den betroffenen Personen neu eintragen.
+
 ## [v1.0.1118] – 2026-12-27
 
 ### Geändert

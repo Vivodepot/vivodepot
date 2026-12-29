@@ -72,6 +72,14 @@ test('[A348·Zug4·Gegenprobe] eine neue Datei MIT Marke wird nicht gemeldet', (
     'eine konforme Datei wird gemeldet — dann meldet die Prüfung Form statt Verstoss');
 });
 
+test('[A348·Zug4·Gegenprobe] the English mark counts too, the words red and proof alone do not', () => {
+  const r = fixture({
+    'a.test.js': "test('[tool·red proof] a planted mistake is found', () => {});\n",
+    'b.test.js': "test('one more is red, no proof given', () => {});\n",
+  }, (d) => pruefe(d, { ohne_rot_beweis: [] }));
+  assert.deepEqual(r.neuOhneRot, ['b.test.js']);
+});
+
 test('[A348·Zug4·Gegenprobe] eine ALTE Datei ohne Marke bleibt still, solange sie in der Grundlinie steht', () => {
   const r = fixture({ 'alt.test.js': OHNE }, (d) => pruefe(d, { ohne_rot_beweis: ['alt.test.js'] }));
   assert.deepEqual(r.neuOhneRot, [], 'die Grundlinie muss den Bestand tragen, sonst gatet niemand mit ihr');

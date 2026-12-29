@@ -14,73 +14,73 @@
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="stylesheet" href="bruecke.css">
 </head>
-<body>
-<h1 data-t="titel"></h1>
-<p class="hinweis" data-t="hinweis-seite"></p>
-<p class="hinweis" data-t="hinweis-betreiber"></p>
+<body class="vd-formate">
+<h1 class="vd-h1" data-t="titel"></h1>
+<p class="vd-hinweis" data-t="hinweis-seite"></p>
+<p class="vd-hinweis" data-t="hinweis-betreiber"></p>
 <p id="wer"></p>
-<div id="ziel" class="kasten" hidden>
+<div id="ziel" class="vd-karte" hidden>
   <p data-t="ziel-satz"></p>
   <p><output id="ziel-adresse"></output></p>
-  <p class="hinweis" data-t="ziel-hinweis"></p>
-  <button id="ziel-ja" type="button" data-t="knopf-ziel-ja"></button>
-  <button id="ziel-nein" type="button" data-t="knopf-ziel-nein"></button>
+  <p class="vd-hinweis" data-t="ziel-hinweis"></p>
+  <button id="ziel-ja" class="vd-knopf--haupt" type="button" data-t="knopf-ziel-ja"></button>
+  <button id="ziel-nein" class="vd-knopf--neben" type="button" data-t="knopf-ziel-nein"></button>
 </div>
-<p id="fehler" class="fehler" role="alert"></p>
-<div id="auftrag" class="kasten" hidden>
+<p id="fehler" class="vd-fehler" role="alert"></p>
+<div id="auftrag" class="vd-karte" hidden>
   <p id="auftrag-satz"></p>
-  <button id="auftrag-ja" type="button" data-t="knopf-auftrag-ja"></button>
-  <button id="auftrag-nein" type="button" data-t="knopf-auftrag-nein"></button>
+  <button id="auftrag-ja" class="vd-knopf--haupt" type="button" data-t="knopf-auftrag-ja"></button>
+  <button id="auftrag-nein" class="vd-knopf--neben" type="button" data-t="knopf-auftrag-nein"></button>
 </div>
 
-<div id="anmelden-bereich" class="kasten">
+<div id="anmelden-bereich" class="vd-karte">
   <label for="aussteller" data-t="feld-aussteller"></label>
-  <input id="aussteller" type="url" autocomplete="off" spellcheck="false">
-  <button id="anmelden" type="button" data-t="knopf-anmelden"></button>
+  <input id="aussteller" class="vd-feld" type="url" autocomplete="off" spellcheck="false">
+  <button id="anmelden" class="vd-knopf--haupt" type="button" data-t="knopf-anmelden"></button>
 </div>
 
-<div id="ablage-bereich" class="kasten" hidden>
+<div id="ablage-bereich" class="vd-karte" hidden>
   <label for="datei" data-t="feld-datei"></label>
   <input id="datei" type="file">
   <fieldset id="art" class="art-wahl">
     <legend data-t="art-frage"></legend>
-    <label class="art-karte"><input type="radio" name="art" value="stelle" checked><span class="art-titel" data-t="art-stelle"></span>
+    <label class="art-karte"><input class="vd-ankreuz" type="radio" name="art" value="stelle" checked><span class="art-titel" data-t="art-stelle"></span>
       <span class="chips"><span class="chip"><svg class="symbol" data-symbol="eye"></svg><span data-t="art-stelle-sieht"></span></span><span class="chip"><svg class="symbol" data-symbol="key"></svg><span data-t="art-stelle-oeffnet"></span></span></span></label>
-    <label class="art-karte"><input type="radio" name="art" value="link"><span class="art-titel" data-t="art-link"></span>
+    <label class="art-karte"><input class="vd-ankreuz" type="radio" name="art" value="link"><span class="art-titel" data-t="art-link"></span>
       <span class="chips"><span class="chip"><svg class="symbol" data-symbol="eye"></svg><span data-t="art-link-sieht"></span></span><span class="chip"><svg class="symbol" data-symbol="key"></svg><span data-t="art-link-oeffnet"></span></span></span></label>
-    <label class="art-karte"><input type="radio" name="art" value="eigen"><span class="art-titel" data-t="art-eigen"></span>
+    <label class="art-karte"><input class="vd-ankreuz" type="radio" name="art" value="eigen"><span class="art-titel" data-t="art-eigen"></span>
       <span class="chips"><span class="chip"><svg class="symbol" data-symbol="eye"></svg><span data-t="art-eigen-sieht"></span></span><span class="chip"><svg class="symbol" data-symbol="key"></svg><span data-t="art-eigen-oeffnet"></span></span></span></label>
   </fieldset>
   <div id="stelle-bereich">
     <label for="stelle" data-t="feld-stelle"></label>
-    <input id="stelle" type="url" autocomplete="off" spellcheck="false">
+    <input id="stelle" class="vd-feld" type="url" autocomplete="off" spellcheck="false">
     <label for="zweck" data-t="feld-zweck"></label>
-    <input id="zweck" type="url" autocomplete="off" spellcheck="false">
+    <input id="zweck" class="vd-feld" type="url" autocomplete="off" spellcheck="false">
     <label for="inbox" data-t="feld-inbox"></label>
-    <input id="inbox" type="url" autocomplete="off" spellcheck="false">
+    <input id="inbox" class="vd-feld" type="url" autocomplete="off" spellcheck="false">
   </div>
   <label for="tage" data-t="feld-tage"></label>
-  <input id="tage" type="number" min="1" max="3650">
-  <p class="hinweis" data-t="hinweis-ablauf"></p>
-  <button id="ablegen" type="button" data-t="knopf-ablegen"></button>
+  <input id="tage" class="vd-feld" type="number" min="1" max="3650">
+  <p class="vd-hinweis" data-t="hinweis-ablauf"></p>
+  <button id="ablegen" class="vd-knopf--haupt" type="button" data-t="knopf-ablegen"></button>
   <p><span data-t="ergebnis-adresse"></span> <output id="ergebnis"></output></p>
-  <h2 data-t="abgelegt"></h2>
+  <h2 class="vd-h2" data-t="abgelegt"></h2>
   <ul id="liste"></ul>
-  <h2 data-t="abholen"></h2>
+  <h2 class="vd-h2" data-t="abholen"></h2>
   <label for="abhol-adresse" data-t="feld-abhol-adresse"></label>
-  <input id="abhol-adresse" type="url" autocomplete="off" spellcheck="false">
-  <button id="abholen" type="button" data-t="knopf-abholen"></button>
+  <input id="abhol-adresse" class="vd-feld" type="url" autocomplete="off" spellcheck="false">
+  <button id="abholen" class="vd-knopf--neben" type="button" data-t="knopf-abholen"></button>
   <div id="abholung"></div>
-  <button id="abmelden" type="button" data-t="knopf-abmelden"></button>
+  <button id="abmelden" class="vd-knopf--neben" type="button" data-t="knopf-abmelden"></button>
 </div>
 
 <!-- Die Rückfrage vor dem Abmelden steht außerhalb des Ablagebereichs: Sie erscheint auch, wenn der Speicher noch nicht bestätigt
      und der Ablagebereich daher verborgen ist („Nein, abmelden“). -->
-<div id="abmelden-pruefen" class="kasten" hidden>
+<div id="abmelden-pruefen" class="vd-karte" hidden>
   <p id="abmelden-satz"></p>
-  <button id="abmelden-alle" type="button"></button>
-  <button id="abmelden-lassen" type="button" data-t="knopf-abmelden"></button>
-  <button id="abmelden-abbrechen" type="button" data-t="knopf-abmelden-abbrechen"></button>
+  <button id="abmelden-alle" class="vd-knopf--haupt" type="button"></button>
+  <button id="abmelden-lassen" class="vd-knopf--neben" type="button" data-t="knopf-abmelden"></button>
+  <button id="abmelden-abbrechen" class="vd-knopf--neben" type="button" data-t="knopf-abmelden-abbrechen"></button>
 </div>
 
 <script src="konfiguration.js"></script>

@@ -86,6 +86,6 @@ test('[DOM] renderPrueftermine zeigt einen Weg zur Lage, solange der Vorschlag s
   // DOM-Stub: querySelectorAll ist ein Phantom (liefert immer []) — am gerenderten HTML-String
   // prüfen, nicht am Element-Objekt (dieselbe Lehre wie an anderer Stelle im Projekt).
   const treffer = html.match(/data-vorschlag-schliessen/g) || [];
-  assert.equal(treffer.length, 1, 'ein Schließen-Knopf, „Bleibt, wie es ist"');
+  assert.equal(treffer.length, 1, 'ein Schließen-Knopf, „Unverändert lassen"');
   assert.ok(html.includes(V.STRINGS.ereignisAnlassSchliessenKnopf), 'trägt denselben Wortlaut wie die Ereignis-Achse');
 });

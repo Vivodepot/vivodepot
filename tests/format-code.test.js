@@ -80,6 +80,18 @@ test('[Format code·Check] a file that uses the depot, crypto, the page or eval 
   assert.throws(() => F.insertFormatCode(KERNEL, withFiles({ 'formats/sample.js': bad }, [entry('sample', bad)])), /sample\.js is refused, nothing is built[\s\S]*foreign name data/);
 });
 
+test('[Format code·Check] the kernel is read once for all files, and each file is still checked against it', () => {
+  const good = sample('(people) => String(people.length)'), inner = 'function innerOfKernel() {}\n';
+  const second = (body) => sample(body, 'other.write@1').replace('format_sample', 'format_other');
+  const build = (body, kernel) => F.insertFormatCode(kernel, withFiles({ 'formats/sample.js': good, 'formats/other.js': second(body) }, [entry('sample', good), entry('other', second(body))]));
+  const kernel = KERNEL.replace('\nconst FORMAT_KERNEL', () => '\n' + inner + 'const FORMAT_KERNEL');
+  assert.notEqual(kernel, KERNEL, 'precondition: the name stands in this kernel only');
+  assert.ok(build('(people) => String(people.length)', kernel).includes("'other': format_other"), 'precondition: the harmless second file is built');
+  const declares = '(people) => { const innerOfKernel = 1; return String(innerOfKernel); }';
+  assert.throws(() => build(declares, kernel), /other\.js is refused, nothing is built[\s\S]*declares innerOfKernel, a name of the kernel/, 'red proof: the second file is checked too');
+  assert.doesNotThrow(() => build(declares, KERNEL), 'the next kernel is read anew: here nothing has this name');
+});
+
 test('[Format code·Build] a missing file, a wrong checksum and a name defined twice stop the build', () => {
   const good = sample('(people) => String(people.length)');
   const build = (extra, list) => F.insertFormatCode(KERNEL, withFiles(extra, list));

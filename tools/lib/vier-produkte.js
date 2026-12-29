@@ -243,7 +243,7 @@ const AB_WERK_FIXTURE_PFADE_4 = Object.freeze([
 // U2-ADR-435 (19.09.2026, „Angehörigen-Blätter sind Template, kein Gerüst"): die fünf früher
 // hartkodierten Angehörigen-Blätter (bis ANG1 die Konstante `_ANG_SITUATIONEN`) als Rechtsraum-DE-Vorlage —
 // in ALLEN vier Produkten (Rechtsraum DE, nicht Produktstufe: Privat UND Pro tragen sie), deutsch in den
-// deutschen, englisch in den englischen (ANGEHOERIGEN_VORLAGE_PFAD_EN). Von Hand gepflegt (kein Generator mehr): tools/angehoerigen-vorlagen/, Grundlinie eine eingefrorene Fixture, die drinnen bleibt.
+// deutschen, englisch in den englischen (ANGEHOERIGEN_VORLAGE_PFAD_EN). Erzeugt aus einem Aufbau und je Sprache einer Textdatei: tools/angehoerigen-vorlagen/, Grundlinie eine eingefrorene Fixture, die drinnen bleibt.
 const ANGEHOERIGEN_VORLAGE_PFAD_DE = path.join(REPO, 'tools', 'angehoerigen-vorlagen', 'vivodepot-angehoerigen-de.json'); // zuschnitt-privat: nur der Produktbau liest diesen Pfad; öffentlich tritt das erfundene Gegenstück ein (tools/lib/vorlage-aufloesen.js)
 const ANGEHOERIGEN_VORLAGE_PFAD_EN = path.join(REPO, 'tools', 'angehoerigen-vorlagen', 'vivodepot-angehoerigen-en.json'); // zuschnitt-privat: nur der Produktbau liest diesen Pfad; öffentlich tritt das erfundene Gegenstück ein (tools/lib/vorlage-aufloesen.js)
 
@@ -292,6 +292,8 @@ const INHALT_MODUL_PFADE = Object.freeze(['ausgabe-zwecke', 'bereich-ablauf', 'e
   'sprach-rahmen', 'institutions-arten',
   // What stands where on the flowing sheets of the PDF (drawFlowSheet).
   'sheet-answer', 'sheet-depot', 'sheet-document', 'sheet-emergency', 'sheet-situation', 'sheet-withdrawal',
+  // What a screen reader is told about the parts of a PDF (PDF/UA-1, 2026-12-26).
+  'output-structure',
   // Sheets to fill in by hand and where they are offered (2026-12-23).
   'hand-sheets',
   // What the dialog names per list when two versions of a file are merged (2026-12-25).

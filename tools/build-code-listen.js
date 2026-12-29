@@ -100,6 +100,8 @@ function eintragFuer(liste) {
     // `uri` umgeschrieben (kanonischesCodeSystem im Kern).
     ...(liste.codingVersion ? { codingVersion: liste.codingVersion } : {}),
     ...(Array.isArray(liste.aliasUris) && liste.aliasUris.length ? { aliasUris: liste.aliasUris } : {}),
+    // nestedByPrefix (29.12.2026): ein Code, der mit einem anderen Code der Liste beginnt, ist dessen Untercode; steht je Liste, der Kern kennt kein System.
+    ...(liste.nestedByPrefix ? { nestedByPrefix: true } : {}),
     // lizenzSichtbar (04.10.2026): der Lizenzgeber verlangt den Hinweis SICHTBAR dort, wo das Produkt geholt wird; die
     // Einstellungen zeigen ihn (Abschnitt Anbieter), ohne dass der Kern ein System beim Namen nennt.
     // lizenzSprache (23.12.2026): die Sprache dieses Wortlauts, für das lang-Attribut des sichtbaren Hinweises; ohne sie bricht der Bau ab.

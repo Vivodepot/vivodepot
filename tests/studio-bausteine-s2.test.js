@@ -7,7 +7,7 @@
      N39/N40 · „Eigene Felder“: Eigenes Textfeld, Ja-Nein-Feld, Einverständnis, mehrfach ablegbar, freiwillig.
      N43 · ein abgelegter Baustein steht blass und ist nicht ziehbar.
      N56 · ein Katalogbaustein wird als Pflicht abgelegt, außer E-Mail, Telefon, Allergien, Foto.
-     N68/N69 · am Telefon öffnen die Bausteine als Blatt („＋ Baustein hinzufügen“, „Fertig“, Schleier).
+     N68/N69 · am Telefon öffnen die Bausteine als Blatt („Baustein hinzufügen“, „Fertig“, Schleier).
    ROT-BEWEIS: die gepflanzten Fälle unten (eine Gruppe ohne Bereich; Pflicht-Vorgabe aus).
    ════════════════════════════════════════════════════════════════════════ */
 const { test } = require('node:test');
@@ -129,8 +129,8 @@ test('[S-2 · N56 · Rot-Beweis] ohne Pflicht-Vorgabe fällt es auf', () => {
   assert.notEqual(nativ(V.feldAusKatalog(KAT(V, 'identity.givenName'))).pflicht, true);
 });
 
-test('[S-2 · N68/N69] am Telefon: „＋ Baustein hinzufügen“ unter der Vorlage, Blatt von unten mit „Fertig“ und Schleier', () => {
-  assert.match(HTML, /<button type="button" class="pal-auf" id="pal-auf" aria-controls="palette" data-en="＋ Add building block">＋ Baustein hinzufügen<\/button>/);
+test('[S-2 · N68/N69] am Telefon: „Baustein hinzufügen“ unter der Vorlage, Blatt von unten mit „Fertig“ und Schleier', () => {
+  assert.match(HTML, /<button type="button" class="pal-auf" id="pal-auf" aria-controls="palette" data-en="Add building block">Baustein hinzufügen<\/button>/);
   assert.match(HTML, /<button type="button" class="knopf-klein pal-fertig" id="pal-fertig" data-en="Done">Fertig<\/button>/);
   assert.match(HTML, /<div class="pal-schleier" id="pal-schleier" hidden><\/div>/);
   const tel = HTML.slice(HTML.indexOf('@media (max-width: 767px) /* umbruch: schmal */ {\n', HTML.indexOf('.vorschau-leer .leer-breit')), HTML.indexOf('.bau-gitter > .palette.an {') + 200);

@@ -336,18 +336,19 @@ function elementePruefenImCss(css, def) {
    Moduls und seiner Stilsätze, dazu die Handy-Fassung (@media max-width 767px). Nur Token, die eine Regel braucht, samt deren
    Abhängigkeiten. Schrift: der Block nennt die Familie; die Schriftdatei lädt die Oberfläche selbst. */
 const { zerlegen: _zerlegen, deklarationen: _dekl } = require('./lib/css-zerlegen.js');
+const { SELEKTOR_DOPPELMODUS } = require('./erscheinungsbild-modul.js');
 function _tokenSammeln(css, ziel) {
   for (const t of _zerlegen(css)) {
     if (t.art === 'regel') {
       const sel = t.selektor.replace(/\/\*[\s\S]*?\*\//g, '').trim();
       const ebene = sel === ':root' ? 'hell' : ((sel === 'html.dark-mode' || sel === ':root.dark-mode') ? 'dunkel'
-        : ((sel === 'html.high-contrast' || sel === ':root.high-contrast') ? 'kontrast' : null));
+        : ((sel === 'html.high-contrast' || sel === ':root.high-contrast') ? 'kontrast' : (sel === SELEKTOR_DOPPELMODUS ? 'doppel' : null)));
       if (!ebene) continue;
       for (const d of _dekl(t.innen)) { const m = /^(--[a-z0-9-]+)\s*:\s*([\s\S]+)$/i.exec(d); if (m) ziel[ebene][m[1]] = m[2].trim(); }
     } else if (t.art === 'at-block' && t.name === 'media' && /max-width:\s*767px/.test(t.kopf)) {
       // Eine Bedingung mit „(pointer: coarse)“ (Trefferflächen) gilt auch am Tablet mit Finger: sie bleibt eine eigene Ebene, sonst
       // überdeckte der lokale Wert der Wurzel die :root-Regel am iPad (Studio, 27.11.2026: Knopf 35 statt 44 px).
-      const innen = { hell: {}, dunkel: {} }; _tokenSammeln(t.innen, innen);
+      const innen = { hell: {}, dunkel: {}, kontrast: {}, doppel: {} }; _tokenSammeln(t.innen, innen);
       Object.assign(/pointer:\s*coarse/.test(t.kopf) ? ziel.grob : ziel.handy, innen.hell);
     } else if (t.art === 'at-block' && (t.name === 'layer' || t.name === 'supports')) _tokenSammeln(t.innen, ziel);
   }
@@ -357,12 +358,12 @@ function formatePruefen(def) {
   if (!fs.existsSync(FORMATE)) return ['VD-FORMATE fehlt: ' + path.relative(REPO, FORMATE) + ' (erzeugen mit --schreiben)'];
   return fs.readFileSync(FORMATE, 'utf8') === vorlagenBacken({ def }) ? [] : ['VD-FORMATE weicht von Definition oder Modul ab (neu erzeugen mit --schreiben)'];
 }
-const EBENEN = ['hell', 'kontrast', 'dunkel', 'handy', 'grob'];
+const EBENEN = ['hell', 'kontrast', 'dunkel', 'doppel', 'handy', 'grob'];
 function vorlagenBacken({ def = definitionLaden(), modul = path.join(REPO, 'tools', 'erscheinung', 'erscheinungsbild-dummy-modul.json'), wurzel = '.vd-formate' } = {}) {
   if (!/^\.[a-z][a-z0-9-]*$/.test(wurzel)) throw new Error('Wurzelklasse ungültig: ' + wurzel);
   const m = typeof modul === 'string' ? JSON.parse(fs.readFileSync(modul, 'utf8')) : modul;
   // Die Ebenen des Moduls, wie der Kern sie anwendet (ERSCHEINUNGSBILD_REGELN.ebenen): basis, hochkontrast, dunkel.
-  const tok = { hell: Object.assign({}, m.basis), kontrast: Object.assign({}, m.hochkontrast), dunkel: Object.assign({}, m.dunkel), handy: {}, grob: {} };
+  const tok = { hell: Object.assign({}, m.basis), kontrast: Object.assign({}, m.hochkontrast), dunkel: Object.assign({}, m.dunkel), doppel: {}, handy: {}, grob: {} };
   for (const css of Object.values(m.stil || {})) _tokenSammeln(css, tok);
   const regeln = [];
   for (const a of def.vorlagen.arten) { if (!a.klasse) throw new Error('vorlagen.arten: ' + a.art + ' ohne klasse'); regeln.push({ art: a.art, sel: a.klasse, r: a.regeln }); }
@@ -385,7 +386,7 @@ function vorlagenBacken({ def = definitionLaden(), modul = path.join(REPO, 'tool
   for (const ebene of EBENEN) for (const w of Object.values(tok[ebene])) for (const m2 of String(w).matchAll(/var\((--[a-z0-9-]+)\s*,/gi)) mitRueckfall.add(m2[1]);
   const fehlt = [...noetig].filter((n) => tok.hell[n] == null && !mitRueckfall.has(n));
   if (fehlt.length) throw new Error('VD-FORMATE: Token ohne Wert im Modul: ' + fehlt.join(', '));
-  const liste = (ebene) => [...noetig].sort().filter((n) => tok[ebene][n] != null && (ebene === 'hell' || tok[ebene][n] !== tok.hell[n])).map((n) => `${n}: ${tok[ebene][n]};`).join(' ');
+  const liste = (ebene) => [...noetig].sort().filter((n) => tok[ebene][n] != null && (ebene === 'hell' || ebene === 'doppel' || tok[ebene][n] !== tok.hell[n])).map((n) => `${n}: ${tok[ebene][n]};`).join(' ');
   const z = [`/* VD-FORMATE — gebacken aus tools/erscheinung/definition.json (vorlagen) und ${m.id ? 'Erscheinungsbild ' + m.id : 'dem Erscheinungsbild-Modul'} durch tools/gestaltung-definition.js --backen; nicht von Hand ändern */`];
   z.push(`${wurzel} { ${liste('hell')} }`);
   const h = liste('handy'); if (h) z.push(`@media (max-width: 767px) { ${wurzel} { ${h} } }`);
@@ -393,7 +394,13 @@ function vorlagenBacken({ def = definitionLaden(), modul = path.join(REPO, 'tool
   // Hoher Kontrast vor der Nacht, in der Reihenfolge der Ebenen des Kerns.
   const k = liste('kontrast'); if (k) z.push(`html.high-contrast ${wurzel} { ${k} }`);
   const d = liste('dunkel'); if (d) z.push(`html.dark-mode ${wurzel}, ${wurzel}.vd-dunkel { ${d} }`);
+  // Beide Modi zugleich: nach beiden, mit der höheren Spezifität (Stilteil „doppelmodus“ des Moduls). Auch ein Wert
+  // wie am Tag steht hier, denn die Nacht darüber hat ihn schon geändert.
+  const nk = liste('doppel'); if (nk) z.push(`${SELEKTOR_DOPPELMODUS} ${wurzel} { ${nk} }`);
   for (const g of regeln) z.push(`${wurzel} ${g.sel} { ${Object.entries(g.r).map(([k, w]) => `${k}: ${w};`).join(' ')} }`);
+  // Marke „fehlt“ in der Nacht und Hauptknopf bei beiden Modi wie in der Anwendung (stil/grundlage.css).
+  if (d) z.push(`html.dark-mode ${wurzel} .vd-marke--fehlt, ${wurzel}.vd-dunkel .vd-marke--fehlt { color: var(--feld-fehler-schrift); }`);
+  if (nk) z.push(`${SELEKTOR_DOPPELMODUS} ${wurzel} .vd-knopf--haupt { border-color: var(--salbei-mid); }`);
   return z.join('\n') + '\n';
 }
 

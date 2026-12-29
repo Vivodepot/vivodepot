@@ -15,7 +15,7 @@ gleichlaufProben({
     ['ohne modulTyp, höhere Fassung', (() => { const m = mit({ moduleVersion: 3 }); delete m.modulTyp; return m; })()],
     ['leere Stellen', mit({ stellen: {} })],
     ['Rechtsraum klein geschrieben', mit({ rechtsraum: 'at' })],
-    ['mit Einlass-Marken', mit({ appVersion: 'v1', ungeprueft: true, eingelassenAm: '2026-09-26', anbieterId: 'a', anbieterIdGeprueft: false })],
+    ['mit Einlass-Marken', mit({ appVersion: 1, ungeprueft: true, eingelassenAm: '2026-09-26', anbieterId: 'a', anbieterIdGeprueft: false })],
   ],
   negativ: [
     ['kein Objekt', null, 'kein-objekt'],

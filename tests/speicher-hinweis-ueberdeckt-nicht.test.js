@@ -4,8 +4,8 @@
    (Kurze Bestätigung) ist eine Meldung kurz: etwa drei Sekunden, ein Satz, ohne Knopf. Jetzt gilt:
    · seit 12.11.2026 gibt es keine Meldung mehr (vorher der kurze Statussatz „Ihre Datei ist nicht aktuell“, direkt nach dem Anlegen); der Zustand
      steht im Kopf (tests/meldungen-zustand-naechster-schritt.test.js);
-   · der lange Satz (exportErinnerungHinweisText) liegt hinter einem ⓘ neben dem Speicherstatus im Kopf (#tb-save-info) und öffnet ein kurzes Blatt
-     am Auslöser mit „Verstanden“ (speicherHinweisOeffnen, kein Dialog — GL v999 Runde 1); das ⓘ steht nur, solange die Erinnerung fällig ist und der Status ruhig auf „aktuell“ steht;
+   · der lange Satz (exportErinnerungHinweisText) steht im Blatt der roten Speicheranzeige (speicherWarnBlattOeffnen, kein Dialog — GL v999 Runde 1).
+     Ein Info-Zeichen daneben gibt es nicht: im roten Zustand steht ein Warnzeichen (Bericht vor dem Bau vom 12.12.2026, Punkt 3);
    · ui.toast räumt jede Meldung ohne Knopf nach wenigen Sekunden ab.
    Rot-Beweis: ein Kern, der wieder den langen Satz als Meldung zeigt, fällt durch. */
 const { test } = require('node:test');
@@ -16,7 +16,7 @@ const path = require('node:path');
 const { ladeKern } = require('./load-kern.js');
 
 const KERN = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
-const ZUSATZ = { indexedDB: {}, zusatzBindungen: ['exportErinnerungHinweisText', 'speicherHinweisOeffnen', 'renderSaveStatus', 'exportErinnerungText'] };
+const ZUSATZ = { indexedDB: {}, zusatzBindungen: ['exportErinnerungHinweisText', 'renderSaveStatus', 'exportErinnerungText'] };
 const LANGE = ['exportErinnerung', 'exportErinnerungRisiko', 'exportErinnerungZustand', 'exportErinnerungWebkit'];
 
 async function frisch(opt) {
@@ -24,6 +24,18 @@ async function frisch(opt) {
   await k.V.depotAnlegen('speicher-hinweis-pw');
   k.V.akteurSelbstErklaeren('Maria');
   return k;
+}
+/* Die Teile der Speicheranzeige bleiben über die Aufrufe dieselben (der Knoten-Stub gibt sonst je Aufruf ein neues Element);
+   die Kopfleiste fängt das Blatt auf, das beim ersten Öffnen entsteht. */
+function speicheranzeige(document) {
+  const el = document.getElementById('tb-save-status');
+  const teile = {};
+  let blatt = null;
+  el.querySelector = (sel) => (teile[sel] = teile[sel] || document.createElement('span'));
+  const knopf = el.querySelector('.tb-save-knopf');
+  knopf.contains = () => false;
+  knopf.closest = () => ({ appendChild: (b) => { blatt = b; return b; } });
+  return { el, knopf, blatt: () => blatt, antippen: () => el.onclick({ target: {} }) };
 }
 /* Rein: Funde an dem, was die Erinnerung nach außen gibt. `toasts` sind die erfassten Meldungen { text, art, aktion }. */
 function meldungsFunde(V, toasts) {
@@ -46,56 +58,56 @@ test('[Speicher-Hinweis] die fällige Erinnerung erzeugt keine Meldung, einmal j
   assert.deepEqual(toasts, [], 'keine Meldung über dem Inhalt');
 });
 
-test('[Speicher-Hinweis] der lange Satz liegt hinter dem ⓘ im Kopf: sichtbar nur, solange die Erinnerung fällig ist und der Status ruhig steht', async () => {
+test('[Speicher-Hinweis] der lange Satz hängt an der roten Speicheranzeige, nur solange die Erinnerung fällig ist; kein Info-Zeichen daneben', async () => {
   const { V, document } = await frisch();
-  const info = document.getElementById('tb-save-info');
-  assert.ok(info, 'das ⓘ steht im Markup des Kopfes (#tb-save-info)');
-  assert.ok(/<div class="tb-save-status"[^>]*>[\s\S]*?id="tb-save-info"[\s\S]*?<\/div>/.test(KERN), 'und zwar in der Statuspille');
-  const attrs = {};
-  info.setAttribute = (k, v) => { attrs[k] = v; };   // der Knoten-Stub merkt sich Attribute nicht
+  assert.ok(!/id="tb-save-info"/.test(KERN), 'im Kopf steht kein Info-Zeichen neben der Anzeige');
+  const s = speicheranzeige(document);
   V.__zusatz.renderSaveStatus();
-  assert.equal(info.hidden, false, 'fällig: das ⓘ steht da');
-  assert.ok(/^Erklärung zu „.+“$/.test(attrs['aria-label']), 'es trägt seinen Namen: ' + attrs['aria-label']);
+  assert.equal(typeof s.el.onclick, 'function', 'fällig: die Anzeige öffnet das Blatt');
   const satz = V.__zusatz.exportErinnerungHinweisText();
   assert.ok(LANGE.some((k) => satz === V.STRINGS[k] || satz.length > 40), 'der Satz ist der lange');
+  assert.equal(s.knopf.ariaDescription, satz, 'der Knopf trägt den Satz für Vorleseprogramme');
+  s.antippen();
+  assert.equal(s.blatt().hidden, false, 'Vorbedingung: das Blatt ist offen');
   V.markiereAlsDateiGesichert();
   V.__zusatz.renderSaveStatus();
   assert.equal(V.__zusatz.exportErinnerungHinweisText(), null, 'frisch gesichert: nichts fällig');
-  assert.equal(info.hidden, true, 'und kein ⓘ');
+  assert.equal(s.el.onclick, null, 'und kein Blatt mehr zu öffnen');
+  assert.equal(s.knopf.ariaDescription, null);
+  assert.equal(s.blatt().hidden, true, 'ein offenes Blatt schließt sich');
 });
 
-test('[Speicher-Hinweis] das ⓘ öffnet ein Blatt am Auslöser mit dem Status als Titel, dem ganzen Satz und „Verstanden“ — kein Dialog', async () => {
+test('[Speicher-Hinweis] die Anzeige öffnet ein Blatt am Auslöser mit dem Status als Titel, dem ganzen Satz und „Später“ — kein Dialog', async () => {
   const { V, document } = await frisch();
+  const s = speicheranzeige(document);
   V.__zusatz.renderSaveStatus();
-  const info = document.getElementById('tb-save-info');
-  assert.equal(typeof info.onclick, 'function');
-  info.onclick();
-  const b = info._infoBlatt;
-  assert.ok(b, 'das Blatt hängt am ⓘ');
+  s.antippen();
+  const b = s.blatt();
+  assert.ok(b, 'das Blatt hängt an der Kopfleiste');
   assert.equal(b.hidden, false, 'offen');
   assert.equal(b.className, 'infoblatt tb-save-blatt');
-  assert.equal(b._titel.textContent, 'Auf diesem Gerät aktuell', 'Titel = Status daneben, kein Widerspruch');
-  assert.equal(b._text.textContent, V.__zusatz.exportErinnerungHinweisText(), 'der ganze Satz');
-  assert.equal(b._ok.textContent, 'Verstanden');
-  assert.ok(!String(document.getElementById('modal-inhalt').innerHTML).includes(b._text.textContent), 'kein Dialog');
-  info.onclick();
-  assert.equal(b.hidden, true, 'ein zweiter Klick schließt');
-  const a = KERN.indexOf('function speicherHinweisOeffnen()');
-  assert.ok(!/ui\.modal\(/.test(KERN.slice(a, KERN.indexOf('\n}\n', a))), 'speicherHinweisOeffnen ruft keinen Dialog');
+  assert.equal(b._titel.textContent, 'Noch nicht als Datei gesichert', 'Titel = Status daneben, kein Widerspruch');
+  assert.equal(b._satz.textContent, V.__zusatz.exportErinnerungHinweisText(), 'der ganze Satz');
+  assert.equal(b._satz.hidden, false);
+  assert.equal(b._ok.textContent, 'Später');
+  assert.ok(!String(document.getElementById('modal-inhalt').innerHTML).includes(b._satz.textContent), 'kein Dialog');
+  s.antippen();
+  assert.equal(b.hidden, true, 'ein zweites Antippen schließt');
+  const a = KERN.indexOf('function speicherWarnBlattOeffnen(');
+  assert.ok(a > 0 && !/ui\.modal\(/.test(KERN.slice(a, KERN.indexOf('\n}\n', a))), 'speicherWarnBlattOeffnen ruft keinen Dialog');
 });
 
-test('[Speicher-Hinweis·Rot-Beweis] ein Kopf-ⓘ, das wieder den Dialog mit dem Zustandstitel öffnet, fällt durch', async () => {
-  const anker = "  var txt = exportErinnerungHinweisText();\n  var knopf = document.getElementById('tb-save-info');";
+test('[Speicher-Hinweis·Rot-Beweis] ein Blatt ohne den Satz der Erinnerung fällt durch', async () => {
+  const anker = "satz: exportErinnerungHinweisText() || '' };";
   assert.equal(KERN.split(anker).length - 1, 1, 'Vorbedingung: Anker');
-  const tmp = path.join(os.tmpdir(), 'speicher-hinweis-modal-rot-' + process.pid + '.html');
-  fs.writeFileSync(tmp, KERN.replace(anker, "  var txt = exportErinnerungHinweisText();\n  ui.modal({ titel: STRINGS.saveStatusKeineDatei, koerperHTML: '<p>' + escapeHTML(txt) + '</p>', primaerLabel: STRINGS.btnVerstanden, ohneAbbrechen: true });\n  return;\n  var knopf = document.getElementById('tb-save-info');"));
+  const tmp = path.join(os.tmpdir(), 'speicher-hinweis-satz-rot-' + process.pid + '.html');
+  fs.writeFileSync(tmp, KERN.replace(anker, "satz: '' };"));
   try {
     const { V, document } = await frisch({ htmlPfad: tmp, backen: true });
+    const s = speicheranzeige(document);
     V.__zusatz.renderSaveStatus();
-    const info = document.getElementById('tb-save-info');
-    info.onclick();
-    assert.ok(!(info._infoBlatt && info._infoBlatt._titel), 'kein Blatt am Auslöser');
-    assert.ok(String(document.getElementById('modal-inhalt').innerHTML).includes(String(V.STRINGS.saveStatusKeineDatei)), 'stattdessen der Dialog — die Probe oben wäre rot');
+    s.antippen();
+    assert.notEqual(s.blatt()._satz.textContent, V.__zusatz.exportErinnerungHinweisText(), 'die Probe oben wäre rot');
   } finally { fs.unlinkSync(tmp); }
 });
 

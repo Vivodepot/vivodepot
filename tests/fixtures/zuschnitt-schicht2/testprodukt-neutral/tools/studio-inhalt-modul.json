@@ -107,11 +107,13 @@
       "daten": [
         {
           "code": "442571000124108",
-          "anzeige": "Testtext 26"
+          "quellBegriff": "Testtext 26",
+          "anzeige": "Testtext 27"
         },
         {
           "code": "762952008",
-          "anzeige": "Testtext 27"
+          "quellBegriff": "Peanut",
+          "anzeige": "Testtext 28"
         }
       ]
     },
@@ -119,37 +121,37 @@
       "kuerzel": "Rollencode",
       "uri": "urn:vivodepot:codeliste:rollencode",
       "version": "SEED-2026-05",
-      "lizenz": "Testtext 28",
+      "lizenz": "Testtext 29",
       "daten": []
     },
     "esco": {
       "kuerzel": "ESCO",
       "uri": "http://data.europa.eu/esco",
       "version": "SEED-2026-05",
-      "lizenz": "Testtext 29",
+      "lizenz": "Testtext 30",
       "daten": []
     },
     "iso4217": {
-      "kuerzel": "Testtext 30",
+      "kuerzel": "Testtext 31",
       "uri": "urn:iso:std:iso:4217",
       "version": "SEED-ISO-4217-2026-09-17",
-      "lizenz": "Testtext 31",
+      "lizenz": "Testtext 32",
       "daten": [
         {
           "code": "EUR",
-          "anzeige": "Testtext 32"
-        },
-        {
-          "code": "USD",
           "anzeige": "Testtext 33"
         },
         {
-          "code": "GBP",
+          "code": "USD",
           "anzeige": "Testtext 34"
         },
         {
-          "code": "CHF",
+          "code": "GBP",
           "anzeige": "Testtext 35"
+        },
+        {
+          "code": "CHF",
+          "anzeige": "Testtext 36"
         }
       ]
     }
@@ -320,29 +322,29 @@
   ],
   "einfachWorte": [
     {
-      "muster": "Testtext 36",
+      "muster": "Testtext 37",
       "alle": false,
-      "ersatz": "Testtext 37"
+      "ersatz": "Testtext 38"
     },
     {
-      "muster": "Testtext 38",
+      "muster": "Testtext 39",
       "alle": false,
-      "ersatz": "Testtext 39"
+      "ersatz": "Testtext 40"
     },
     {
-      "muster": "Testtext 40",
+      "muster": "Testtext 41",
       "alle": true,
-      "ersatz": "Testtext 41"
+      "ersatz": "Testtext 42"
     },
     {
-      "muster": "Testtext 42",
+      "muster": "Testtext 43",
       "alle": true,
-      "ersatz": "Testtext 43"
+      "ersatz": "Testtext 44"
     },
     {
-      "muster": "Testtext 44",
+      "muster": "Testtext 45",
       "alle": true,
-      "ersatz": "Testtext 45"
+      "ersatz": "Testtext 46"
     },
     {
       "muster": "\\bTemplates\\b",
@@ -355,33 +357,34 @@
       "ersatz": "Vorlage"
     },
     {
-      "muster": "Testtext 46",
-      "alle": true,
-      "ersatz": "Testtext 47"
-    },
-    {
-      "muster": "Pflichtfelder",
+      "muster": "Testtext 47",
       "alle": true,
       "ersatz": "Testtext 48"
     },
     {
-      "muster": "Pflichtfeld",
+      "muster": "Pflichtfelder",
       "alle": true,
       "ersatz": "Testtext 49"
     },
     {
-      "muster": "Testtext 50",
+      "muster": "Pflichtfeld",
       "alle": true,
-      "ersatz": "Testtext 51"
+      "ersatz": "Testtext 50"
     },
     {
-      "muster": "Testtext 52",
+      "muster": "Testtext 51",
       "alle": true,
-      "ersatz": "Testtext 53"
+      "ersatz": "Testtext 52"
+    },
+    {
+      "muster": "Testtext 53",
+      "alle": true,
+      "ersatz": "Testtext 54"
     }
   ],
   "beitragLizenztext": {
     "de": "https://eur-lex.europa.eu/legal-content/DE/TXT/?uri=CELEX:32017D0863",
-    "en": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32017D0863"
+    "en": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX:32017D0863",
+    "fr": "https://eur-lex.europa.eu/legal-content/FR/TXT/?uri=CELEX:32017D0863"
   }
 }

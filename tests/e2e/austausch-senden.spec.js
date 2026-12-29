@@ -1,6 +1,6 @@
 'use strict';
 /* ════════════════════════════════════════════════════════════════════════
-   E2E — An eine Stelle senden: aus der Anwendung über die Austausch-Brücke an eine FHIR-Gegenstelle (Nachtrag zu U2-ADR-512,
+   E2E — An eine Institution senden: aus der Anwendung über die Austausch-Brücke an eine FHIR-Gegenstelle (Nachtrag zu U2-ADR-512,
    29.11.2026)
    ────────────────────────────────────────────────────────────────────────
    Kern und Brücke stehen unter ihren festen Adressen (https://privat-de.vivodepot.org, https://share.vivodepot.de/austausch/) und
@@ -13,7 +13,7 @@
    WAS DIESE STRECKE HÄLT
      1. Das Gegenstellen-Modul kommt nur signiert in das offene Depot (modulEinlassenGeprueft mit Wegwerf-Anker, wie
         tests/austausch-senden-kern.test.js signiertEinlassen).
-     2. Bereich Gesundheit → Herausgeben → Patientenkurzakte (fhir-ips) → Ausgabewahl: „An eine Stelle senden“ steht dort.
+     2. Bereich Gesundheit → Herausgeben → Patientenkurzakte (fhir-ips) → Ausgabewahl: „An eine Institution senden“ steht dort.
      3. Vor dem Klick auf „Senden“ in der Brücke geht keine Anfrage an die Gegenstelle.
      4. Die Gegenstelle prüft die Client-Assertion (ES384) gegen den registrierten öffentlichen Schlüssel und gibt erst dann ein Token;
         DocumentReference geht nur mit diesem Token.
@@ -182,7 +182,7 @@ test('[Austausch·E2E] Patientenkurzakte aus der Ausgabewahl an die Gegenstelle:
   }
   await expect(kern.locator('[data-anlass-ergebnis]')).toBeVisible();
   const senden = kern.locator('[data-fertig-senden]');
-  await expect(senden, 'die Seite „Fertig“ bietet „An eine Stelle senden“').toBeVisible({ timeout: 15000 });
+  await expect(senden, 'die Seite „Fertig“ bietet „An eine Institution senden“').toBeVisible({ timeout: 15000 });
   await expect(kern.locator('[data-fertig-datei="datei"]')).toContainText(/\.json/);
 
   const [bruecke] = await Promise.all([ctx.waitForEvent('page'), senden.click()]);

@@ -136,7 +136,9 @@ const SPALTEN = Object.freeze(['subject_id', 'predicate_id', 'predicate_modifier
 /* Spalten vom Typ EntityReference: ihre Werte sind CURIEs, ihre Präfixe stehen in curie_map. */
 const CURIE_SPALTEN = Object.freeze(['subject_id', 'predicate_id', 'object_id', 'mapping_justification', 'author_id', 'reviewer_id', 'creator_id', 'subject_source', 'object_source']);
 
-/** IRI → CURIE über den längsten passenden Präfix mit nicht leerem lokalem Teil. Wirft ohne passenden Präfix. */
+/** IRI → CURIE über den längsten passenden Präfix mit nicht leerem lokalem Teil. Wirft ohne passenden Präfix. Ein Doppelpunkt ist nur
+    hinter „#“ erlaubt (RFC 3986, Fragment): FHIR-Element-IDs mit Slice führen ihn (Patient.name:name.given). Gelesen wird die CURIE
+    überall am ersten Doppelpunkt, dem hinter dem Präfix. */
 function curie(iri, praefixe = PRAEFIXE) {
   let best = null;
   for (const [p, basis] of Object.entries(praefixe)) {
@@ -144,7 +146,7 @@ function curie(iri, praefixe = PRAEFIXE) {
     if (!best || basis.length > praefixe[best].length) best = p;
   }
   const lokal = best ? iri.slice(praefixe[best].length) : '';
-  if (!best || !/^[A-Za-z0-9_.\-/#]+$/.test(lokal)) throw new Error('feldregister-sssom: kein Präfix für ' + iri + ' — in PRAEFIXE eintragen, nicht raten.');
+  if (!best || !/^[A-Za-z0-9_.\-/#]+(?:#[A-Za-z0-9_.\-/#:]+)?$/.test(lokal)) throw new Error('feldregister-sssom: kein Präfix für ' + iri + ' — in PRAEFIXE eintragen, nicht raten.');
   return best + ':' + lokal;
 }
 function ausCurie(c, map) {

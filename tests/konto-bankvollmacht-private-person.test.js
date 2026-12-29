@@ -169,14 +169,20 @@ function pdfText(bytes) {
 
 test('[Konto·Privat·Rot-Beweis] ohne den Filter nennt jeder Weg und das Kreis-PDF die private Person', async () => {
   const html = fs.readFileSync(KERN, 'utf8');
-  const ohne = [['free === false ? _ohnePrivateMitRolle(def.area, def.list, row)[def.persons] : row[def.persons]', 'row[def.persons]']]
-    .reduce((s, [a, b]) => { assert.equal(s.split(a).length, 2, 'der Filter steht nicht mehr an seinem Ort, die Probe muss nachgezogen werden'); return s.replace(a, b); }, html);
+  const FILTER = ['free === false ? _ohnePrivateMitRolle(def.area, def.list, row)[def.persons] : row[def.persons]', 'row[def.persons]'];
+  // Since 27.12.2026 the PDF for a circle is drawn from its part alone; the part holds no private person. So its proof takes both away.
+  const FROM_PART = ['_drawFrom(zuDrucken, () => vollDepotModell(', '((_, draw) => draw())(zuDrucken, () => vollDepotModell('];
+  const changed = (cuts) => cuts.reduce((s, [a, b]) => { assert.equal(s.split(a).length, 2, 'der Filter steht nicht mehr an seinem Ort, die Probe muss nachgezogen werden'); return s.replace(a, b); }, html);
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'konto-rot-'));
   try {
     const htmlPfad = path.join(dir, 'vivodepot.html');
-    fs.writeFileSync(htmlPfad, ohne);
+    const circle = { id: 'k', name: 'Kreis', bausteine: ['bereich:finance'] };
+    fs.writeFileSync(htmlPfad, changed([FILTER]));
     const { V } = await depot({ htmlPfad, backen: true });
     for (const [weg, bau] of WEGE) assert.ok(nennt(bau(V, {})), weg);
-    assert.ok(nennt(V.empfaengerPdfModell({ id: 'k', name: 'Kreis', bausteine: ['bereich:finance'] }).modell), 'Kreis-PDF');
+    assert.equal(nennt(V.empfaengerPdfModell(circle).modell), false, 'Kreis-PDF: der Zuschnitt allein hält die Person zurück');
+    fs.writeFileSync(htmlPfad, changed([FILTER, FROM_PART]));
+    const { V: W } = await depot({ htmlPfad, backen: true });
+    assert.ok(nennt(W.empfaengerPdfModell(circle).modell), 'Kreis-PDF ohne beides');
   } finally { fs.rmSync(dir, { recursive: true, force: true }); }
 });

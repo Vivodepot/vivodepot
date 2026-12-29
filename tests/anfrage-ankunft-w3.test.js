@@ -131,7 +131,7 @@ test('[W3 · Anlegen · Klasse · Rot-Beweis] eine Anfrage-Funktion, die ein Pas
 /* ── (3) Passwort-Fenster ───────────────────────────────────────────────── */
 test('[W3 · Passwort] das Fenster sagt, woher das Passwort kommt', () => {
   assert.match(rumpf('function _anfrageAntwortAusgeben('), /id="antwort-pw-getrennt">' \+ escapeHTML\(STRINGS\.antwortPasswortGetrennt\.replace\('\{von\}'/);
-  assert.match(DE['strings:antwortPasswortGetrennt.text'], /getrennt gegeben.*nicht Ihr Depot-Passwort/);
+  assert.match(DE['strings:antwortPasswortGetrennt.text'], /auf einem anderen Weg mitgeteilt.*nicht Ihr Depot-Passwort/);
 });
 
 /* ── (4) Endbildschirm ──────────────────────────────────────────────────── */

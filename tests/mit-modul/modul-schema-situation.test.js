@@ -19,7 +19,7 @@ gleichlaufProben({
     ['Blöcke leer', sit({ titel: 'Probe', bloecke: [] })],
     ['mehrere Situationen, Sprache mit Region und Leerraum', mit({ sprache: ' en-GB ',
       situationen: { 'zz-a': { titel: 'A' }, 'zz-b-2': { titel: 'B', icon: '  ' } } })],
-    ['ohne modulTyp, mit Einlass-Marken', { ...ohne('modulTyp'), appVersion: 'v1', ungeprueft: true,
+    ['ohne modulTyp, mit Einlass-Marken', { ...ohne('modulTyp'), appVersion: 1, ungeprueft: true,
       eingelassenAm: '2026-09-26T00:00:00Z', anbieterId: 'a', anbieterIdGeprueft: false }],
   ],
   negativ: [

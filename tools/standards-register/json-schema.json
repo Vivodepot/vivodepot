@@ -145,7 +145,7 @@
     },
     {
       "id": "vivodepot-antwort-jws",
-      "name": "Vivodepot-Antwort an eine Stelle, signiert (JWS)",
+      "name": "Vivodepot-Antwort an eine Institution, signiert (JWS)",
       "version": "eigenes Format über JWS (RFC 7515), EdDSA (RFC 8037), typ vivodepot-antwort+jwt",
       "herausgeber": "Vivodepot",
       "quelle": {
@@ -171,7 +171,7 @@
       "grund": "Die signierte Antwort an eine Stelle (antwortSignieren, Schlüssel je Stelle); der Rahmen JWS ist RFC 7515, der Inhalt eigen. Gelesen wird sie zurück über den Eintrag vivodepot-antwort-eigen, nur mit dem Schlüssel, den das offene Depot für die Stelle selbst ableitet (eigeneAntwortPruefen).",
       "pruefer": "tests/einlesen-eigene-ausgaben.test.js",
       "seite": {
-        "name": "{marke}-Antwort an eine Stelle, signiert (JWS)",
+        "name": "{marke}-Antwort an eine Institution, signiert (JWS)",
         "herausgeber": "{marke}"
       }
     },

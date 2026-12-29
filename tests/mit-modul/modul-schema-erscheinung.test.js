@@ -15,7 +15,7 @@ gleichlaufProben({
     ['Grenzwerte 10px und 0.875rem (Fließtext)', mit({ label: '10px', gruppe: '0.625em', wert: '0.875rem' })],
     ['alle fünf Rollen, alle Einheiten', mit({ wert: '1.125rem', gruppe: '0.9em', abschnitt: '18px', titel: '2.5rem' })],
     ['andere Rolle gesetzt, label null', { moduleVersion: 3, titel: '24px', label: null }],
-    ['mit Einlass-Marken', mit({ appVersion: 'v1', ungeprueft: true, eingelassenAm: '2026-09-26T00:00:00Z',
+    ['mit Einlass-Marken', mit({ appVersion: 1, ungeprueft: true, eingelassenAm: '2026-09-26T00:00:00Z',
       anbieterId: 'a', anbieterIdGeprueft: false })],
   ],
   negativ: [

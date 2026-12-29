@@ -10,7 +10,7 @@ const { oeffneApp, depotAnlegenSchnell: depotAnlegen } = require('./helpers.js')
 const REPO = path.join(__dirname, '..', '..');
 const { knoepfeAblesen } = require(path.join(REPO, 'tools', 'kontrast-messen.js'));
 const K = require(path.join(REPO, 'tools', 'lib', 'kontrast.js'));
-const MODI = [[], ['dark-mode'], ['high-contrast']];
+const MODI = [[], ['dark-mode'], ['high-contrast'], ['dark-mode', 'high-contrast']];
 const MINDEST = 3;
 
 async function zuSchwach(page, bereich = 'body') {
@@ -24,19 +24,19 @@ async function zuSchwach(page, bereich = 'body') {
     const knoepfe = await page.evaluate(`(${knoepfeAblesen.toString()})(${JSON.stringify(bereich)})`);
     for (const k of knoepfe) {
       const r = K.kontrast(k.farbe, k.kette);
-      if (r && r.wert < MINDEST) raus.push((modus[0] || 'hell') + ' ' + k.sel + ' „' + k.label + '" ' + r.wert.toFixed(2) + ':1');
+      if (r && r.wert < MINDEST) raus.push((modus.join('+') || 'hell') + ' ' + k.sel + ' „' + k.label + '" ' + r.wert.toFixed(2) + ':1');
     }
   }
   await page.evaluate(() => document.documentElement.classList.remove('dark-mode', 'high-contrast'));
   return raus;
 }
 
-test('[Knopf-Kontrast] Startkarte vor dem Depot: jeder fokussierbare Knopf ≥ 3:1 zu seinem Grund, in allen drei Modi', async ({ page }) => {
+test('[Knopf-Kontrast] Startkarte vor dem Depot: jeder fokussierbare Knopf ≥ 3:1 zu seinem Grund, in jedem Modus, auch Nacht mit hohem Kontrast', async ({ page }) => {
   await oeffneApp(page);
   expect(await zuSchwach(page)).toEqual([]);
 });
 
-test('[Knopf-Kontrast] in der App nach dem Anlegen: jeder fokussierbare Knopf ≥ 3:1 zu seinem Grund, in allen drei Modi', async ({ page }) => {
+test('[Knopf-Kontrast] in der App nach dem Anlegen: jeder fokussierbare Knopf ≥ 3:1 zu seinem Grund, in jedem Modus, auch Nacht mit hohem Kontrast', async ({ page }) => {
   await oeffneApp(page);
   await depotAnlegen(page, { name: 'Maria Mustermann' });
   expect(await zuSchwach(page)).toEqual([]);

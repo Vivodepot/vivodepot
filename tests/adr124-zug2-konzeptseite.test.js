@@ -15,20 +15,19 @@ const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const { ladeKern } = require('./load-kern.js');
 
-test('[Zug2] Rahmensatz, vier Stationen, Schlusssatz und Verallgemeinerung stehen wörtlich im Text', () => {
+test('[Zug2] Rahmensatz, vier Stationen und Verallgemeinerung stehen wörtlich im Text', () => {
   const { V } = ladeKern();
-  assert.match(V.STRINGS.subKonzeptRahmensatz, /nicht Ihr Ordner für fremde Unterlagen/);
-  assert.match(V.STRINGS.subKonzeptRahmensatz, /Depot einer anderen Person/);
-  assert.match(V.STRINGS.subKonzeptStation1, /Kind kommt zur Welt/);
-  assert.match(V.STRINGS.subKonzeptStation1, /eigenes Passwort, von Anfang an/);
-  assert.match(V.STRINGS.subKonzeptStation2, /liegt sein Depot in Ihrem/);
-  assert.match(V.STRINGS.subKonzeptStation2, /Depot-Passwort schließt das Depot des Kindes nicht auf/);
-  assert.match(V.STRINGS.subKonzeptStation3, /wird volljährig/);
-  assert.match(V.STRINGS.subKonzeptStation3, /nimmt die Datei mit/);
-  assert.match(V.STRINGS.subKonzeptStation4, /Depot wie jedes andere/);
-  assert.match(V.STRINGS.subKonzeptStation4, /kann es umgekehrt Ihres aufnehmen/);
-  assert.match(V.STRINGS.subKonzeptSchlusssatz, /Depot gehörte dem Kind von Anfang an/);
-  assert.match(V.STRINGS.subKonzeptVerallgemeinerung, /erwachsene Person führen/);
+  assert.match(V.STRINGS.subKonzeptRahmensatz, /Depot einer anderen Person, das Sie vorübergehend aufbewahren/);
+  assert.match(V.STRINGS.subKonzeptStation1, /etwa für ein Kind/);
+  assert.match(V.STRINGS.subKonzeptStation1, /von Anfang an ein eigenes Passwort/);
+  assert.match(V.STRINGS.subKonzeptStation2, /liegt in Ihrem Depot/);
+  assert.match(V.STRINGS.subKonzeptStation2, /Ihr Depot-Passwort öffnet es nicht/);
+  assert.match(V.STRINGS.subKonzeptStation3, /setzt die Person ein neues Passwort/);
+  assert.match(V.STRINGS.subKonzeptStation3, /erhält die Datei/);
+  assert.match(V.STRINGS.subKonzeptStation4, /eigenständiges Depot/);
+  assert.match(V.STRINGS.subKonzeptStation4, /kann es dort als Sub-Depot hinzugefügt werden/);
+  assert.equal(V.STRINGS.subKonzeptSchlusssatz, '', 'der Schlusssatz entfällt seit den kürzeren Texten');
+  assert.match(V.STRINGS.subKonzeptVerallgemeinerung, /Depots Erwachsener/);
 });
 
 test('[Zug2] Sprachwarnung: das Erhebungs-Bild (Umschlag/Schublade/Briefkasten) steht NIRGENDS im Bürgertext', () => {
@@ -63,7 +62,7 @@ test('[Zug2] kein Rollentausch-Versprechen: Posten 103 wird im Text nicht angede
     V.STRINGS.subKonzeptStation1, V.STRINGS.subKonzeptStation2,
     V.STRINGS.subKonzeptStation3, V.STRINGS.subKonzeptStation4,
   ].join(' ');
-  assert.match(V.STRINGS.subKonzeptStation4, /wenn Sie es abgeben/, 'Station 4 formuliert die Umkehr als Bedingung, nicht als Knopf');
+  assert.match(V.STRINGS.subKonzeptStation4, /Wenn Sie Ihr Depot später abgeben/, 'Station 4 formuliert die Umkehr als Bedingung, nicht als Knopf');
   assert.doesNotMatch(buergerTexte, /Knopf/i);
   assert.doesNotMatch(buergerTexte, /mit einem Klick/i);
 });

@@ -20,7 +20,7 @@ gleichlaufProben({
     ['ausgenommen', nur({ sektorId: 'finance', feldId: 'zz_g', ausgenommen: 'kein Ereignisbezug' })],
     ['Situation als Ziel', nur({ sektorId: 'geburt', feldId: 'zz_h', ereignisse: ['geburt'] })],
     ['mehrere Einträge', mit({ eintraege: [eintrag, { ...eintrag, unterFeldId: 'zz_u' }, { ...eintrag, feldId: 'zz_i' }] })],
-    ['mit sprache und Einlass-Marken', mit({ sprache: 'de', appVersion: 'v1', ungeprueft: false,
+    ['mit sprache und Einlass-Marken', mit({ sprache: 'de', appVersion: 1, ungeprueft: false,
       eingelassenAm: '2026-09-26T00:00:00Z', anbieterId: 'a', anbieterIdGeprueft: true })],
   ],
   negativ: [

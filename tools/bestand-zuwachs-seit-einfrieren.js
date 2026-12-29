@@ -191,6 +191,7 @@ const ZUWACHS = Object.freeze([
   { bereich: 'pets', sektion: 'pets', feld: 'pets', unterfeld: 'chipNumber', art: 'feld', adr: 'U2-ADR-479' },
   { bereich: 'pets', sektion: 'pets', feld: 'pets', unterfeld: null, art: 'zeile', adr: 'U2-ADR-479' },
   { bereich: 'advanceCare', sektion: 'meine-vorsorge', feld: 'provisionInstruments', unterfeld: 'organDonationDecisionPerson', art: 'feld', adr: 'U2-ADR-440' },   // Organspende, Entscheidung übertragen (§ 2 Abs. 2 S. 1, § 4 Abs. 3 TPG)
+  { bereich: 'advanceCare', sektion: 'meine-vorsorge', feld: 'provisionInstruments', unterfeld: 'organDonationRestriction', art: 'feld', adr: 'U2-ADR-199' },   // Organspende, Art der Einschränkung (§ 2 Abs. 2 S. 2 TPG)
   // Schema 111 (07.12.2026) — Impfungen als Liste nach dem Muster Skalar zu Liste: die drei Unterfelder der Liste.
   ...['vaccine', 'date', 'doseNumber'].map((unterfeld) =>
     ({ bereich: 'health', sektion: 'notfall-aerzte', feld: 'vaccinations', unterfeld, art: 'feld', adr: 'U2-ADR-104' })),
@@ -200,6 +201,21 @@ const ZUWACHS = Object.freeze([
   // Schema 116 (25.12.2026) — Implantate und Geräte als Liste, derselbe Umzug: die drei Unterfelder der Liste.
   ...['device', 'since', 'typeDesignation'].map((unterfeld) =>
     ({ bereich: 'health', sektion: 'notfall-aerzte', feld: 'implantsProsthesesPacemakers', unterfeld, art: 'feld', adr: 'U2-ADR-104' })),
+  // U2-ADR-424, Nachtrag 22.12.2026 — Arztrechnungen als Liste im Bereich Finanzen: das Listenfeld und seine Unterfelder.
+  { bereich: 'finance', sektion: 'konten-steuern-vorsorge', feld: 'medicalInvoices', unterfeld: null, art: 'feld', adr: 'U2-ADR-424' },
+  ...['invoiceIssuer', 'invoiceNumber', 'invoiceDate', 'treatedPerson', 'treatmentFrom', 'treatmentUntil', 'invoiceAmount', 'currency',
+    'dueOn', 'paidOn', 'submittedToInsurerOn', 'submittedToFurtherPayerOn', 'reimbursedAmount', 'taxEarmarked'].map((unterfeld) =>
+    ({ bereich: 'finance', sektion: 'konten-steuern-vorsorge', feld: 'medicalInvoices', unterfeld, art: 'feld', adr: 'U2-ADR-424' })),
+  // Verwahrung und Zentrales Testamentsregister am Testament und Erbvertrag (§ 78d BNotO, § 1 ZTRV), ePA und Widerspruch (§ 344 SGB V), Wunsch für die Online-Konten.
+  ...['custodyAt', 'custodyOffice', 'custodyRegisterNumber', 'depositCertificateLocation', 'registeredInCentralWillRegister', 'centralWillRegisterNumber'].map((unterfeld) =>
+    ({ bereich: 'advanceCare', sektion: 'meine-vorsorge', feld: 'provisionInstruments', unterfeld, art: 'feld', adr: 'U2-ADR-410' })),
+  ...['electronicPatientRecordStatus', 'electronicPatientRecordObjectedFunctions', 'electronicPatientRecordObjectionDetails'].map((feld) =>
+    ({ bereich: 'health', sektion: 'notfall-aerzte', feld, unterfeld: null, art: 'feld', adr: 'U2-ADR-410' })),
+  ...['digitalEstateWish', 'digitalEstateRecipient'].map((feld) =>
+    ({ bereich: 'administration', sektion: 'geraete-digitale-zugaenge', feld, unterfeld: null, art: 'feld', adr: 'U2-ADR-410' })),
+  // Testamentsvollstreckung (§§ 2197, 2202 BGB), Vertragspartner und Hinweis zum Erbvertrag (§ 2276 BGB).
+  ...['contractPartners', 'executorNamed', 'executor', 'executorSubstitute', 'contractOfInheritanceNotarial'].map((unterfeld) =>
+    ({ bereich: 'advanceCare', sektion: 'meine-vorsorge', feld: 'provisionInstruments', unterfeld, art: 'feld', adr: 'U2-ADR-410' })),
 ]);
 
 // Sicht 1 — der eingefrorene BEREICHSBESTAND: benannte Feld-Stellen, nie Array-Positionen.

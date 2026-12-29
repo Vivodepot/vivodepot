@@ -11,7 +11,7 @@ const { studioLesefassung, studioText } = require('./studio-lesefassung.js');   
        „Einreichen“ ist Nebenknopf, kein Hauptknopf.
    (3) Die Kachel „Eigenes Erscheinungsbild · in Arbeit“ steht nicht auf dem Start, bis sie fertig ist.
    (4) Die drei Beispiel-Kacheln nennen ihre Felder wortgleich wie der Dummy.
-   (5) Die Meldung beim Sichern ohne Namen spricht vom Namen Ihrer Stelle, wie das Feld.
+   (5) Die Meldung beim Sichern ohne Namen spricht vom Namen Ihrer Institution, wie das Feld.
    Gelesen wird der Quelltext; STUDIO_HTML nennt für den Rot-Beweis eine andere Fassung der Datei.
    ROT-BEWEIS: STUDIO_HTML=<Fassung vor diesem Wagen> node --test tests/studio-wie-dummy-start-und-sichern.test.js → alle fünf rot.
    ═════════════════════════════════════════════════════════════════ */
@@ -50,22 +50,22 @@ test('[Wie Dummy · 1] Start „Vorlage erstellen“ ohne „So läuft es ab“;
   assert.match(start, /<h1 data-en="Create a template">Vorlage erstellen<\/h1>/, 'die Überschrift heißt nicht „Vorlage erstellen“');
   // Der Satz unter der Überschrift steht im Studio-Textsatz; die Probe liest ihn dort und sucht ihn an seiner Stelle.
   const satz = studioText('studio:legtFestWelcheDatenIhre.text');
-  assert.ok(/Ihre Stelle erhält/.test(satz) && start.includes('>' + satz + '<'), 'der Satz unter der Überschrift ist nicht der Wortlaut aus dem Textsatz');
+  assert.ok(/Ihre Institution erhält/.test(satz) && start.includes('>' + satz + '<'), 'der Satz unter der Überschrift ist nicht der Wortlaut aus dem Textsatz');
   assert.ok(start && !/So läuft es ab/.test(start), 'der Block „So läuft es ab“ steht noch auf dem Start');
   assert.ok(/id="ns-einreichen"/.test(ns) && !/haupt-knopf/.test(knopf('ns-einreichen') || 'haupt-knopf'), 'Einreichen fehlt oder ist Hauptknopf');
-  for (const satz of ['>Ablauf<', 'Felder wählen, anordnen, Vorschau ansehen. Nehmen Sie sich Zeit; es wird noch nichts von Ihnen verlangt.',
-    'Erst wenn Sie fertig sind: wer Sie sind und ein digitaler Schlüssel, der die Vorlage Ihnen zuordnet.',
+  for (const satz of ['>Ablauf<', 'Felder wählen, anordnen, Vorschau ansehen.',
+    'Zum Absenden brauchen Sie Angaben zu sich und einen digitalen Schlüssel.',
     'Sie erhalten eine Datei. Schicken Sie sie per E-Mail an Vivodepot; die Prüfung dauert einige Werktage.',
     '>Freigabe<', 'Die geprüfte Vorlage wird Teil von Vivodepot.']) {
     assert.ok(ns.includes(satz), 'nach dem Sichern fehlt: ' + satz);
   }
 });
 
-test('[Wie Dummy · 2] nach dem Sichern zwei Gruppen wie im Dummy (N74): „Vorlage an Personen geben“, „Vorlage aufbewahren“; Einreichen als Nebenknopf', () => {
+test('[Wie Dummy · 2] nach dem Sichern zwei Gruppen wie im Dummy (N74): „Vorlage weitergeben“, „Vorlage aufbewahren“; Einreichen als Nebenknopf', () => {
   const f = funktion('vorlageErgebnisZeigen');
   assert.ok(f, 'vorlageErgebnisZeigen fehlt');
-  const a = f.indexOf("L('Vorlage an Personen geben'"), b = f.indexOf("L('Vorlage aufbewahren'");
-  assert.ok(a > 0 && b > a, 'die Gruppen „Vorlage an Personen geben“ und „Vorlage aufbewahren“ fehlen oder stehen verkehrt');
+  const a = f.indexOf("L('Vorlage weitergeben'"), b = f.indexOf("L('Vorlage aufbewahren'");
+  assert.ok(a > 0 && b > a, 'die Gruppen „Vorlage weitergeben“ und „Vorlage aufbewahren“ fehlen oder stehen verkehrt');
   assert.ok(f.indexOf("L('Weitergeben an andere Stellen'") < 0, 'die dritte Gruppe steht noch da');
   const link = f.indexOf("L('Link kopieren'"), qr = f.indexOf("L('QR-Code zeigen'"), datei = f.indexOf("L('Als Datei speichern'"), pdf = f.indexOf("L('Als PDF'");
   assert.ok(link > a && qr > link && qr < b, '„Link kopieren“ und „QR-Code zeigen“ stehen nicht oben');
@@ -84,8 +84,8 @@ test('[Wie Dummy · 4] die Beispiel-Kacheln nennen ihre Felder so, wie das Beisp
 });
 
 
-test('[Wie Dummy · 5] die Meldung beim Sichern ohne Namen spricht vom Namen Ihrer Stelle', () => {
+test('[Wie Dummy · 5] die Meldung beim Sichern ohne Namen spricht vom Namen Ihrer Institution', () => {
   const f = funktion('vorlageSichern');
-  assert.match(f, /Bitte tragen Sie zuerst den Namen Ihrer Stelle ein\./, 'die Meldung nennt nicht den Namen Ihrer Stelle');
+  assert.match(f, /Bitte tragen Sie zuerst den Namen Ihrer Institution ein\./, 'die Meldung nennt nicht den Namen Ihrer Institution');
   assert.doesNotMatch(f, /Namen der Einrichtung/, 'die Meldung nennt noch die Einrichtung');
 });

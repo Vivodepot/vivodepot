@@ -400,7 +400,8 @@ function probelaufVomVorgaenger({ g, stand, block, dateisatz, belegFuer, gilt, z
 
 /* Der übernommene Probelauf-Beleg: derselbe Lauf, gültig für den Zuschnitt-Baum von S, mit Herkunft. */
 function belegUebernehmen(beleg, { baumKopf, vonStand, vonBaum }) {
-  return { ...beleg, baum: baumKopf, uebernommenVon: { stand: vonStand, baum: vonBaum } };
+  const ran = beleg.air && beleg.air.stand;   // fuhr der Lauf auf einem anderen Commit mit demselben Git-Baum, steht der dabei
+  return { ...beleg, baum: baumKopf, uebernommenVon: { stand: vonStand, baum: vonBaum, ...(ran && ran !== vonStand ? { lauf: ran } : {}) } };
 }
 
 module.exports = { passt, inListe, erlaubtFuer, fassungen, nurAngehaengtWert, einfuegung, einsortiertWert, REGELN, fassungAusRegister, fassungAusOeffentlich, sha256Von, dateisatzGleich, standPlan, zuschnittNurErlaubt, zuschnittListenNurErlaubt, probelaufVomVorgaenger, belegUebernehmen };

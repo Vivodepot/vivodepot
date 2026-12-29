@@ -23,6 +23,18 @@ RedirectMatch 301 ^/lesen/index\.html$ https://lesen.vivodepot.org/
 # Dateien unter /v<stand>/ bleiben erreichbar. Gilt für register.vivodepot.de/v<stand>/ und für vivodepot.de/register/v<stand>/.
 RedirectMatch 301 ^(?:/register)?/v(?:931|933|943|952|955|1007|1040|1047|1053|1060|1061|1065|1069|1070|1073|1074|1077)/studio\.html$ https://studio.vivodepot.org/
 
+# Seitenaufrufe gehen an register.vivodepot.org, dort werden sie gezählt (Datenschutzerklärung Ziffer 8 und 9). Vorübergehend (302),
+# damit sich kein Browser die Umleitung merkt. Nie umgeleitet: „?direkt=1“ (der Dienst schickt damit hierher, sonst entstünde ein
+# Kreis), /v<stand>/, Studio, Lese-App, die Fehlerseite und alles, was keine Seite ist. Unter vivodepot.de/register/ gilt die Regel
+# nicht: Von dort liest der Dienst.
+<If "%{HTTP_HOST} =~ m#^register\.vivodepot\.de$#i && %{QUERY_STRING} !~ m#(?:^|&)direkt=1(?:&|$)#">
+RedirectMatch 302 ^/((?!v[0-9]+/|lesen/|(?:studio|generator|vivodepot-lesen|404)\.html$)(?:.*/)?(?:[^/]+\.html)?)$ https://register.vivodepot.org/$1
+  <IfModule mod_headers.c>
+  Header always set Access-Control-Allow-Origin "*" "expr=%{REQUEST_STATUS} == 302"
+  Header always set Cache-Control "no-store" "expr=%{REQUEST_STATUS} == 302"
+  </IfModule>
+</If>
+
 # Gegen Einbetten in fremde Seiten (Clickjacking).
 <IfModule mod_headers.c>
 Header always set X-Frame-Options "DENY"

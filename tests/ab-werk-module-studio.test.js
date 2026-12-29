@@ -25,8 +25,9 @@ const ANKER_PRIV = Object.freeze({
 const OPTS = Object.freeze({ ankerJwk: Object.freeze({ kty: 'OKP', crv: 'Ed25519', alg: 'Ed25519', x: ANKER_PRIV.x }), jetzt: '2026-12-19T12:00:00Z' });
 // Ein Modul, dessen Fingerabdruck auf keiner Liste steht (erfundene Sprache und Texte).
 const MODUL = Object.freeze({ modulTyp: 'textsatz', kennung: 'probe-rezeptmodul', sprache: 'hu', moduleVersion: 3, texte: { 'identity.givenName.label': 'Keresztnév' } });
-// Ein Modul, dessen Fingerabdruck die eingefrorene Liste von Kern und Lese-App trägt.
-const LISTENMODUL = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'erbschein-vorbereitung-logikmodul.json'), 'utf8'));
+// Ein Modul, dessen Fingerabdruck die eingefrorene Liste von Kern und Lese-App trägt: die Wizards. Ein Modul mit geändertem Text
+// (seit 26.12.2026 der Erbschein-Auszug) steht nicht mehr darauf und gilt nur über das gezeichnete Manifest.
+const LISTENMODUL = JSON.parse(fs.readFileSync(path.join(__dirname, 'fixtures', 'buergermodul-wizards-ab-werk.json'), 'utf8'));
 
 async function paar() {
   const kp = await webcrypto.subtle.generateKey({ name: 'Ed25519' }, true, ['sign', 'verify']);

@@ -231,8 +231,8 @@ function ofSourceFile(name) {
   return sourceFileText.includes("'" + name + "': ");
 }
 
-function checkFormatFile(id, source, kernelText) {
-  const surface = kernelSurface(kernelText);
+/* `surface`: the result of kernelSurface for this very `kernelText`, when the caller checks several files against one kernel. */
+function checkFormatFile(id, source, kernelText, surface = kernelSurface(kernelText)) {
   const found = [];
   let list;
   try {
@@ -345,12 +345,14 @@ function insertFormatCode(text, read, opt) {
     files = files.filter((f) => opt.formats.includes(f.format));
   }
   const taken = new Map();
+  let surface;   // read from the kernel once, for all files
   const sources = files.map(({ format, sha256: expected }) => {
     const path = 'formats/' + format + '.js';
     const source = read(path);
     if (source === null || source === undefined) throw new Error('format code: ' + path + ' is missing, nothing is built.');
     if (sha256(source) !== expected) throw new Error('format code: ' + path + ' has the checksum ' + sha256(source) + ', the recipe demands ' + expected + ', nothing is built.');
-    const found = checkFormatFile(format, source, text);
+    surface = surface || kernelSurface(text);
+    const found = checkFormatFile(format, source, text, surface);
     if (found.length) throw new Error('format code: ' + path + ' is refused, nothing is built:\n  ' + found.join('\n  '));
     const tables = tablesOf(format, source);
     for (const table of TABLES) for (const name of Object.keys(tables[table] || {})) {

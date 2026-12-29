@@ -179,9 +179,9 @@ test('[Vorführpfad · Modul ohne Schlüssel] ein Hinweis und der Knopf zu Angab
   const { V } = ladeGenerator(FX);
   V.spracheFuerProbeSetzen('de');
   assert.equal(V.modulOhneSchluesselSatz({}), 'Bitte füllen Sie zuerst die Angaben zur Einrichtung aus.');
-  assert.equal(V.modulOhneSchluesselSatz({ anbieter: {} }), 'Kein Schlüssel im Speicher: laden Sie die Schlüsseldatei.');
+  assert.equal(V.modulOhneSchluesselSatz({ anbieter: {} }), 'Kein Schlüssel geladen. Laden Sie die Schlüsseldatei.');
   V.spracheFuerProbeSetzen('en');
-  assert.equal(V.modulOhneSchluesselSatz({ anbieter: {} }), 'No key in memory: load the key file.');
+  assert.equal(V.modulOhneSchluesselSatz({ anbieter: {} }), 'No key loaded. Load the key file.');
   V.spracheFuerProbeSetzen('de');
   const k = ausgangKoerper(HTML);
   assert.ok(k.includes(OHNE_SCHLUESSEL), 'der Hinweis steht im Ausgang');
@@ -349,8 +349,8 @@ test('[Vorführpfad · Anfrage] das Ergebnis zeigt zuerst den Brief, dann das Pa
   assert.ok(i.every((x) => x > 0) && i[0] < i[1] && i[1] < i[2], JSON.stringify(i));
   for (const t of ["labelled(L('Speichern', 'Save'), k.titel)", "L('Brief für die Person', 'Letter for the person')", "L('Passwort', 'Password')", 'Anfrage als Datei (zum Anhängen)', 'Request as a file (to attach)']) assert.ok(HTML.includes(t), t);
   assert.ok(!/herunterladen'|'Download /.test(k), 'kein Knopf ohne Empfänger');
-  assert.match(HTML, /Die Person sieht „Nicht geprüft“, weil Ihre Anfrage nicht signiert ist\. Fragen können Sie trotzdem\. .*den brauchen Sie jetzt nicht\./);
-  assert.match(HTML, /data-en="The person sees “Not verified” because your request is not signed\. You can still ask\. .*you do not need one now\."/);
+  assert.match(HTML, /Ihre Anfrage ist nicht signiert; die Person sieht „Nicht geprüft“\. Für „Geprüft“ signieren Sie mit einem Schlüssel, den Vivodepot für Ihre Einrichtung bestätigt hat\./);
+  assert.match(HTML, /data-en="Your request is not signed; the person sees “Not verified”\. To show as “Verified”, sign with a key that Vivodepot has confirmed for your organisation\."/);
   assert.match(HTML, /data-en="Attach the submission file that was just saved \(not the key file\)\.">Hängen Sie die Einreichungs-Datei an, die gerade gespeichert wurde \(nicht die Schlüsseldatei\)\.<\/li>/);
 });
 test('[Vorführpfad · Anfrage · Rot-Beweis] die frühere Reihenfolge und ein Knopf ohne Empfänger fallen auf', () => {
@@ -363,11 +363,11 @@ test('[Vorführpfad · Anfrage · Rot-Beweis] die frühere Reihenfolge und ein K
 /* ── (11) Wörter für Laien, Runde 2 (15.10.2026) ──────────────────────────────────────────────────────────────── */
 const RUNDE2 = [
   ['Ihr Aktenzeichen (freiwillig)', 'Your file reference (optional)'],
-  ['In welchem Land gilt das Recht, nach dem Sie fragen? (freiwillig; leer lassen, wenn Sie es nicht wissen)', 'In which country does the law apply that you are asking under? (optional; leave empty if you do not know)'],
+  ['In welchem Land gilt das Recht, nach dem Sie fragen? (freiwillig)', 'Which country’s law are you asking under? (optional)'],
   ['An welche E-Mail-Adresse soll die Person ihre Antwort schicken?', 'To which e-mail address should the person send the reply?'],
   ['Expertensicht: mit eigenem Schlüsselpaar', 'Expert view: with your own key pair'],   // seit Studio-Umbau Wagen 1 (09.11.2026) Chip „Expertensicht ↗“
   ['Technische Begriffe anzeigen', 'Show technical terms'],   // seit S-2 nach dem Dummy (16.11.2026, N22)
-  ['Gespeichertes liegt im Ordner „Downloads“.', 'Saved files are in the “Downloads” folder.'],
+  ['Dateien werden im Ordner „Downloads“ gespeichert.', 'Files are saved in the “Downloads” folder.'],
 ];
 const RUNDE2_ALT = ['Für IT-Fachleute:', 'Kennung vorschlagen</button>', 'Nach Bereichen ordnen', 'Für Integratoren:', 'For integrators:', 'Ihr Zeichen für diesen Vorgang', 'Nach welchem Recht fragen Sie?', 'Wohin schickt die Person die Datei?',
   'Stattdessen mit eigenem Schlüsselpaar', 'Register ansehen', '>Kennungen zeigen<', 'Für Fortgeschrittene: mit eigenem Schlüsselpaar (Fachebene)',

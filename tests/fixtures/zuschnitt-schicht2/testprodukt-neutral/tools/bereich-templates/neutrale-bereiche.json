@@ -181,6 +181,56 @@
         },
         {
           "id": "geraete-digitale-zugaenge",
+          "karten": [
+            {
+              "id": "fg-verwaltung-geraete",
+              "felder": [
+                "computerDevices",
+                "smartphone",
+                "cloudServices"
+              ]
+            },
+            {
+              "id": "fg-verwaltung-email-social",
+              "felder": [
+                "mainEmailAddress",
+                "furtherEmailAddress",
+                "protonMailEncryptedEmail",
+                "socialMedia",
+                "digitalEstateWish",
+                "digitalEstateRecipient"
+              ]
+            },
+            {
+              "id": "fg-verwaltung-passwoerter",
+              "felder": [
+                "passwordManager",
+                "masterPasswordStorageLocation",
+                "passwordBackupStorageLocation",
+                "computerPasswordStorage",
+                "smartphonePinStorageLocation"
+              ]
+            },
+            {
+              "id": "fg-verwaltung-physische-sicherung",
+              "felder": [
+                "safeLocation",
+                "safeCodeStorageLocation",
+                "bankSafeDepositBoxBankBranch",
+                "keyStorageLocation",
+                "alarmSystemCodeStorageLocation",
+                "homeKeyWhoHoldsOne"
+              ]
+            },
+            {
+              "id": "fg-verwaltung-kryptowerte",
+              "felder": [
+                "seedPhraseStorageLocation",
+                "hardwareWallet",
+                "olderInheritedCryptoAccess"
+              ]
+            }
+          ],
           "felder": [
             {
               "id": "computerDevices",
@@ -218,18 +268,49 @@
               "typ": "text"
             },
             {
+              "id": "digitalEstateWish",
+              "typ": "auswahl",
+              "optionen": [
+                {
+                  "wert": "delete"
+                },
+                {
+                  "wert": "hand-over"
+                },
+                {
+                  "wert": "delete-and-hand-over"
+                }
+              ]
+            },
+            {
+              "id": "digitalEstateRecipient",
+              "typ": "refMehrfach",
+              "entitaet": "person",
+              "ereignisAchse": {
+                "ausgenommen": "Testtext 9"
+              },
+              "verweisZweck": "familiaer",
+              "sichtbarWenn": {
+                "feld": "digitalEstateWish",
+                "wert": [
+                  "hand-over",
+                  "delete-and-hand-over"
+                ]
+              }
+            },
+            {
               "id": "passwordManager",
               "sensibel": true,
               "typ": "text",
               "vorschlaege": [
-                "Testtext 9",
                 "Testtext 10",
                 "Testtext 11",
                 "Testtext 12",
                 "Testtext 13",
                 "Testtext 14",
                 "Testtext 15",
-                "Testtext 16"
+                "Testtext 16",
+                "Testtext 17"
               ]
             },
             {
@@ -355,9 +436,9 @@
       "standardDokumente": [
         {
           "typ": "enduring-power-of-attorney",
-          "name": "Testtext 17",
+          "name": "Testtext 18",
           "empfRhythmusMonate": 12,
-          "hinweis": "Testtext 18",
+          "hinweis": "Testtext 19",
           "felder": [
             {
               "sektorId": "advanceCare",
@@ -367,9 +448,9 @@
         },
         {
           "typ": "living-will",
-          "name": "Testtext 19",
+          "name": "Testtext 20",
           "empfRhythmusMonate": 12,
-          "hinweis": "Testtext 20",
+          "hinweis": "Testtext 21",
           "felder": [
             {
               "sektorId": "advanceCare",
@@ -379,17 +460,6 @@
         },
         {
           "typ": "custodianship-declaration",
-          "name": "Testtext 21",
-          "empfRhythmusMonate": 12,
-          "felder": [
-            {
-              "sektorId": "advanceCare",
-              "feldId": "provisionInstruments"
-            }
-          ]
-        },
-        {
-          "typ": "guardian-nomination",
           "name": "Testtext 22",
           "empfRhythmusMonate": 12,
           "felder": [
@@ -400,7 +470,7 @@
           ]
         },
         {
-          "typ": "ki-verfuegung",
+          "typ": "guardian-nomination",
           "name": "Testtext 23",
           "empfRhythmusMonate": 12,
           "felder": [
@@ -411,10 +481,21 @@
           ]
         },
         {
-          "typ": "will",
+          "typ": "ki-verfuegung",
           "name": "Testtext 24",
+          "empfRhythmusMonate": 12,
+          "felder": [
+            {
+              "sektorId": "advanceCare",
+              "feldId": "provisionInstruments"
+            }
+          ]
+        },
+        {
+          "typ": "will",
+          "name": "Testtext 25",
           "empfRhythmusMonate": null,
-          "hinweis": "Testtext 25",
+          "hinweis": "Testtext 26",
           "felder": [
             {
               "sektorId": "advanceCare",
@@ -424,7 +505,7 @@
         },
         {
           "typ": "emergency-care-plan",
-          "name": "Testtext 26",
+          "name": "Testtext 27",
           "empfRhythmusMonate": null,
           "felder": [
             {
@@ -621,6 +702,92 @@
                   "sensibel": true,
                   "typ": "ref",
                   "entitaet": "mappe"
+                },
+                {
+                  "id": "custodyAt",
+                  "typ": "auswahl",
+                  "sichtbarWenn": {
+                    "feld": "instrument",
+                    "wert": [
+                      "will",
+                      "contract-of-inheritance"
+                    ]
+                  },
+                  "optionen": [
+                    {
+                      "wert": "zuhause",
+                      "sichtbarWenn": {
+                        "feld": "instrument",
+                        "wert": "will"
+                      }
+                    },
+                    {
+                      "wert": "notar"
+                    },
+                    {
+                      "wert": "amtsgericht"
+                    }
+                  ]
+                },
+                {
+                  "id": "custodyOffice",
+                  "typ": "text",
+                  "sichtbarWenn": {
+                    "feld": "custodyAt",
+                    "wert": [
+                      "notar",
+                      "amtsgericht"
+                    ]
+                  }
+                },
+                {
+                  "id": "custodyRegisterNumber",
+                  "sensibel": true,
+                  "typ": "text",
+                  "sichtbarWenn": {
+                    "feld": "custodyAt",
+                    "wert": "amtsgericht"
+                  }
+                },
+                {
+                  "id": "depositCertificateLocation",
+                  "sensibel": true,
+                  "typ": "text",
+                  "sichtbarWenn": {
+                    "feld": "custodyAt",
+                    "wert": "amtsgericht"
+                  }
+                },
+                {
+                  "id": "registeredInCentralWillRegister",
+                  "typ": "auswahl",
+                  "sichtbarWenn": {
+                    "feld": "custodyAt",
+                    "wert": [
+                      "notar",
+                      "amtsgericht"
+                    ]
+                  },
+                  "optionen": [
+                    {
+                      "wert": "ja"
+                    },
+                    {
+                      "wert": "nein"
+                    },
+                    {
+                      "wert": "unbekannt"
+                    }
+                  ]
+                },
+                {
+                  "id": "centralWillRegisterNumber",
+                  "sensibel": true,
+                  "typ": "text",
+                  "sichtbarWenn": {
+                    "feld": "registeredInCentralWillRegister",
+                    "wert": "ja"
+                  }
                 },
                 {
                   "id": "dateOfLastChange",
@@ -1219,6 +1386,23 @@
                   }
                 },
                 {
+                  "id": "organDonationRestriction",
+                  "sensibel": true,
+                  "typ": "auswahl",
+                  "sichtbarWenn": {
+                    "feld": "organDonation",
+                    "wert": "teil"
+                  },
+                  "optionen": [
+                    {
+                      "wert": "except"
+                    },
+                    {
+                      "wert": "only"
+                    }
+                  ]
+                },
+                {
                   "id": "whatRestriction",
                   "sensibel": true,
                   "typ": "textarea",
@@ -1397,11 +1581,88 @@
                   }
                 },
                 {
+                  "id": "contractPartners",
+                  "typ": "refMehrfach",
+                  "entitaet": "person",
+                  "ereignisAchse": {
+                    "ereignisse": [
+                      "familienstand",
+                      "tod"
+                    ]
+                  },
+                  "sensibel": true,
+                  "sichtbarWenn": {
+                    "feld": "instrument",
+                    "wert": "contract-of-inheritance"
+                  }
+                },
+                {
+                  "id": "executorNamed",
+                  "typ": "auswahl",
+                  "sichtbarWenn": {
+                    "feld": "instrument",
+                    "wert": [
+                      "will",
+                      "contract-of-inheritance"
+                    ]
+                  },
+                  "optionen": [
+                    {
+                      "wert": "ja"
+                    },
+                    {
+                      "wert": "nein"
+                    }
+                  ]
+                },
+                {
+                  "id": "executor",
+                  "typ": "refMehrfach",
+                  "entitaet": "person",
+                  "ereignisAchse": {
+                    "ereignisse": [
+                      "familienstand",
+                      "tod"
+                    ]
+                  },
+                  "verweisZweck": "vollmacht",
+                  "sensibel": true,
+                  "sichtbarWenn": {
+                    "feld": "executorNamed",
+                    "wert": "ja"
+                  }
+                },
+                {
+                  "id": "executorSubstitute",
+                  "typ": "refMehrfach",
+                  "entitaet": "person",
+                  "ereignisAchse": {
+                    "ereignisse": [
+                      "familienstand",
+                      "tod"
+                    ]
+                  },
+                  "verweisZweck": "vollmacht",
+                  "sensibel": true,
+                  "sichtbarWenn": {
+                    "feld": "executorNamed",
+                    "wert": "ja"
+                  }
+                },
+                {
                   "id": "aboutTheWill",
                   "typ": "hinweis",
                   "sichtbarWenn": {
                     "feld": "instrument",
                     "wert": "will"
+                  }
+                },
+                {
+                  "id": "contractOfInheritanceNotarial",
+                  "typ": "hinweis",
+                  "sichtbarWenn": {
+                    "feld": "instrument",
+                    "wert": "contract-of-inheritance"
                   }
                 },
                 {
@@ -1844,10 +2105,10 @@
               "id": "ecpConversationFacilitator",
               "typ": "ref",
               "entitaet": "person",
-              "rolle": "Testtext 27",
+              "rolle": "Testtext 28",
               "verweisZweck": "pflege",
               "ereignisAchse": {
-                "ausgenommen": "Testtext 28"
+                "ausgenommen": "Testtext 29"
               }
             },
             {
@@ -1943,7 +2204,7 @@
               "rolle": "arzt",
               "verweisZweck": "aerztlich",
               "ereignisAchse": {
-                "ausgenommen": "Testtext 29"
+                "ausgenommen": "Testtext 30"
               }
             },
             {
@@ -2229,13 +2490,13 @@
               "id": "occupationRole",
               "typ": "text",
               "vorschlaege": [
-                "Testtext 30",
                 "Testtext 31",
                 "Testtext 32",
                 "Testtext 33",
                 "Testtext 34",
                 "Testtext 35",
-                "Testtext 36"
+                "Testtext 36",
+                "Testtext 37"
               ]
             },
             {
@@ -2547,7 +2808,7 @@
       "standardDokumente": [
         {
           "typ": "bank-power-of-attorney",
-          "name": "Testtext 37",
+          "name": "Testtext 38",
           "empfRhythmusMonate": 12,
           "felder": [
             {
@@ -2560,6 +2821,67 @@
       "sektionen": [
         {
           "id": "konten-steuern-vorsorge",
+          "karten": [
+            {
+              "id": "fg-finanzen-steuern",
+              "felder": [
+                "taxIdsTaxNumbers",
+                "taxAdvisor",
+                "taxAdvisorContact",
+                "latestTaxReturnStorageLocation",
+                "taxSoftware",
+                "taxParticulars",
+                "financialAdvisorNameContact"
+              ]
+            },
+            {
+              "id": "fg-finanzen-altersvorsorge",
+              "felder": [
+                "companyPensionSchemeBav",
+                "companyPensionScheme",
+                "companyPensionPolicyNumber",
+                "companyPensionAgreedStartDate",
+                "privatePensionProvision",
+                "policyContractNumber",
+                "privatePensionProvisionAgreed"
+              ]
+            },
+            {
+              "id": "fg-finanzen-versicherungen",
+              "felder": [
+                "privateInsurancePolicies"
+              ]
+            },
+            {
+              "id": "fg-finanzen-arztrechnungen",
+              "felder": [
+                "medicalInvoices"
+              ]
+            },
+            {
+              "id": "fg-finanzen-konten",
+              "felder": [
+                "accounts",
+                "creditCards"
+              ]
+            },
+            {
+              "id": "fg-finanzen-vermoegen",
+              "felder": [
+                "valuablesStorageLocations",
+                "digitalBalances",
+                "cryptoWalletsOverview",
+                "assetsForTheEstate"
+              ]
+            },
+            {
+              "id": "fg-finanzen-schulden",
+              "felder": [
+                "ongoingLoansDebts",
+                "outstandingClaimsGuarantees"
+              ]
+            }
+          ],
           "felder": [
             {
               "id": "taxIdsTaxNumbers",
@@ -2637,12 +2959,12 @@
                   "id": "insuranceType",
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 38",
                     "Testtext 39",
                     "Testtext 40",
                     "Testtext 41",
                     "Testtext 42",
-                    "Testtext 43"
+                    "Testtext 43",
+                    "Testtext 44"
                   ]
                 },
                 {
@@ -2684,7 +3006,6 @@
                   "id": "accountType",
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 44",
                     "Testtext 45",
                     "Testtext 46",
                     "Testtext 47",
@@ -2692,7 +3013,8 @@
                     "Testtext 49",
                     "Testtext 50",
                     "Testtext 51",
-                    "Testtext 52"
+                    "Testtext 52",
+                    "Testtext 53"
                   ]
                 },
                 {
@@ -2826,6 +3148,111 @@
                   "typ": "text"
                 }
               ]
+            },
+            {
+              "id": "medicalInvoices",
+              "sensibel": true,
+              "typ": "liste",
+              "ebene": "modul",
+              "unterFelder": [
+                {
+                  "id": "invoiceIssuer",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "invoiceNumber",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "invoiceDate",
+                  "sensibel": true,
+                  "typ": "datum"
+                },
+                {
+                  "id": "treatedPerson",
+                  "sensibel": true,
+                  "typ": "text"
+                },
+                {
+                  "id": "treatmentFrom",
+                  "sensibel": true,
+                  "typ": "datum"
+                },
+                {
+                  "id": "treatmentUntil",
+                  "sensibel": true,
+                  "typ": "datum"
+                },
+                {
+                  "id": "invoiceAmount",
+                  "sensibel": true,
+                  "typ": "text",
+                  "inputmode": "decimal"
+                },
+                {
+                  "id": "currency",
+                  "sensibel": true,
+                  "typ": "auswahl",
+                  "optionen": [
+                    {
+                      "wert": "EUR"
+                    },
+                    {
+                      "wert": "USD"
+                    },
+                    {
+                      "wert": "GBP"
+                    },
+                    {
+                      "wert": "CHF"
+                    },
+                    {
+                      "wert": "sonstige"
+                    }
+                  ]
+                },
+                {
+                  "id": "dueOn",
+                  "sensibel": true,
+                  "typ": "datum"
+                },
+                {
+                  "id": "paidOn",
+                  "sensibel": true,
+                  "typ": "datum"
+                },
+                {
+                  "id": "submittedToInsurerOn",
+                  "sensibel": true,
+                  "typ": "datum"
+                },
+                {
+                  "id": "submittedToFurtherPayerOn",
+                  "sensibel": true,
+                  "typ": "datum"
+                },
+                {
+                  "id": "reimbursedAmount",
+                  "sensibel": true,
+                  "typ": "text",
+                  "inputmode": "decimal"
+                },
+                {
+                  "id": "taxEarmarked",
+                  "sensibel": true,
+                  "typ": "auswahl",
+                  "optionen": [
+                    {
+                      "wert": "ja"
+                    },
+                    {
+                      "wert": "nein"
+                    }
+                  ]
+                }
+              ]
             }
           ]
         },
@@ -2932,9 +3359,9 @@
       "standardDokumente": [
         {
           "typ": "health-insurance-card",
-          "name": "Testtext 53",
+          "name": "Testtext 54",
           "empfRhythmusMonate": null,
-          "hinweis": "Testtext 54",
+          "hinweis": "Testtext 55",
           "felder": [
             {
               "sektorId": "health",
@@ -2962,7 +3389,10 @@
               "id": "fg-gesundheit-unterlagen",
               "felder": [
                 "findingsOnAUsbStick",
-                "preventiveCheckUpsLatestDates"
+                "preventiveCheckUpsLatestDates",
+                "electronicPatientRecordStatus",
+                "electronicPatientRecordObjectedFunctions",
+                "electronicPatientRecordObjectionDetails"
               ]
             },
             {
@@ -3053,7 +3483,6 @@
                   "sensibel": true,
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 55",
                     "Testtext 56",
                     "Testtext 57",
                     "Testtext 58",
@@ -3064,7 +3493,8 @@
                     "Testtext 63",
                     "Testtext 64",
                     "Testtext 65",
-                    "Testtext 66"
+                    "Testtext 66",
+                    "Testtext 67"
                   ]
                 }
               ]
@@ -3371,13 +3801,58 @@
               "typ": "text",
               "ebene": "modul",
               "vorschlaege": [
-                "Testtext 67",
                 "Testtext 68",
                 "Testtext 69",
                 "Testtext 70",
                 "Testtext 71",
-                "Testtext 72"
+                "Testtext 72",
+                "Testtext 73"
               ]
+            },
+            {
+              "id": "electronicPatientRecordStatus",
+              "sensibel": true,
+              "typ": "auswahl",
+              "ebene": "modul",
+              "optionen": [
+                {
+                  "wert": "available"
+                },
+                {
+                  "wert": "objected"
+                },
+                {
+                  "wert": "partly-objected"
+                }
+              ]
+            },
+            {
+              "id": "electronicPatientRecordObjectedFunctions",
+              "sensibel": true,
+              "typ": "mehrfachauswahl",
+              "ebene": "modul",
+              "sichtbarWenn": {
+                "feld": "electronicPatientRecordStatus",
+                "wert": "partly-objected"
+              },
+              "optionen": [
+                {
+                  "wert": "medication"
+                },
+                {
+                  "wert": "erp-submission"
+                }
+              ]
+            },
+            {
+              "id": "electronicPatientRecordObjectionDetails",
+              "sensibel": true,
+              "typ": "text",
+              "ebene": "modul",
+              "sichtbarWenn": {
+                "feld": "electronicPatientRecordStatus",
+                "wert": "partly-objected"
+              }
             },
             {
               "id": "healthInsuranceCards",
@@ -3480,7 +3955,6 @@
                   "sensibel": true,
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 73",
                     "Testtext 74",
                     "Testtext 75",
                     "Testtext 76",
@@ -3493,7 +3967,8 @@
                     "Testtext 83",
                     "Testtext 84",
                     "Testtext 85",
-                    "Testtext 86"
+                    "Testtext 86",
+                    "Testtext 87"
                   ]
                 },
                 {
@@ -3724,7 +4199,7 @@
       "standardDokumente": [
         {
           "typ": "registration-certificate",
-          "name": "Testtext 87",
+          "name": "Testtext 88",
           "empfRhythmusMonate": null,
           "felder": [
             {
@@ -3739,7 +4214,7 @@
         },
         {
           "typ": "landlord-confirmation",
-          "name": "Testtext 88",
+          "name": "Testtext 89",
           "empfRhythmusMonate": null,
           "felder": [
             {
@@ -4302,9 +4777,9 @@
       "standardDokumente": [
         {
           "typ": "national-id-card",
-          "name": "Testtext 89",
+          "name": "Testtext 90",
           "empfRhythmusMonate": null,
-          "hinweis": "Testtext 90",
+          "hinweis": "Testtext 91",
           "felder": [
             {
               "sektorId": "identity",
@@ -4315,10 +4790,10 @@
         },
         {
           "typ": "residence-permit",
-          "name": "Testtext 91",
+          "name": "Testtext 92",
           "empfRhythmusMonate": null,
           "vorlaufTage": 90,
-          "hinweis": "Testtext 92",
+          "hinweis": "Testtext 93",
           "felder": [
             {
               "sektorId": "identity",
@@ -4349,7 +4824,7 @@
             {
               "id": "academicDegree",
               "typ": "text",
-              "vorbefuellen": "Testtext 93",
+              "vorbefuellen": "Testtext 94",
               "ebene": "modul"
             },
             {
@@ -4593,12 +5068,12 @@
               "sensibel": true,
               "typ": "text",
               "vorschlaege": [
-                "Testtext 94",
                 "Testtext 95",
                 "Testtext 96",
                 "Testtext 97",
                 "Testtext 98",
-                "Testtext 99"
+                "Testtext 99",
+                "Testtext 100"
               ]
             },
             {
@@ -4790,9 +5265,9 @@
       "standardDokumente": [
         {
           "typ": "passport",
-          "name": "Testtext 100",
+          "name": "Testtext 101",
           "empfRhythmusMonate": null,
-          "hinweis": "Testtext 90",
+          "hinweis": "Testtext 91",
           "felder": [
             {
               "sektorId": "mobility",
@@ -4802,9 +5277,9 @@
         },
         {
           "typ": "driving-licence",
-          "name": "Testtext 101",
+          "name": "Testtext 102",
           "empfRhythmusMonate": null,
-          "hinweis": "Testtext 102",
+          "hinweis": "Testtext 103",
           "felder": [
             {
               "sektorId": "mobility",
@@ -4814,9 +5289,9 @@
         },
         {
           "typ": "elefand",
-          "name": "Testtext 103",
+          "name": "Testtext 104",
           "empfRhythmusMonate": null,
-          "hinweis": "Testtext 104",
+          "hinweis": "Testtext 105",
           "felder": [
             {
               "sektorId": "mobility",
@@ -4961,7 +5436,7 @@
                 "monate": 120,
                 "altersgrenzeJahre": 24,
                 "monateUnterGrenze": 72,
-                "quelle": "Testtext 105"
+                "quelle": "Testtext 106"
               },
               "sensibel": true,
               "typ": "datum"
@@ -4983,14 +5458,14 @@
                   "id": "countries",
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 106",
                     "Testtext 107",
                     "Testtext 108",
                     "Testtext 109",
                     "Testtext 110",
                     "Testtext 111",
                     "Testtext 112",
-                    "Testtext 113"
+                    "Testtext 113",
+                    "Testtext 114"
                   ]
                 },
                 {
@@ -5137,11 +5612,11 @@
                   "id": "custodyArrangement",
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 114",
                     "Testtext 115",
                     "Testtext 116",
                     "Testtext 117",
-                    "Testtext 118"
+                    "Testtext 118",
+                    "Testtext 119"
                   ],
                   "verborgenWenn": {
                     "feld": "type",
@@ -5340,11 +5815,11 @@
                   "id": "type",
                   "typ": "text",
                   "vorschlaege": [
-                    "Testtext 119",
                     "Testtext 120",
                     "Testtext 121",
                     "Testtext 122",
-                    "Testtext 123"
+                    "Testtext 123",
+                    "Testtext 124"
                   ]
                 },
                 {
@@ -5460,9 +5935,9 @@
       "standardDokumente": [
         {
           "typ": "vivodepot",
-          "name": "Testtext 124",
+          "name": "Testtext 125",
           "empfRhythmusMonate": 12,
-          "hinweis": "Testtext 125"
+          "hinweis": "Testtext 126"
         }
       ],
       "sektionen": [
@@ -5518,14 +5993,14 @@
               "sensibel": true,
               "typ": "text",
               "vorschlaege": [
-                "Testtext 126",
                 "Testtext 127",
                 "Testtext 128",
                 "Testtext 129",
                 "Testtext 130",
                 "Testtext 131",
                 "Testtext 132",
-                "Testtext 133"
+                "Testtext 133",
+                "Testtext 134"
               ]
             },
             {
@@ -5662,7 +6137,7 @@
           "typ": "severe-disability-card",
           "name": "Testtext 8",
           "empfRhythmusMonate": null,
-          "hinweis": "Testtext 134",
+          "hinweis": "Testtext 135",
           "felder": [
             {
               "sektorId": "socialInsurance",
@@ -5766,7 +6241,7 @@
               ],
               "fristRegel": {
                 "dauer": "P1M",
-                "quelle": "Testtext 135"
+                "quelle": "Testtext 136"
               },
               "sichtbarWenn": {
                 "feld": "careLevel",
@@ -5952,7 +6427,7 @@
               ],
               "fristRegel": {
                 "dauer": "P3W",
-                "quelle": "Testtext 136"
+                "quelle": "Testtext 137"
               }
             },
             {

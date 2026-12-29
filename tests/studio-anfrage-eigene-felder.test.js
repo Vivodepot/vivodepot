@@ -60,7 +60,7 @@ test('[Eigene Felder·E2–E4] Übernahme, Anbieterkennung im signierten Weg, Au
   assert.ok(kennungen.includes('health.tpl_hausarzt_praxis'), 'eigenes Feld in der internen Form: ' + kennungen.join(', '));
   assert.deepEqual(Array.from(ohne), ['Eigenes ohne Bereich']);
   const hinweis = String(g.document.getElementById('aa-aus-vorlage').textContent);
-  assert.match(hinweis, /Zertifikat Ihrer Stelle/); assert.match(hinweis, /Hausarzt-Praxis/); assert.match(hinweis, /Eigenes ohne Bereich/);
+  assert.match(hinweis, /Zertifikat Ihrer Institution/); assert.match(hinweis, /Hausarzt-Praxis/); assert.match(hinweis, /Eigenes ohne Bereich/);
   // E3 signiert
   const signiert = g.sandbox.anfrageVorlagenKennungenSetzen(ANF_AS.felder, 'praxis/muster').map((f) => f.kennung);
   assert.ok(signiert.includes('health.praxis/muster:tpl_hausarzt_praxis'), signiert.join(', '));

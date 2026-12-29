@@ -1,10 +1,10 @@
 // @ts-check
 /* Meldungen, die beunruhigen (Abnahme der Privatversion am Telefon, 12.11.2026) — die Browser-Probe bei 390 px.
    Nach dem Anlegen eines Depots erscheint keine Meldung, die „nicht aktuell“ sagt, und der Speicherstatus im Kopf steht nicht auf
-   Fehler. Der Zustand steht hinter dem ⓘ im Kopf: „Sicherungskopie: noch keine“ mit dem Knopf „Sicherungskopie erstellen“.
+   Fehler. Der Zustand steht im Blatt der roten Speicheranzeige im Kopf: „Sicherungskopie: noch keine“ mit dem Knopf „Sicherungskopie erstellen“.
    Nachtrag U2-ADR-211 (12.11.2026): auf der Übersicht steht, sobald das Depot Angaben trägt, ohne Tippen die Zeile „Sicherungskopie: noch keine“
    mit dem Knopf. Der Name aus dem Anlegen zählt als Angabe (vorschauHatDaten), die Zeile steht also gleich nach dem Anlegen.
-   Gegenprobe: nach der Sicherungskopie ist nichts mehr zu tun, das ⓘ und die Zeile verschwinden.
+   Gegenprobe: nach der Sicherungskopie ist nichts mehr zu tun, die rote Anzeige und die Zeile verschwinden.
    Die Meldung nach dem Öffnen prüft die Unit-Probe (tests/meldungen-zustand-naechster-schritt.test.js, Wortlaut und Stelle).
    Das Produkt kommt über eine https-Adresse (page.route, kein Netz): nur dort gilt der interne Speicher wie auf dem Telefon. */
 const { test, expect } = require('@playwright/test');
@@ -46,12 +46,12 @@ async function uebersichtOeffnen(page) {
   await expect(page.locator('[data-ansicht="erledigen"]')).toBeVisible();
 }
 
-test('[Meldungen·390] nach dem Anlegen: keine Meldung „nicht aktuell“, kein Fehler-Status; das ⓘ nennt den Zustand mit dem nächsten Schritt', async ({ page }) => {
+test('[Meldungen·390] nach dem Anlegen: keine Meldung „nicht aktuell“, kein Fehler-Status; die rote Anzeige nennt den Zustand mit dem nächsten Schritt', async ({ page }) => {
   await page.setViewportSize({ width: 390, height: 844 });
   await meldungenMitschneiden(page);
   await ueberWebAdresse(page);
   await h.oeffneApp(page, { url: ADRESSE });
-  // Interner Speicher ist hier Vorbedingung (Web-Adresse); ohne ihn stünde weiter unten kein ⓘ mit „noch keine“, die Probe fiele dort.
+  // Interner Speicher ist hier Vorbedingung (Web-Adresse); ohne ihn stünde weiter unten im Blatt kein „noch keine“, die Probe fiele dort.
   await h.depotAnlegen(page, { name: 'Erika Probe' });
   await page.waitForTimeout(1000);   // eine verspätete Meldung (Reihe der Einmal-Dialoge) hätte hier Zeit zu erscheinen
 
@@ -68,10 +68,10 @@ test('[Meldungen·390] nach dem Anlegen: keine Meldung „nicht aktuell“, kein
   await expect(zeile.getByRole('button', { name: 'Sicherungskopie erstellen' })).toBeVisible();
 
   // (a) Blatt am Speicherstatus.
-  const info = page.locator('#tb-save-info');
-  await expect(info).toBeVisible();
-  await info.click();
-  const blatt = page.locator('#tb-save-info-blatt');
+  const anzeige = page.locator('#tb-save-status');
+  await expect(anzeige).toHaveClass(/ist-keine-datei/);
+  await page.locator('#tb-save-knopf').click();
+  const blatt = page.locator('#tb-save-warn-blatt');
   await expect(blatt).toBeVisible();
   await expect(blatt.getByText('Sicherungskopie: noch keine')).toBeVisible();
   const knopf = blatt.getByRole('button', { name: 'Sicherungskopie erstellen' });
@@ -85,7 +85,7 @@ test('[Meldungen·390] nach dem Anlegen: keine Meldung „nicht aktuell“, kein
   // Mit der ersten Sicherungskopie kommt einmal der Hinweis zum Wiedereinstieg; er wird bestätigt wie von der Person.
   await expect(page.locator('#wiedereinstieg-hinweis')).toBeVisible({ timeout: 10000 });
   await page.click('#m-ok');
-  await expect(info).toBeHidden({ timeout: 10000 });
+  await expect(anzeige).toHaveClass(/ist-gespeichert/, { timeout: 10000 });
   await uebersichtOeffnen(page);
   await expect(page.locator('[data-erledigen-sicherung]')).toHaveCount(0);
   const danach = await page.evaluate(() => window.__meldungen);

@@ -270,6 +270,20 @@ einem Feld selbst nennt, etwa als Notfallkontakt, der geht mit diesem Feld mit. 
 enger machen ihn nur die Ausnahmen des Kreises.
 Probe: „[Rücknahme·Personenverzeichnis]“.
 
+### Nachtrag 27.12.2026 — zu §4: Ablaufdatum und „ausdrücklich keine“ reisen mit ihrem Feld
+
+§4 nennt den Preis der harten Sperre: „kein Herkunfts-Stempel, kein Gültigkeitsdatum auf dem Ausschnitt.“ Der Grund steht davor: Die
+Schlüssel der Register nennen Felder, die der Empfänger nicht bekommen hat. Das Register `feldGueltigkeit` bleibt deshalb draußen.
+
+Neu ist: Das Ablaufdatum eines Felds und die Aussage „ausdrücklich keine“ gehen als Angabe dieses Felds mit, wenn der Kreis das Feld bekommt,
+und nur dann. Es gelten dieselben Bedingungen wie für den Wert: nicht ausgenommen, Tor offen, nicht zurückgenommen, im engen Baustein nicht
+geschützt. Datei, PDF und QR-Code sagen dasselbe, weil alle drei aus dem Ausschnitt entstehen. Auch der weite Baustein trägt „ausdrücklich
+keine“ nicht mehr für ein ausgenommenes Feld. Grundlage ist die Entscheidung zu Zerfall und Export vom 18.08.2026: Die Gültigkeit wird
+feldweise genau wie der Feldwert eingestuft.
+
+Während das Blatt eines Kreises gezeichnet wird, ist der Ausschnitt das einzige Depot, aus dem Namen, Dateien und Daten gelesen werden.
+Probe: `tests/circle-sheet-draws-only-its-part.test.js`.
+
 ---
 
 *Vivodepot GmbH · 21.08.2026*

@@ -13,7 +13,7 @@
         {
           "datensatz": "hl7-fhir-r4-basisprofil-de",
           "ziel": "Patient.name.given",
-          "grad": "exakt"
+          "grad": "naeherung"
         },
         {
           "datensatz": "ehds-eehrxf",
@@ -23,7 +23,7 @@
         {
           "datensatz": "fhir-ips",
           "ziel": "PatientUvIps#Patient.name.given",
-          "grad": "exakt"
+          "grad": "naeherung"
         }
       ]
     },
@@ -79,7 +79,7 @@
         {
           "datensatz": "hl7-fhir-r4-basisprofil-de",
           "ziel": "Patient.birthDate",
-          "grad": "exakt"
+          "grad": "naeherung"
         },
         {
           "datensatz": "ehds-eehrxf",
@@ -89,7 +89,7 @@
         {
           "datensatz": "fhir-ips",
           "ziel": "PatientUvIps#Patient.birthDate",
-          "grad": "exakt"
+          "grad": "naeherung"
         }
       ]
     },
@@ -211,7 +211,7 @@
         {
           "datensatz": "hl7-fhir-r4-basisprofil-de",
           "ziel": "Patient.address.city",
-          "grad": "exakt"
+          "grad": "naeherung"
         },
         {
           "datensatz": "ehds-eehrxf",

@@ -13,27 +13,59 @@
 const { test, expect } = require('@playwright/test');
 const { oeffneApp, depotAnlegenSchnell: depotAnlegen, oeffneSektor, setzeFeld } = require('./helpers');
 
-test('[Kopf·Suche] Eintragen bei 1280 px: die Suche springt nicht auf die Lupe, auch nicht für einen Augenblick', async ({ page }) => {
-  await page.setViewportSize({ width: 1280, height: 800 });
-  await oeffneApp(page);
-  await depotAnlegen(page);
-  await page.waitForTimeout(300);
-  await expect(page.locator('#suche-eingabe'), 'bei 1280 steht das Suchfeld im Kopf').toBeVisible();
+// Zwei Fälle seit der Entscheidung vom 17.11.2026: mit Sicherungskopie (Ruhezustand) und ohne (rote Anzeige mit Knopf). In beiden bleibt das
+// Suchfeld im Kopf (Entscheid 02.12.2026), und der Kopf wechselt beim Eintragen nicht hin und her.
+async function sprungBeobachten(page) {
   await page.evaluate(() => {
-    window.__kopfSprung = [];
     const tb = document.querySelector('.topbar');
+    window.__kopfSprung = { start: tb.classList.contains('tb-eng-0'), wechsel: [], status: [] };
     new MutationObserver(() => {
-      if (tb.classList.contains('tb-eng-0')) window.__kopfSprung.push((document.querySelector('#tb-save-status') || {}).className || '');
+      const w = window.__kopfSprung, jetzt = tb.classList.contains('tb-eng-0');
+      if (jetzt !== w.start) w.wechsel.push((document.querySelector('#tb-save-status') || {}).className || '');
     }).observe(tb, { attributes: true, attributeFilter: ['class'] });
+    const st = document.querySelector('#tb-save-status');
+    new MutationObserver(() => { window.__kopfSprung.status.push(st.className); }).observe(st, { attributes: true, attributeFilter: ['class'] });
   });
+}
+async function zweiFelderEintragen(page) {
   await oeffneSektor(page, 'identity');
   await setzeFeld(page, 'birthDate', '1980-05-17');
   await setzeFeld(page, 'givenName', 'Mara');
   await page.waitForTimeout(500);
-  const status = await page.locator('#tb-save-status').getAttribute('class');
-  expect(status, 'Vorbedingung: gespeichert wurde (der Status ist durch den Zustand „ungespeichert“ gegangen)').toContain('ist-gespeichert');
-  expect(await page.evaluate(() => window.__kopfSprung), 'die Suche ist während des Eintragens nie auf die Lupe gesprungen').toEqual([]);
-  await expect(page.locator('#suche-eingabe')).toBeVisible();
+  const w = await page.evaluate(() => window.__kopfSprung);
+  expect(w.status.some((c) => c.includes('ist-ungespeichert')), 'Vorbedingung: der Status ist durch den Zustand „ungespeichert“ gegangen').toBe(true);
+  return w;
+}
+
+test('[Kopf·Suche] Eintragen bei 1280 px mit Sicherungskopie: die Suche springt nicht auf die Lupe, auch nicht für einen Augenblick', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await oeffneApp(page);
+  await depotAnlegen(page);
+  await page.click('#tb-depot-pille');
+  await page.locator('#tb-depot-menue-sicherungskopie').click();   // die Speicher-Attrappe richtet oeffneApp ein
+  await expect(page.locator('#wiedereinstieg-hinweis')).toBeVisible();   // einmaliger Hinweis nach der ersten Sicherungskopie
+  await page.click('#m-ok');
+  await expect(page.locator('#tb-save-status'), 'Vorbedingung: mit Sicherungskopie ist die Anzeige nicht rot').toHaveClass(/ist-gespeichert/);
+  await page.waitForTimeout(300);
+  await expect(page.locator('.topbar #suche-eingabe'), 'bei 1280 steht das Suchfeld im Kopf').toBeVisible();
+  await sprungBeobachten(page);
+  const w = await zweiFelderEintragen(page);
+  expect(w.start).toBe(false);
+  expect(w.wechsel, 'die Suche ist während des Eintragens nie auf die Lupe gesprungen').toEqual([]);
+  await expect(page.locator('.topbar #suche-eingabe')).toBeVisible();
+});
+
+test('[Kopf·Suche] Eintragen bei 1280 px ohne Sicherungskopie: rote Anzeige mit Knopf, der Kopf bleibt beim Eintragen stehen', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await oeffneApp(page);
+  await depotAnlegen(page);
+  await page.waitForTimeout(300);
+  await expect(page.locator('#tb-save-status')).toHaveClass(/ist-keine-datei/);
+  await sprungBeobachten(page);
+  const w = await zweiFelderEintragen(page);
+  expect(w.start, 'auch rot steht das Suchfeld im Kopf').toBe(false);
+  expect(w.wechsel, 'der Kopf wechselt während des Eintragens nicht zwischen Suchfeld und Lupe').toEqual([]);
+  await expect(page.locator('#suche-eingabe'), 'die Suche bleibt erreichbar').toBeVisible();
 });
 
 test('[Kopf·Suche] während der Suche ordnet sich der Kopf nicht um; nach dem Verlassen misst er neu', async ({ page }) => {

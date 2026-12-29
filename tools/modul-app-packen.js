@@ -350,6 +350,10 @@ function packeAlle(ziel, quellCommit, push, dryRun) {
   else process.stdout.write('NICHT gepusht (--push fehlt) — Commit liegt lokal in ' + ziel + '.\n');
 }
 
+/* Packed from HEAD: a state that does not recognise its own area texts goes to nobody (tools/lib/area-texts-covered.js). */
+function coverageFinding(findings, stop = require('./lib/area-texts-covered.js').stopUnlessStateCovered) {
+  try { stop('Area texts'); } catch (e) { findings.push(e.message); }
+}
 function main() {
   const argv = process.argv.slice(2);
   const argWert = (name) => { const i = argv.indexOf(name); return (i >= 0 && argv[i + 1]) ? argv[i + 1] : null; };
@@ -363,6 +367,7 @@ function main() {
 
   if (alle) {
     const { funde, quellCommit } = vorbedingungenAlle(ziel, { nachziehen: !dryRun });
+    coverageFinding(funde);
     if (funde.length) {
       process.stderr.write('modul-app-packen --alle: VORBEDINGUNG NICHT ERFÜLLT — es wird NICHTS synchronisiert.\n\n');
       funde.forEach((f) => process.stderr.write('  · ' + f + '\n'));
@@ -373,6 +378,7 @@ function main() {
   }
 
   const { funde, quellCommit, buendel } = vorbedingungenEinzeln(ziel, slug, bundlePfad, { nachziehen: !dryRun, recipe });
+  coverageFinding(funde);
   if (funde.length) {
     process.stderr.write('modul-app-packen: VORBEDINGUNG NICHT ERFÜLLT — es wird NICHTS gepackt.\n\n');
     funde.forEach((f) => process.stderr.write('  · ' + f + '\n'));
@@ -387,6 +393,6 @@ module.exports = {
   DATEISATZ, MODULE_APPS_UNTERPFAD, slugGueltig, buendelListeAusDatei,
   vermerkInhalt, resyncVermerkInhalt, vorhandeneSlugs, packeEinzeln, packeAlle, _addPfadeFuerSlug,
   vorbedingungenEinzeln, vorbedingungenAlle, sprachdeckungPruefen, vorabkonfigurationLesen,
-  moduleVersionRegressionPruefen, legalAreaKept,
+  moduleVersionRegressionPruefen, legalAreaKept, coverageFinding,
   dateisatzUndIndexAblegen,
 };

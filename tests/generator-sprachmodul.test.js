@@ -177,17 +177,17 @@ test('[Sprachmodul·Grenze] der Absatz „Was dieses Werkzeug NICHT prüft" steh
   // Absatz und Bericht tragen dieselbe Kennung im Studio-Textsatz; die Lesefassung setzt ihre Texte an die Stelle.
   assert.equal(p.de, studioText(V.SPRACHMODUL_GRENZE, 'de'));
   assert.equal(p.en, studioText(V.SPRACHMODUL_GRENZE, 'en'));
-  assert.match(p.de, /NICHT prüft: ob die Kennungen Ihrer Texte dem Produkt bekannt sind/);
-  assert.match(p.de, /erst der Einlass des Produkts/);
+  assert.match(p.de, /^Hier nicht geprüft: Kennungen Ihrer Texte, Zusicherungssätze/);
+  assert.match(p.de, /Das prüft der Import\./);
 });
 
 test('[Sprachmodul·Grenze] der Baustein nennt beide Wege zum Modul: hier Zeile für Zeile übersetzen oder eine fertige Datei laden (07.12.2026)', () => {
   const i = HTML.indexOf('id="ts-block"');
   assert.ok(i > 0);
   const block = HTML.slice(i, HTML.indexOf('</details>', i));
-  assert.match(block, /übersetzen Sie hier Zeile für Zeile/);
-  assert.match(block, /Oder Sie laden eine fertige Datei \(JSON\)/);
-  assert.match(block, /you translate here line by line/);
+  assert.match(block, /übersetzen Sie Zeile für Zeile/);
+  assert.match(block, /oder Sie laden eine fertige Datei \(JSON oder XLIFF 2\.1\)/);
+  assert.match(block, /you translate line by line/);
   assert.doesNotMatch(block, /schreibt es nicht|allein also nicht übersetzen|does not write it/, 'der alte Satz der Grenze gilt nicht mehr');
   assert.ok(block.includes('id="tu-block"'), 'die Übersetzungsmaske steht in der Kachel (Probe: tests/studio-sprachmodul-uebersetzen.test.js)');
 });

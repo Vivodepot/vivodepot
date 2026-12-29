@@ -15,13 +15,12 @@ const { ladeKern } = require('./load-kern.js');
 test('[WHC·UX·1] der Warnkasten beantwortet, warum Code und Passwort getrennt liegen — im Dialog und auf dem Blatt', () => {
   const { V } = ladeKern();
   const t = V.STRINGS.whcNichtZumPasswortText;
-  assert.match(t, /Ersatzschlüssel/);
-  assert.match(t, /auch ohne Passwort hinein/, 'sagt, dass der Code allein öffnet');
-  assert.match(t, /zusammen weg/, 'sagt, was passiert, wenn beide zusammen liegen');
+  assert.match(t, /ohne Passwort öffnen/, 'sagt, dass der Code allein öffnet');
+  assert.match(t, /getrennt vom Passwort/, 'sagt, dass beide getrennt liegen');
   assert.ok(V.handSheetHTML('recovery-code').includes(t), 'derselbe Satz auf dem Code-Blatt');
   const alt = 'Der Code hilft, wenn das Passwort verloren ist';
-  const rot = [alt].filter((x) => !/Ersatzschlüssel/.test(x));
-  assert.ok(rot.length > 0, 'Rot-Beweis im Test: der alte Satz ohne das Bild würde nicht bestehen');
+  const rot = [alt].filter((x) => !/ohne Passwort öffnen/.test(x));
+  assert.ok(rot.length > 0, 'Rot-Beweis im Test: der alte Satz ohne den Grund würde nicht bestehen');
 });
 
 test('[WHC·UX·2] der Hinweis unter dem Kontrollfeld sagt, was fehlt: leer, noch n Zeichen, falsch, richtig', () => {

@@ -47,7 +47,7 @@ test('[Datei-Bereich·Kern] ein Bereich aus bereichsModule der Datei wird im Ker
 
 /* Befund LESE-APP-MODULE-OHNE-WAHL (HOCH, 17.10.2026, entschieden: „lesen ja, gelten nein“). Ein unsigniertes Bereichsmodul der Datei
    wird in der Lese-App nicht angewandt; der Bereich mit seinen Angaben steht trotzdem in einer Ansicht — neutral, je Feld Kennung und
-   Wert, gekennzeichnet als aus einer nicht angewandten Erweiterung (tests/lese-app-module-ohne-wahl.test.js). Gemessen an der echten
+   Wert, gekennzeichnet als aus einer nicht verwendeten Erweiterung (tests/lese-app-module-ohne-wahl.test.js). Gemessen an der echten
    Lese-App. */
 test('[Datei-Bereich·Lese-App] die Lese-App zeigt denselben Bereich mit seinen Angaben', async () => {
   const { V } = ladeLesen({ ohneSaat: true });

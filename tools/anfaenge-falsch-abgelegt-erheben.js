@@ -107,6 +107,14 @@ const ENTSCHEIDUNG = {
   'advanceCare.ecpPhysicianSignedOn': [KEIN_FALL, '„Datum der ärztlichen Gegenzeichnung" — ein Ereignisdatum, kein Gültigkeitsbeginn'],
   'advanceCare.ecpPersonSignedOn': [KEIN_FALL, '„Datum Ihrer Unterschrift" — ein Ereignisdatum, kein Gültigkeitsbeginn'],
   'advanceCare.ecpNextReview': [KEIN_FALL, '„Nächste Überprüfung" — ein Termin, der Sorte `frist` näher als einer Gültigkeit (wie nextCourtReviewDateIfKnown)'],
+  // Nachtrag U2-ADR-424 (22.12.2026): die Daten einer Rechnung sind Ereignisse oder ein Termin, keines begrenzt eine Gültigkeit.
+  'finance.medicalInvoices/invoiceDate': [KEIN_FALL, 'Datum der Rechnung — ein Ereignisdatum'],
+  'finance.medicalInvoices/treatmentFrom': [KEIN_FALL, 'Beginn eines vergangenen Zeitraums — ein Ereignisdatum, ab da gilt nichts'],
+  'finance.medicalInvoices/treatmentUntil': [KEIN_FALL, 'Ende eines vergangenen Zeitraums — ein Ereignisdatum, keine Gültigkeit'],
+  'finance.medicalInvoices/dueOn': [KEIN_FALL, 'Zahlungsziel — ein Termin, der Sorte `frist` näher als einer Gültigkeit'],
+  'finance.medicalInvoices/paidOn': [KEIN_FALL, 'Tag der Zahlung — ein Ereignisdatum'],
+  'finance.medicalInvoices/submittedToInsurerOn': [KEIN_FALL, 'Tag der Einreichung — ein Ereignisdatum'],
+  'finance.medicalInvoices/submittedToFurtherPayerOn': [KEIN_FALL, 'Tag der Einreichung — ein Ereignisdatum'],
 };
 
 /* Die gepflanzten Proben — gegen den Sucher, nicht gegen den Bestand. */

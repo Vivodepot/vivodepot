@@ -87,5 +87,5 @@ test('[Neue Person·Wortlaut] die Auswahl nennt die Handlung in der Wortstellung
   const de = (await mitSprache('de')).V;
   assert.deepEqual(['person', 'institution'].map((e) => neuOption(de, e)), ['+ Neue Person anlegen', '+ Neue Institution anlegen']);
   const en = (await mitSprache('en')).V;
-  assert.deepEqual(['person', 'institution'].map((e) => neuOption(en, e)), ['+ Add new person to the list', '+ Add new institution to the list']);
+  assert.deepEqual(['person', 'institution'].map((e) => neuOption(en, e)), ['+ Add new person to the list', '+ Add new organisation to the list']);
 });

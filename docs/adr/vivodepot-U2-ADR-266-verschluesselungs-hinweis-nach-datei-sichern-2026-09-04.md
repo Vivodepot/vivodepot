@@ -110,6 +110,16 @@ abgelegt werden darf, einmalig nach dem ersten Sichern — bleibt. Gleiches gilt
 nicht sieht“ und den Website-Export; die Probe `tests/hilfe-passwort-schluessel-aussage.test.js` sucht die Aussage inhaltlich über alle
 Ausgabewege (Deutsch und Englisch).
 
+## Nachtrag 28.12.2026 — kürzerer Wortlaut
+
+Mit den kürzeren Texten (Entscheidung vom 23.12.2026) lautet der Hinweis ohne Wiederherstellungs-Code:
+
+> „Diese Datei ist verschlüsselt. Sie können sie z. B. in einer Cloud, auf einem Stick oder als Mail-Anhang an sich
+> selbst speichern. Nur Ihr Passwort öffnet sie. Niemand kann es zurücksetzen, auch wir nicht."
+
+Mit Code: „Öffnen lässt sie sich nur mit Ihrem Passwort oder Ihrem Wiederherstellungs-Code. Auch wir können sie nicht
+öffnen.“ Die Aussagen bleiben dieselben, ebenso die Auflagen: keine Zahl, kein Verfahrensname, kein Ausrufezeichen.
+
 ## Konformität
 
 ```konformitaet

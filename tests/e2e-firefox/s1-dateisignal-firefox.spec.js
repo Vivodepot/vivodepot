@@ -26,7 +26,7 @@ async function klasse(page) {
 }
 
 /* Der heutige Weg (Gerätespeicher + „Sicherungskopie erstellen“, U2-ADR-237): frisch angelegt liegt das Depot im Gerätespeicher —
-   die Kopfzeile sagt „Auf diesem Gerät aktuell“, es gibt keinen Download. Die Sicherungskopie ist in Firefox (kein FSA) ein
+   die Kopfzeile steht ohne Sicherungskopie rot (Entscheidung 17.11.2026), es gibt keinen Download. Die Sicherungskopie ist in Firefox (kein FSA) ein
    echter Download; ob die Datei ankam, kann Vivodepot nicht wissen — die Kopfzeile bleibt ehrlich UNBESTÄTIGT, bis die Bürgerin
    es bestätigt. Sie sagt weder „gespeichert“ noch die alte, falsche Aussage „keine Datei“. */
 async function sicherungskopieHerunterladen(page) {
@@ -44,8 +44,8 @@ test('[S1·Firefox] frisch angelegt: Gerätespeicher, kein Download — nach der
   page.on('download', (d) => downloads.push(d.suggestedFilename()));
 
   await depotAnlegen(page, { pw: PW });
-  await expect(page.locator('.tb-save-status')).toHaveClass(/ist-gespeichert/);
-  await expect(page.locator('.tb-save-status')).toContainText('Auf diesem Gerät');
+  await expect(page.locator('.tb-save-status')).toHaveClass(/ist-keine-datei/);
+  await expect(page.locator('#tb-save-knopf')).toContainText('Sicherungskopie erstellen');
   expect(downloads, 'das Anlegen lädt nichts herunter — das Depot liegt im Gerätespeicher').toEqual([]);
 
   const download = await sicherungskopieHerunterladen(page);

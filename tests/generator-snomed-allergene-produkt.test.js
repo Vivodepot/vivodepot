@@ -15,6 +15,12 @@ const SNOMED = 'http://snomed.info/sct';
 // Zur Laufzeit gefügt, damit der Kennungs-Erkenner diese Probe nicht selbst als Nutzung zählt.
 const PEANUT = ['7629', '52008'].join('');
 const TREE_NUT = ['4425710', '00124108'].join('');
+/* Jedes Konzept des Moduls trägt den unveränderten Begriff der Freigabeliste (U2-ADR-446, THIRD_PARTY_LICENSES). */
+const FREIGEGEBEN = require('../tools/snomed-freigabe.json').freigegeben;
+function ohneBegriff(listen) {
+  return Object.values(listen).filter((l) => l.uri === SNOMED).flatMap((l) => Array.from(l.daten))
+    .filter((d) => !FREIGEGEBEN[d.code] || d.quellBegriff !== FREIGEGEBEN[d.code].begriff).map((d) => String(d.code));
+}
 
 test('[Generator·SNOMED-Allergene] die Vorschlagsliste trägt Peanut und Tree nut, beide aktiv im gepinnten GPS-Release', () => {
   const { V } = ladeGenerator(produkt());
@@ -25,6 +31,10 @@ test('[Generator·SNOMED-Allergene] die Vorschlagsliste trägt Peanut und Tree n
   const frei = freigegebeneKennungen(REPO);
   for (const c of codes) assert.ok(frei.has(c), c + ' steht nicht unter den genutzten Kennungen (tools/snomed-freigabe.json)');
   for (const d of liste.daten) assert.ok(d.anzeige && !/peanut|tree nut/i.test(d.anzeige), 'die Beschriftung ist der deutsche Name, nicht der SNOMED-Begriff: ' + d.anzeige);
+  assert.deepEqual(ohneBegriff(V.VD_CODE_LISTEN), [], 'Konzepte ohne den unveränderten SNOMED-Begriff (quellBegriff)');
+  // ROT-BEWEIS: ein fehlender und ein geänderter Begriff fallen auf.
+  const mit = (quellBegriff) => ({ x: { uri: SNOMED, daten: [{ code: PEANUT, quellBegriff }] } });
+  assert.deepEqual([ohneBegriff(mit(undefined)), ohneBegriff(mit('Peanuts')), ohneBegriff(mit('Peanut'))], [[PEANUT], [PEANUT], []]);
 });
 
 test('[Generator·SNOMED-Allergene] das Beispiel „Praxis“ (früher „Anamnese“) codiert „Bekannte Allergien“ mit denselben zwei Konzepten', () => {

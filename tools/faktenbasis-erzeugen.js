@@ -50,6 +50,7 @@ const { ohneGitUmgebung } = require('./lib/ohne-git-umgebung.js');
 const { mechanicSource } = require('./lib/format-code.js');
 const { modulPfad } = require('./lib/inhalt-modul-text.js');
 const { suiteDateien } = require('../scripts/suite-dateien-kern.js');
+const { heuteLokal } = require('../scripts/build-datum-kern.js');
 const { mitTestLauf } = require('./lib/test-lauf.js');   // eigenes TMPDIR je Testlauf (Befund TEMP-RESTE-WIEDER)
 const { testParallel } = require('./lib/test-parallel.js');   // dieselbe Parallelgrenze wie die Suite (Befund FAKTENBASIS-OHNE-PARALLELGRENZE)
 
@@ -522,7 +523,7 @@ function erzeugeFaktenbasis({ mitSuite = false } = {}) {
   const gestaltung = gestaltungsKlassen(htmlText, DESIGN_KLASSEN);
 
   return {
-    erzeugtAm: new Date().toISOString().slice(0, 10),
+    erzeugtAm: heuteLokal(),   // Kalendertag in Ortszeit, nicht UTC (22.12.2026, Probe [Faktenbasis·Ortszeit])
     commit: commitHash(),
     exportFormate, importFormate,
     exportFormateZahl: exportFormate.length,

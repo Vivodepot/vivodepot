@@ -436,8 +436,11 @@ const KEIN_WEG = new RegExp([
 ].join('|'), 'i');
 const MIT_ZUSATZ = /Wiederherstellungs-Code|recovery code/i;
 
+/* Kein Satz über das Depot: ohne die Erweiterung sind Eingaben in ihren Feldern nicht lesbar; daran ändert der Code nichts. Gebunden an den Wortlaut. */
+const NICHT_DAS_DEPOT = 'Ohne die Erweiterung können Sie Ihre Eingaben darin nicht mehr öffnen.';
+
 function aussentextFunde(texte) {
-  return Object.entries(texte).filter(([, v]) => KEIN_WEG.test(String(v)) && !MIT_ZUSATZ.test(String(v))).map(([k]) => k);
+  return Object.entries(texte).map(([k, v]) => [k, String(v).split(NICHT_DAS_DEPOT).join('')]).filter(([, v]) => KEIN_WEG.test(String(v)) && !MIT_ZUSATZ.test(String(v))).map(([k]) => k);
 }
 
 test('[WHC·#15] kein Text der beiden Sprachmodule sagt „kein Weg zurück", ohne den Wiederherstellungs-Code zu nennen', () => {
@@ -446,6 +449,7 @@ test('[WHC·#15] kein Text der beiden Sprachmodule sagt „kein Weg zurück", oh
   assert.deepEqual(aussentextFunde(de), []);
   const rot = aussentextFunde({ probe: 'Ihr Depot ist sonst nicht mehr zu öffnen.' });
   assert.ok(rot.length > 0, 'Rot-Beweis im Test: der alte Satz würde gefunden');
+  assert.equal(aussentextFunde({ probe: NICHT_DAS_DEPOT + ' Ihr Depot ist sonst nicht mehr zu öffnen.' }).length, 1, 'die Ausnahme deckt nur ihren eigenen Satz');
   assert.deepEqual(aussentextFunde(en), []);
   const readme = fs.readFileSync(path.join(__dirname, '..', 'README.md'), 'utf8').split(/\n\s*\n/);
   assert.deepEqual(aussentextFunde(Object.fromEntries(readme.map((a, i) => ['README#' + i, a]))), []);

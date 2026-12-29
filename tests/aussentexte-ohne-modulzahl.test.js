@@ -69,8 +69,8 @@ test('[Außentexte·ohne Modulzahl] kein Textsatz der Anwendung nennt eine Zahl 
 test('[Außentexte·ohne Modulzahl·Rot-Beweis] der Textsatz-Wortlaut vor dem 08.11.2026 fällt', () => {
   const t = textsaetze();
   const alt = {
-    de: t['tools/textsatz-de-modul.json'].replace('Zunächst sind alle Bereiche ausgewählt.', 'Zunächst sind alle zwölf Bereiche ausgewählt.'),
-    en: t['tools/textsatz-en-modul.json'].replace('At first, all areas are selected.', 'At first, all twelve areas are selected.'),
+    de: t['tools/textsatz-de-modul.json'] + '\nZunächst sind alle zwölf Bereiche ausgewählt.',
+    en: t['tools/textsatz-en-modul.json'] + '\nAt first, all twelve areas are selected.',
   };
   assert.equal(funde(alt).length, 2, funde(alt).join('\n'));
 });

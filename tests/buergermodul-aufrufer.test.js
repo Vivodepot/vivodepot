@@ -104,7 +104,8 @@ test('[Aufrufer·E4] Slot tot, Funktion lebt — der Boot-Aufruf verarbeitet wei
   // 341 → 342 (17.11.2026, S-7b U2-ADR-527: socialInsurance.reducedRateProofs, Nachweise für eine Ermäßigung)
   // 342 → 356 (15.12.2026, Vorausplanung für den Notfall: 14 Felder der Sektion emergency-care-plan)
   // 356 → 357 (15.12.2026, Nachtrag U2-ADR-534: Arztnummer der Gegenzeichnung)
-  assert.equal(z.top, 357, 'Top-Level-Felder unverändert');
+  // 357 → 358 (22.12.2026, Nachtrag U2-ADR-424: finance.medicalInvoices)
+  assert.equal(z.top, 363, 'Top-Level-Felder unverändert');
   // 13.09.2026: +3 (ZVR-Abschrift, U2-ADR-410) — der gemessene Stand.
   // 20.09.2026: 270/187 → 271/194 (U2-ADR-424: finance.privateInsurancePolicies +1 Top-Level, sechs
   // Unterfelder daran, dazu garnishmentProtection an finance.accounts) — gemessen, nicht addiert.
@@ -115,7 +116,8 @@ test('[Aufrufer·E4] Slot tot, Funktion lebt — der Boot-Aufruf verarbeitet wei
   // 225 → 229 (18.12.2026, Impfpass, Schema 113: Erkrankung, Charge, Hersteller, wer geimpft hat).
   // 222 → 225 (07.12.2026, Impfungen als Liste: Impfung, Datum, Dosis, gemessen mit vd-privat-struktur-bundle-erzeugen).
   // 229 → 232 (25.12.2026, Schema 116, Implantate und Geräte als Liste: drei Unterfelder).
-  assert.equal(z.unter, 232, 'UnterFelder unverändert');
+  // 232 → 246 (22.12.2026, Nachtrag U2-ADR-424: vierzehn Unterfelder der Arztrechnungen)
+  assert.equal(z.unter, 258, 'UnterFelder unverändert');
 });
 
 test('[Aufrufer·RUNDWEG] der eigene Bestand als Bündel ergibt denselben Bestand', () => {
@@ -133,8 +135,8 @@ test('[Aufrufer·RUNDWEG] der eigene Bestand als Bündel ergibt denselben Bestan
      über das Bündel. */
   assert.equal(bericht.bereiche, V.bereicheAlle().length,
     'der Rundweg führt jeden Bereich des laufenden Bestands zurück');
-  assert.equal(bericht.felder, 357, 'alle Top-Level-Felder angenommen');   // 356 → 357 (15.12.2026, Nachtrag U2-ADR-534); 342 → 356 (15.12.2026, Vorausplanung für den Notfall: 14 Felder der Sektion emergency-care-plan)   // 341 → 342 (S-7b U2-ADR-527: socialInsurance.reducedRateProofs)   // 340 → 341 (S-7a 79bee6b34: housing.registrationCertificate)   // 335 → 340 (U2-ADR-465 Nr. 35)   // 322 → 335 (U2-ADR-465)   // 321 → 322 (U2-ADR-518)   // 320 → 321 (U2-ADR-459)   // 316 → 320 (U2-ADR-467)   // 312 → 316 (U2-ADR-455)   // 283 → 312 (U2-ADR-440)   // 278 → 283 (U2-ADR-438)   // 275 → 278 (U2-ADR-439)
-  assert.equal(bericht.unterFelder, 232, 'alle UnterFelder angenommen');   // 229 → 232 (25.12.2026, Schema 116, Implantate und Geräte als Liste: drei Unterfelder); 225 → 229 (18.12.2026, Impfpass, Schema 113: Erkrankung, Charge, Hersteller, wer geimpft hat); 222 → 225 (07.12.2026, Impfungen als Liste: drei Unterfelder). 221 → 222 (30.11.2026, Organspende: ein Unterfeld). 220 → 221 (29.11.2026, U2-ADR-479 Nachtrag: chipNumber je Tier). 217 → 220 (17.11.2026, S-7b U2-ADR-527); 212 → 217 (04.11.2026, U2-ADR-465); 199 → 212 (02.11.2026, U2-ADR-518); 198 → 199 (31.10.2026, Nachtrag U2-ADR-013); 194 → 198 (05.10.2026, U2-ADR-471)
+  assert.equal(bericht.felder, 363, 'alle Top-Level-Felder angenommen');   // 358 → 363 (25.12.2026, Verwahrung und Testamentsregister, ePA und Widerspruch, Wunsch für die Online-Konten); 357 → 358 (22.12.2026, Nachtrag U2-ADR-424: finance.medicalInvoices); 356 → 357 (15.12.2026, Nachtrag U2-ADR-534); 342 → 356 (15.12.2026, Vorausplanung für den Notfall: 14 Felder der Sektion emergency-care-plan)   // 341 → 342 (S-7b U2-ADR-527: socialInsurance.reducedRateProofs)   // 340 → 341 (S-7a 79bee6b34: housing.registrationCertificate)   // 335 → 340 (U2-ADR-465 Nr. 35)   // 322 → 335 (U2-ADR-465)   // 321 → 322 (U2-ADR-518)   // 320 → 321 (U2-ADR-459)   // 316 → 320 (U2-ADR-467)   // 312 → 316 (U2-ADR-455)   // 283 → 312 (U2-ADR-440)   // 278 → 283 (U2-ADR-438)   // 275 → 278 (U2-ADR-439)
+  assert.equal(bericht.unterFelder, 258, 'alle UnterFelder angenommen');   // 257 → 258 (25.12.2026, Organspende: Art der Einschränkung); 252 → 257 (25.12.2026, Testamentsvollstreckung, Vertragspartner und Hinweis zum Erbvertrag); 246 → 252 (25.12.2026, Verwahrung und Testamentsregister, ePA und Widerspruch, Wunsch für die Online-Konten); 232 → 246 (22.12.2026, Nachtrag U2-ADR-424: vierzehn Unterfelder der Arztrechnungen); 229 → 232 (25.12.2026, Schema 116, Implantate und Geräte als Liste: drei Unterfelder); 225 → 229 (18.12.2026, Impfpass, Schema 113: Erkrankung, Charge, Hersteller, wer geimpft hat); 222 → 225 (07.12.2026, Impfungen als Liste: drei Unterfelder). 221 → 222 (30.11.2026, Organspende: ein Unterfeld). 220 → 221 (29.11.2026, U2-ADR-479 Nachtrag: chipNumber je Tier). 217 → 220 (17.11.2026, S-7b U2-ADR-527); 212 → 217 (04.11.2026, U2-ADR-465); 199 → 212 (02.11.2026, U2-ADR-518); 198 → 199 (31.10.2026, Nachtrag U2-ADR-013); 194 → 198 (05.10.2026, U2-ADR-471)
   // 13.09.2026: +3, 20.09.2026: +7, s. o.
   assert.deepEqual(bericht.verworfen, [], 'nichts verworfen — die Kennungen stammen aus dem Bestand selbst');
   const nachher = JSON.stringify(V.SEKTOREN.map((s) => ({ id: s.id, sektionen: s.sektionen })));
@@ -154,13 +156,13 @@ test('[Aufrufer·Positivkontrolle] der Rundweg-Vergleich erkennt eine echte Abwe
   assert.notEqual(nachher, vorher, 'ein fehlendes Feld bleibt unbemerkt — der Rundweg-Vergleich misst nichts');
 });
 
-test('[Aufrufer·UnterFelder] die 232 UnterFelder landen an ihrem Träger, nicht als Geschwister', () => {
+test('[Aufrufer·UnterFelder] die 246 UnterFelder landen an ihrem Träger, nicht als Geschwister', () => {
   const { V } = ladeKern();
   V.buergermodulBuendelAnwenden(buendelAusBestand(V));
   let top = 0, unter = 0;
   for (const s of V.bereicheAlle()) { const z = feldZahl(s); top += z.top; unter += z.unter; }
-  assert.equal(top, 357, 'landeten UnterFelder flach, stünden hier 589 statt 357 — die Bürgerin sähe 232 Felder zu viel');   // 356 → 357 (15.12.2026, Nachtrag U2-ADR-534); 342 → 356 (15.12.2026, Vorausplanung für den Notfall)   // 341 → 342 (S-7b U2-ADR-527: socialInsurance.reducedRateProofs)   // 340 → 341 (S-7a 79bee6b34: housing.registrationCertificate)   // 335 → 340 (U2-ADR-465 Nr. 35)   // 322 → 335 (U2-ADR-465)   // 321 → 322 (U2-ADR-518)   // 320 → 321 (U2-ADR-459)   // 316 → 320 (U2-ADR-467)   // 312 → 316 (U2-ADR-455)   // 283 → 312 (U2-ADR-440)   // 275 → 278 (U2-ADR-439)
-  assert.equal(unter, 232, 'die UnterFelder hängen an ihrem Trägerfeld');   // 229 → 232 (25.12.2026, Schema 116, Implantate und Geräte als Liste: drei Unterfelder); 225 → 229 (18.12.2026, Impfpass, Schema 113: Erkrankung, Charge, Hersteller, wer geimpft hat); 222 → 225 (07.12.2026, Impfungen als Liste: drei Unterfelder). 221 → 222 (30.11.2026, Organspende: ein Unterfeld). 220 → 221 (29.11.2026, U2-ADR-479 Nachtrag: chipNumber je Tier). 217 → 220 (17.11.2026, S-7b U2-ADR-527: drei Unterfelder der Nachweise); 212 → 217 (04.11.2026, U2-ADR-465); 199 → 212 (02.11.2026, U2-ADR-518); 198 → 199 (31.10.2026, Nachtrag U2-ADR-013); 194 → 198 (05.10.2026, U2-ADR-471)
+  assert.equal(top, 363, 'landeten UnterFelder flach, stünden hier 621 statt 363 — die Bürgerin sähe 258 Felder zu viel');   // 357 → 358 (22.12.2026, Nachtrag U2-ADR-424: finance.medicalInvoices); 356 → 357 (15.12.2026, Nachtrag U2-ADR-534); 342 → 356 (15.12.2026, Vorausplanung für den Notfall)   // 341 → 342 (S-7b U2-ADR-527: socialInsurance.reducedRateProofs)   // 340 → 341 (S-7a 79bee6b34: housing.registrationCertificate)   // 335 → 340 (U2-ADR-465 Nr. 35)   // 322 → 335 (U2-ADR-465)   // 321 → 322 (U2-ADR-518)   // 320 → 321 (U2-ADR-459)   // 316 → 320 (U2-ADR-467)   // 312 → 316 (U2-ADR-455)   // 283 → 312 (U2-ADR-440)   // 275 → 278 (U2-ADR-439)
+  assert.equal(unter, 258, 'die UnterFelder hängen an ihrem Trägerfeld');   // 232 → 246 (22.12.2026, Nachtrag U2-ADR-424: vierzehn Unterfelder der Arztrechnungen); 229 → 232 (25.12.2026, Schema 116, Implantate und Geräte als Liste: drei Unterfelder); 225 → 229 (18.12.2026, Impfpass, Schema 113: Erkrankung, Charge, Hersteller, wer geimpft hat); 222 → 225 (07.12.2026, Impfungen als Liste: drei Unterfelder). 221 → 222 (30.11.2026, Organspende: ein Unterfeld). 220 → 221 (29.11.2026, U2-ADR-479 Nachtrag: chipNumber je Tier). 217 → 220 (17.11.2026, S-7b U2-ADR-527: drei Unterfelder der Nachweise); 212 → 217 (04.11.2026, U2-ADR-465); 199 → 212 (02.11.2026, U2-ADR-518); 198 → 199 (31.10.2026, Nachtrag U2-ADR-013); 194 → 198 (05.10.2026, U2-ADR-471)
 });
 
 test('[Aufrufer·Teil-Bündel] ein Bündel ohne einen Bereich leert ihn NICHT', () => {

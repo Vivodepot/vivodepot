@@ -42,14 +42,14 @@ test('[Einlesen·Hinweis·Depot] ohne geführtes Depot kein Satz über ein Depot
   const V = await anna();
   const { ohne, mit } = hinweisOhneUndMit(V);
   assert.equal(ohne.kind, 'other');
-  assert.equal(ohne.hint, 'Auf der Urkunde steht Lina Marie Musterkind, nicht Sie. In Ihr Depot kommt sie als Dokument.');
+  assert.equal(ohne.hint, 'Auf der Urkunde steht Lina Marie Musterkind, nicht Sie. Sie wird als Dokument abgelegt.');
   assert.doesNotMatch(ohne.hint, /Depot\.$/, 'kein Satz, der ein Depot der Person behauptet');
   assert.equal(mit.hint, ohne.hint + ' Lina Maries eigene Angaben stehen in Lina Maries Depot.');
 });
 
 test('[Einlesen·Hinweis·Depot·EN] die englischen Texte: zwei Sätze, der dritte nur mit Depot', () => {
   const en = JSON.parse(fs.readFileSync(path.join(__dirname, '..', 'tools', 'textsatz-en-modul.json'), 'utf8')).texte;
-  assert.equal(en['strings:importXpsAnderePerson.text'], 'The certificate names {name}, not you. It is added to your depot as a document.');
+  assert.equal(en['strings:importXpsAnderePerson.text'], 'The certificate names {name}, not you. It is filed as a document.');
   assert.equal(en['strings:importXpsAnderePersonDepot.text'], '{vornameGen} own details are in {vornameGen} depot.');
   // Die Pro-Textsätze bleiben im öffentlichen Zuschnitt drinnen; dort prüft die Probe nur die beiden Privat-Textsätze.
   const pro = istOeffentlich() ? [] : ['textsatz-de-pro-modul.json', 'textsatz-en-pro-modul.json'];

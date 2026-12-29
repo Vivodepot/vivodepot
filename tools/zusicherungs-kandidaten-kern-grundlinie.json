@@ -189,10 +189,6 @@
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Beschriftung eines Datums („Stand“ als Wortteil)."
     },
-    "speicherHinweisOeffnen": {
-      "entscheidung": "kein-zusicherungssatz",
-      "grund": "Öffnet das Blatt zur Sicherungs-Erinnerung; liest btnVerstanden (Knopfbeschriftung „Verstanden“, Treffer nur durch den Wortteil „stand“). Der angezeigte Satz kommt aus exportErinnerungText (eigene Entscheidung, kein Zusicherungssatz)."
-    },
     "geruestEintragHTML": {
       "entscheidung": "kein-zusicherungssatz",
       "grund": "Beschriftung eines leeren Eintrags im Bereichsgerüst (leerZustand, „Nicht hinterlegt“) — sagt nichts über Vertrauen oder Zustand der Anwendung."

@@ -1,0 +1,16 @@
+<body class="vd-formate">
+<!-- Hinweis einer vom Browser gesicherten Kopie (12.10.2026). Statisches Markup, verborgen: der Kopf-Block zeigt in einer
+     gesicherten Kopie nur dieses Element und entfernt alles andere. Der Bau setzt den Text aus dem Textsatz der Lese-App
+     (`vorStart`) hier ein und in kein Skript, damit er da ist, wenn kein Skript mehr läuft; sein Aussehen kommt aus dem Stil des Moduls. -->
+<div id="vd-gesicherte-kopie" hidden><strong data-ab-werk-text="vorStartKopieTitel"></strong><p data-ab-werk-absatz="vorStartKopie"></p></div>
+  <div id="app"></div>
+<!-- Vor-Depot-Konfiguration (30.10.2026, Entscheid A: derselbe Ladeweg wie im Kern). Signierte Modul-Bündel, die ein Backschritt
+     hier einträgt (tools/lib/produkt-text-erzeugen.js, _vorDepotKonfigurationAufText, dieselbe Marke wie im Kern). `null` ist
+     der native Wert; hier steht nie Logik. Gelesen von _vorDepotBuendelLesen, geprüft von vorDepotTextsatzPruefenLesen. -->
+<!-- AB_WERK_VOR_DEPOT_KONFIGURATION:BEGIN -->
+<script id="vor-depot-konfiguration">window.__vorDepotKonfiguration = null;</script>
+<!-- Release-Manifest und eigene Module ab Werk (19.12.2026): Datenblöcke, nie ausgeführt, in der Quelle leer. Die Auslieferung setzt
+     { manifestJws, zertifikatJws } und die rohen Module ein; ab Werk ist davon nur, was das geprüfte Manifest nennt. -->
+<script type="application/json" id="vd-release-manifest"></script>
+<script type="application/json" id="vd-ab-werk-module"></script>
+<!-- AB_WERK_VOR_DEPOT_KONFIGURATION:END -->

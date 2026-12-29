@@ -1,7 +1,7 @@
 {
   "hinweis": "ERZEUGT von tools/bausteinregister-bauen.js aus vivodepot.html (EINLASS_REGISTER) und tools/bausteinregister/beschriftungen.json. Nicht von Hand bearbeiten.",
   "fassung": {
-    "kern": "v1118"
+    "kern": "v1121"
   },
   "lizenz": {
     "spdx": "CC0-1.0",
@@ -35,8 +35,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/textsatz-modul-schema.json",
-        "fassung": 4,
-        "fassungAdresse": "https://vivodepot.de/schemas/textsatz-modul/4.json"
+        "fassung": 6,
+        "fassungAdresse": "https://vivodepot.de/schemas/textsatz-modul/6.json"
       }
     },
     {
@@ -52,8 +52,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/stellensatz-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/stellensatz-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/stellensatz-modul/2.json"
       }
     },
     {
@@ -69,8 +69,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/rechtsraum-modul-schema.json",
-        "fassung": 18,
-        "fassungAdresse": "https://vivodepot.de/schemas/rechtsraum-modul/18.json"
+        "fassung": 19,
+        "fassungAdresse": "https://vivodepot.de/schemas/rechtsraum-modul/19.json"
       }
     },
     {
@@ -86,8 +86,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/institutions-art-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/institutions-art-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/institutions-art-modul/2.json"
       }
     },
     {
@@ -103,8 +103,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/blattformat-modul-schema.json",
-        "fassung": 2,
-        "fassungAdresse": "https://vivodepot.de/schemas/blattformat-modul/2.json"
+        "fassung": 3,
+        "fassungAdresse": "https://vivodepot.de/schemas/blattformat-modul/3.json"
       }
     },
     {
@@ -120,8 +120,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/bedingungskatalog-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/bedingungskatalog-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/bedingungskatalog-modul/2.json"
       }
     },
     {
@@ -137,8 +137,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/format-modul-schema.json",
-        "fassung": 18,
-        "fassungAdresse": "https://vivodepot.de/schemas/format-modul/18.json"
+        "fassung": 19,
+        "fassungAdresse": "https://vivodepot.de/schemas/format-modul/19.json"
       }
     },
     {
@@ -154,8 +154,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/bereich-modul-schema.json",
-        "fassung": 4,
-        "fassungAdresse": "https://vivodepot.de/schemas/bereich-modul/4.json"
+        "fassung": 5,
+        "fassungAdresse": "https://vivodepot.de/schemas/bereich-modul/5.json"
       }
     },
     {
@@ -171,8 +171,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/situation-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/situation-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/situation-modul/2.json"
       }
     },
     {
@@ -188,8 +188,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/wizard-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/wizard-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/wizard-modul/2.json"
       }
     },
     {
@@ -205,8 +205,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/ereignis-achse-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/ereignis-achse-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/ereignis-achse-modul/2.json"
       }
     },
     {
@@ -222,8 +222,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/angehoerigen-vorlage-modul-schema.json",
-        "fassung": 2,
-        "fassungAdresse": "https://vivodepot.de/schemas/angehoerigen-vorlage-modul/2.json"
+        "fassung": 3,
+        "fassungAdresse": "https://vivodepot.de/schemas/angehoerigen-vorlage-modul/3.json"
       }
     },
     {
@@ -239,8 +239,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/branding-modul-schema.json",
-        "fassung": 5,
-        "fassungAdresse": "https://vivodepot.de/schemas/branding-modul/5.json"
+        "fassung": 6,
+        "fassungAdresse": "https://vivodepot.de/schemas/branding-modul/6.json"
       }
     },
     {
@@ -256,8 +256,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/logik-modul-schema.json",
-        "fassung": 5,
-        "fassungAdresse": "https://vivodepot.de/schemas/logik-modul/5.json"
+        "fassung": 6,
+        "fassungAdresse": "https://vivodepot.de/schemas/logik-modul/6.json"
       }
     },
     {
@@ -273,8 +273,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/erscheinung-modul-schema.json",
-        "fassung": 2,
-        "fassungAdresse": "https://vivodepot.de/schemas/erscheinung-modul/2.json"
+        "fassung": 3,
+        "fassungAdresse": "https://vivodepot.de/schemas/erscheinung-modul/3.json"
       }
     },
     {
@@ -290,8 +290,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/lokales-modell-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/lokales-modell-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/lokales-modell-modul/2.json"
       }
     },
     {
@@ -307,8 +307,8 @@
       },
       "schema": {
         "adresse": "https://vivodepot.de/schemas/gegenstelle-modul-schema.json",
-        "fassung": 1,
-        "fassungAdresse": "https://vivodepot.de/schemas/gegenstelle-modul/1.json"
+        "fassung": 2,
+        "fassungAdresse": "https://vivodepot.de/schemas/gegenstelle-modul/2.json"
       }
     }
   ]

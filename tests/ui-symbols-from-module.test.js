@@ -208,12 +208,7 @@ test('[Symbols] no document of the core or the studio takes a stating character 
   assert.equal(fromAppearance('vivodepot-studio.html', studio.replace('kopf: [_documentDirection(st.quelleSprache, st.ziel)]', "kopf: [st.quelleSprache + uiGlyph('to') + st.ziel]")), 1);
 });
 
-test('[Symbols] the check at the end of a status text and the arrow between two languages stand in the texts, not in the core', () => {
-  const { V } = ladeKern({ zusatzBindungen: ['_withoutTrailingSymbol'] });
-  const cut = V.__zusatz._withoutTrailingSymbol;
-  assert.equal(cut('Auf diesem Ger\u00e4t aktuell \u2713'), 'Auf diesem Ger\u00e4t aktuell');
-  assert.equal(cut('Up to date \u2714 '), 'Up to date', 'another module may use another check');
-  for (const text of ['Ready.', 'Is it saved?', 'a \u2713 b', '100 %', '']) assert.equal(cut(text), text);
+test('[Symbols] the arrow between two languages stands in the texts, not in the core', () => {
   const { ladeGenerator } = require('./load-generator.js');
   const { sandbox } = ladeGenerator();
   assert.equal(sandbox._documentDirection('de', 'fr'), 'de \u2192 fr');

@@ -113,11 +113,11 @@ test('renderVerwalteteDepots — Bruch B: Knopf-Hierarchie (primär/sekundär/te
   assert.ok(/class="btn-dezent" data-aushaengen=/.test(html), 'Aushängen ist tertiär dezent');
 });
 
-test('[Frischer-Blick·Fund] renderVerwalteteDepots — "Wieder aufnehmen" bleibt bei archivierten Depots voll deckend, nicht mitgedimmt', async () => {
+test('[Frischer-Blick·Fund] renderVerwalteteDepots — "Wiederherstellen" bleibt bei archivierten Depots voll deckend, nicht mitgedimmt', async () => {
   /* Fund: der Knopf sah bei archivierten Sub-Depots deaktiviert aus. Ursache: die
      GESAMTE Karte trägt inline opacity:.55 (gewollt für den ruhenden, nicht-bedienbaren
      Kartenrest — s. Kommentar an der Zeile), der Reaktivieren-Knopf ist aber das EINZIGE
-     tatsächlich aktive Element dieser Karte ("Nur 'Wieder aufnehmen' ist möglich") und darf
+     tatsächlich aktive Element dieser Karte ("Nur 'Wiederherstellen' ist möglich") und darf
      davon nicht mitbetroffen sein. opacity wirkt auf den gesamten Nachfahren-Baum — ein
      opacity:1 direkt am Knopf kann eine gedimmte Vorfahren-Opacity NICHT aufheben, darum muss
      der Knopf strukturell AUSSERHALB der gedimmten Fläche liegen. */

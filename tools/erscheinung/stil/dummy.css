@@ -56,7 +56,7 @@ html.dark-mode:not(.high-contrast) #modal-rueck .modal {
   background: var(--white); border: 1px solid var(--line); box-shadow: 0 20px 60px var(--dm-schwarz-50); -webkit-backdrop-filter: none; backdrop-filter: none;
 }
 html.dark-mode:not(.high-contrast) .vorfuehrung-spalte { background: var(--white); -webkit-backdrop-filter: none; backdrop-filter: none; }
-html.dark-mode:not(.high-contrast) .topbar .btn, html.dark-mode:not(.high-contrast) .topbar .a11y-btn,
+html.dark-mode:not(.high-contrast) .topbar .btn, html.dark-mode:not(.high-contrast) .topbar .a11y-btn:not([aria-pressed="true"]),
 html.dark-mode:not(.high-contrast) .depot-pille { border: 1px solid var(--line); background: var(--white); }
 html.dark-mode:not(.high-contrast) .topbar .btn:hover, html.dark-mode:not(.high-contrast) .depot-pille:hover { background: var(--flaeche-neutral); }
 html.sub-kontext.dark-mode:not(.high-contrast) #app:not(.modus-vollmacht) .topbar { box-shadow: inset 0 3px 0 var(--person-linie); }
@@ -142,6 +142,9 @@ html:not(.dark-mode):not(.high-contrast) .hilfe-einleitung { color: var(--ink2);
    nicht die Papierschrift des Dokuments (#111/#333). Probe: tests/runde3-handbuch.test.js. */
 html.high-contrast .hilfe-blatt,
 html.high-contrast .hilfe-einleitung { color: var(--ink); }
+/* Nacht und hoher Kontrast zugleich: --ink ist dort hell, das Hilfe-Blatt bleibt weißes Papier und trägt darum seine Papierschrift. */
+html.high-contrast.dark-mode .hilfe-blatt,
+html.high-contrast.dark-mode .hilfe-einleitung { color: var(--dok-schrift); }
 
 /* Trefferflächen nach dem Designhandbuch (§4 Raster, §10 Zugänglichkeit): Am Handy und mit dem Finger mindestens 44 px, am Rechner mit
    Maus misst ein Knopf --treffer-knopf (das Token steigt am Handy und mit dem Finger selbst auf --treffer); geschützte Stellen nie
@@ -215,7 +218,8 @@ html:not(.dark-mode):not(.high-contrast) .content .btn-mini.liste-weitere:hover 
   #app .bereich-liste-zeile { min-height: var(--mass-zeile-schmal); flex-direction: row; align-items: center; gap: var(--abstand-3); font-size: var(--fs-role-label); }
   #app .bereich-liste-titel { flex: 1 1 auto; font-size: inherit; font-weight: var(--fw-regular); overflow-wrap: break-word; hyphens: auto; }
   #app .bereich-liste-inhalt { display: none; }
-  #app .bereich-liste-titel + .bereich-liste-stand { margin-left: 0; }
+  #app .bereich-liste-stand { margin-left: 0; font-weight: var(--fw-regular); }
+  html:is(.dark-mode, .high-contrast) #app .bereich-liste-stand { font-weight: var(--fw-medium); }
   #app .bereich-liste-pfeil { flex: 0 0 auto; color: var(--ink3); }
 }
 /* Kopf des Eintrags nach dem Designhandbuch (Zielbild Dummy 4): Zurück oben, Titel der Rubrik, eine Beschreibung, Knöpfe nebeneinander; was
@@ -233,6 +237,14 @@ html:not(.dark-mode):not(.high-contrast) .content .btn-mini.liste-weitere:hover 
 @media (max-width: 767px) {
   .content-narrow:has(> .eintragebereich[data-detail-offen] .bereich-detail-ueberschrift) > :is(.bereich-kopf, .sektor-intro, .toc) { display: none; }
 }
+/* Direkte Felder im Detail (Zielbild Dummy 4 „direkte Felder“, Designhandbuch §12: keine Rahmen um Abschnitte). Die offene Rubrik ist ein
+   Abschnitt: ohne Rahmen und eigene Fläche, ihre Felder stehen auf der Seite. Nur ein bestehender Listeneintrag ist eine Karte, mit den
+   Werten der Elementart eintrag; die Eingaben nehmen seine ganze Breite. Hoher Kontrast behält seinen Rand. Die Herkunft unter einem
+   eingelesenen Feld gestaltet der Kern (geschützt).
+   Proben: tests/bereich-gliederung-modul.test.js, tests/e2e/e3-eintrag-direkte-felder-modul.spec.js. */
+html:not(.high-contrast) #app .eintragebereich .bereich-detail .feldgruppen-karte[data-rubrik-offen][open] { background: none; border: 0; box-shadow: none; padding: 0; }
+html:not(.high-contrast) #app .eintragebereich .bereich-detail .liste-eintraege > li:has(> .liste-inline[data-liste-index]) { background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-4); padding: var(--abstand-3); margin: 0; }
+#app .liste-eintraege > li > .liste-inline[data-liste-index] { flex: 1 1 100%; min-width: 0; }
 /* Das Band des erfundenen Beispiels (Variante A, P01; 19.12.2026): statt eines gerahmten Kastens über jeder Ansicht eine Zeile unter der
    Kopfleiste, Fläche Salbei statt Rahmen, die Marke „Erfundenes Beispiel“ statt eines Satzes, der eine Hauptknopf rechts. Gebaut von
    beispielStreifenStellen; außerhalb des Beispiels gibt es das Band nicht. Am #app steht dann die Klasse mit-beispiel-band, das Band bekommt
@@ -271,15 +283,6 @@ html:not(.high-contrast) .hz-wahl-weitere { color: var(--link); font-weight: var
 html:not(.high-contrast) .hz-wahl-text { display: flex; flex-direction: column; min-width: 0; padding: var(--space-2) 0; }
 html:not(.high-contrast) .hz-wahl-unter { color: var(--ink3); font-size: var(--fs-role-hilfe); }
 html:not(.high-contrast) .hz-leer { margin: var(--space-2) 0 0; }
-/* Stufenpunkte (Designhandbuch §4, §6): 8 px, gefüllt, hohl oder halb gefüllt, in Grau. */
-.vd-stufenpunkte { display: inline-block; width: var(--abstand-2); height: var(--abstand-2); border-radius: var(--radius-kreis); background: var(--ink3); border: 1px solid var(--ink3); }
-.vd-stufenpunkte--hohl { background: transparent; }
-.vd-stufenpunkte--teilweise { background: linear-gradient(90deg, var(--ink3) 50%, transparent 50%); }
-/* Füllgrad einer Rubrik (Entscheidung 19.12.2026): vier Stufenpunkte nebeneinander am rechten Rand ihrer Zeile. Immer vier, darum stehen
-   sie untereinander in einer festen Spalte. Das Wort dazu spricht der Vorleser. Probe: tests/bereich-gliederung-modul.test.js. */
-.fuellgrad { display: inline-flex; justify-content: flex-end; align-items: center; gap: var(--abstand-0-5); flex: none; vertical-align: middle; }
-.fuellgrad .vd-stufenpunkte { flex: none; }
-
 /* Formen nach dem Designhandbuch (19.12.2026; §5 Formen, §6 Elementvorlagen, §12 Seiten). Das Handbuch gilt für die ganze Anwendung.
    Probe: tests/handbuch-formen-modul.test.js.
    - Symbolknöpfe der Kopfleiste (Lupe, Darstellung, am Handy die Marke) in einer Form, wie die Vorlage symbolknopf:

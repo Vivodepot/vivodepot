@@ -4,7 +4,7 @@
   "renderSidebar"
  ],
  "kopf": {
-  "anzahl": 45,
+  "anzahl": 44,
   "folge": [
    "header.topbar",
    "button#tb-menue.a11y-btn",
@@ -32,7 +32,6 @@
    "div#tb-save-status.tb-save-status",
    "span.ico",
    "span.tb-save-text",
-   "button#tb-save-info.info-knopf",
    "button#tb-save-knopf.tb-save-knopf",
    "span.spacer",
    "div#tb-a11y.a11y-leiste",

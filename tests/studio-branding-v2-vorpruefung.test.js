@@ -22,7 +22,7 @@ test('[Studio·Branding v2] ein v2-Modul mit erscheinung zeigt den Partnernamen,
   assert.equal(u.urteil, 'gemeldet', 'nie „bestanden“: das Profil prüft erst Vivodepot');
   assert.deepEqual(u.marke, { name: PARTNER, domain: 'musterverein.example' });
   assert.deepEqual(u.zeilen, [{ grund: 'erscheinung-bei-vivodepot', fundstelle: 'erscheinung', schwere: 'gemeldet', quelle: 'einlass' }]);
-  assert.match(V.einlassZeileText(u.zeilen[0]), /gegen das Erscheinungsbild des Produkts/);
+  assert.match(V.einlassZeileText(u.zeilen[0]), /^„erscheinung“: Vivodepot prüft Kontrast und Mindestgrößen des Erscheinungsbilds nach der Einreichung/);
   // Die Anzeige schreibt die Marke (Quelltext von einlassUrteilZeigen).
   const a = STUDIO.indexOf('function einlassUrteilZeigen(');
   assert.match(STUDIO.slice(a, STUDIO.indexOf('\n}\n', a)), /u\.marke\.name/);

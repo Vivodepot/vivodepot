@@ -148,7 +148,7 @@ test('[A5] die Auskunft nennt ihren Prüfmassstab — nicht das eigene Vokabular
 test('[A5] die Anzeige benennt die Grenze der Auskunft — die Kern-Fassung des Empfängers', () => {
   // Der Satz steht seit 19.12.2026 nur im Studio-Modul (T() im Code); gelesen wird die Lesefassung mit den Texten der Module.
   const gen = require('./studio-lesefassung.js').studioLesefassung(fs.readFileSync(path.join(REPO, 'vivodepot-studio.html'), 'utf8'));
-  assert.match(gen.replace(/\s+/g, ' '), /ältere Fassung der Bürger-App tut, kann diese Seite nicht wissen/,
+  assert.match(gen.replace(/\s+/g, ' '), /Ältere Fassungen der App können abweichen/,
     'die eine Lücke steht auf dem Bildschirm, nicht nur im Bericht');
   assert.ok(gen.includes('id="pr-fehlstellen"'), 'die Auskunft hat einen Platz in der Prüfansicht');
 });

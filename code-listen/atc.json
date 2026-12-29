@@ -4,6 +4,7 @@
   "aliasUris": ["http://www.whocc.no/atc"],
   "version": "ATC-GM-2026-amtlich",
   "codingVersion": "2026",
+  "nestedByPrefix": true,
   "kuerzel": "ATC",
   "anzeigeNameEigen": true,
   "lizenzWortlaut": "atc-gm-quellenangabe.txt",

@@ -190,7 +190,7 @@
         {
           "datensatz": "vcard-4",
           "ziel": "BDAY",
-          "grad": "exakt"
+          "grad": "naeherung"
         }
       ]
     }

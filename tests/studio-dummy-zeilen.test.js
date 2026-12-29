@@ -40,8 +40,8 @@ const ZEILEN_S1 = {
   N04: (h) => />Vorlage erstellen</.test(block(h, 'main', 'raum-start')),
   // Der Satz unter der Überschrift: aus dem Studio-Textsatz an seiner Stelle gelesen, nicht abgetippt.
   N05: (h) => { const k = 'studio:legtFestWelcheDatenIhre.text', satz = studioText(k);
-    return satz !== k && /Ihre Stelle erhält/.test(satz) && block(h, 'main', 'raum-start').includes('>' + satz + '<'); },
-  N06: (h) => hatId(block(h, 'main', 'raum-start'), 'as-name') && block(h, 'main', 'raum-start').includes('>Name Ihrer Stelle<'),
+    return satz !== k && /Ihre Institution erhält/.test(satz) && block(h, 'main', 'raum-start').includes('>' + satz + '<'); },
+  N06: (h) => hatId(block(h, 'main', 'raum-start'), 'as-name') && block(h, 'main', 'raum-start').includes('>Name Ihrer Institution<'),
   N07: (h) => { const s = block(h, 'main', 'raum-start');
     return s.includes('>Neu beginnen<') && s.includes('>Mit einem Beispiel beginnen<') && !/Womit möchten Sie anfangen\?/.test(s); },
   N12: (h) => /function beispielKachelText\(id\)/.test(h) && /\n {2}beispielKachelnBauen\(\);\n/.test(h),

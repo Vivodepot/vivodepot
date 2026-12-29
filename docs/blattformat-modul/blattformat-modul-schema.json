@@ -18,7 +18,7 @@
       ]
     },
     "rechtsraum": { "description": "Freiwillig: der Rechtsraum, für den das Format gedacht ist.", "type": ["string", "null"] },
-    "appVersion": { "description": "Vom Einlass gesetzt.", "type": "string" },
+    "appVersion": { "description": "Vom Autor: kleinste Fassung der Anwendung, die das Modul braucht, ganzzahlig ab 1. Eine ältere Anwendung nimmt es nicht an.", "type": "integer", "minimum": 1 },
     "ungeprueft": { "description": "Vom Einlass gesetzt.", "type": "boolean" },
     "eingelassenAm": { "description": "Vom Einlass gesetzt.", "type": "string" },
     "anbieterId": { "description": "Vom Einlass gesetzt.", "type": "string" },

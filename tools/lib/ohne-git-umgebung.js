@@ -12,9 +12,8 @@
    Probe — das ist der Fund, nicht eine Vermutung.
 
    DIESELBE BEREINIGUNG stand davor schon unabhängig kopiert in mindestens fünf
-   Dateien (`tools/repo-adresse-pruefen.js`, `tools/interne-sitzungskuerzel-
-   pruefen.js`, `tools/aussagen-abgleich-pruefen.js`,
-   `tools/auslieferung-je-version-lauf.js`, mehrere `tests/*.test.js` inline) —
+   Dateien (vier Prüf- und Auslieferungswerkzeuge, dazu mehrere
+   `tests/*.test.js` inline) —
    jede Kopie ein weiterer Ort, an dem sie fehlen kann, wie hier geschehen. Diese
    Datei ist jetzt DER eine Ort; bestehende Kopien werden nach und nach hierher
    verwiesen, nicht neu erfunden.
@@ -22,7 +21,8 @@
 
 function ohneGitUmgebung(basis = process.env) {
   const e = { ...basis };
-  for (const k of Object.keys(e)) if (k.startsWith('GIT_')) delete e[k];
+  // GIT_OPTIONAL_LOCKS=0 names no place; it only keeps readers from taking the lock of the index, for a tool that starts several steps at once.
+  for (const k of Object.keys(e)) if (k.startsWith('GIT_') && !(k === 'GIT_OPTIONAL_LOCKS' && e[k] === '0')) delete e[k];
   return e;
 }
 

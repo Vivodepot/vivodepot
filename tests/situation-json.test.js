@@ -75,6 +75,26 @@ test('[L6·Sensibel] ein sensibles Feld steht nicht in der Datei; der Datensatz 
   assert.ok(JSON.parse(text).zurueckgehalten.sensibel >= 1, 'gezählt, nicht verschwiegen');
 });
 
+/* Finding ARZTTERMIN-DATEI-OHNE-DIAGNOSEN (2026-12-27): the sheet names diagnoses, allergies and medicines as going out, the PDF carried them, the
+   file did not. A practice reading the file saw no allergies. Both ways now use one data record. Proof of red: the state before. */
+test('[L6·Doctor] the file for the doctor carries diagnoses, allergies and medicines, the same as the PDF; what the person protects stays out of both', async () => {
+  const HEALTH = { chronicConditionsDiagnoses: 'Invented diagnosis', allergiesMedicationFoodOther: 'Invented allergy', medicationOngoing: 'Invented medicine' };
+  for (const own of [null, 'allergiesMedicationFoodOther']) {
+    const k = await referenzKern();
+    for (const [field, text] of Object.entries(HEALTH)) k.V.sektorFeldSetzen('health', field, [{ text, code: '' }]);
+    if (own) k.V.sensibelFeldSetzen('health', own, true);
+    k.V.flowSituationJson('arzt');
+    const file = JSON.parse((await dateiN(k, 0)).toString('utf8'));
+    k.V.flowSituationPdf('arzt', { zweck: 'aufbewahren' });
+    const inPdf = JSON.parse(datenfassungAusPdfLesen(await dateiN(k, 1)));
+    for (const [field, text] of Object.entries(HEALTH)) {
+      assert.equal(JSON.stringify(file.felder).includes(text), field !== own, 'file: ' + field);
+      assert.equal(JSON.stringify(inPdf.felder).includes(text), field !== own, 'PDF: ' + field);
+    }
+    assert.deepEqual(file.zurueckgehalten, inPdf.zurueckgehalten, 'both count the same as held back');
+  }
+});
+
 test('[L6·Knopf] das Blatt trägt „Als Datei (JSON)“ neben „Als PDF“, der Wächter führt beide Wege ohne Lücke', () => {
   const kern = fs.readFileSync(path.join(__dirname, '..', 'vivodepot.html'), 'utf8');
   const pdf = kern.indexOf('id="b-pdf"');

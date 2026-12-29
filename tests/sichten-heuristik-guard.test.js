@@ -66,7 +66,7 @@ const AUSGESCHLOSSENE_FEHLALARME = [
   'markiereBasislinieOhneVorherigeSitzung', 'markiereGespeichert', 'markiereAlsDateiGesichert',
   'markiereDateiSicherungUnbestaetigt',
   // Zeigt nur einen kurzen Toast ohne eigenen Inhalt und stößt renderSaveStatus an; der ganze Satz steht im
-  // Blatt am Kopf-ⓘ (speicherHinweisOeffnen). Entschieden 02.11.2026, genau dieser eine Name:
+  // Blatt der Speicheranzeige (speicherWarnBlattOeffnen). Entschieden 02.11.2026, genau dieser eine Name:
   'exportErinnerungVielleichtZeigen',
 ];
 

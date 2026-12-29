@@ -37,7 +37,7 @@ Alle Zahlen und Kennungen dieses Formats an einer Stelle. Die Krypto-Parameter s
 | `einheitStufeBytes` | 1024 | Auffüllstufe einer Feld-Einheit |
 | `geheimPolsterZeichen` | 512 | Auffüllstufe eines Geheimteils |
 | `fachKennungPraefix` | Fach␠ | Kennung der Tabelleneinträge: „Fach 1“, „Fach 2“, … (␠ = Leerzeichen) |
-| `schemaVersionAktuell` | 116 | höchste beschriebene Schemastufe des Inhalts |
+| `schemaVersionAktuell` | 117 | höchste beschriebene Schemastufe des Inhalts |
 | `whcForm` | 1 | Form des Feldes `wiederherstellung` |
 | `whcSalzBytes` | 32 | Salz im Feld `wiederherstellung` |
 | `whcHuelleBytes` | 48 | Länge der Hülle im Feld `wiederherstellung` |
@@ -162,7 +162,7 @@ fachKey    = AES-GCM-Entschlüsseln(fachSchluessel, tuerKey, AAD des Eintrags)  
 
 `fachKey` öffnet `geheim` und die Umschläge dieses Eintrags. `kdf.tuerSalt` fehlt bei Fächern, die vor dem 21.08.2026 eingerichtet wurden, auch in später geschriebenen Dateien.
 
-**Eigene Listen der Fächer (seit 23.12.2026).** Trägt ein Fach eine Liste gekürzt (`menschen`, `institutionen`, `advanceCare.provisionInstruments`), steht sie in einer eigenen Einheit. Ihre Adresse entsteht nach 4.3 aus `fach:<platz>:<name>`. `<platz>` zählt beim Schreiben ab 1 die Fächer der Kreise, danach die übrigen Einträge; die Kennung taugt dafür nicht, zwei Kreise können dieselbe tragen. Jede dieser Einheiten ist mindestens so lang wie die volle Liste. Entschlüsselt trägt sie `name` und `wert` wie jede Einheit.
+**Eigene Listen der Fächer (seit 23.12.2026).** Trägt ein Fach eine Liste gekürzt (`menschen`, `institutionen`, `dokumente`, `advanceCare.provisionInstruments`), steht sie in einer eigenen Einheit. Ihre Adresse entsteht nach 4.3 aus `fach:<platz>:<name>`. `<platz>` zählt beim Schreiben ab 1 die Fächer der Kreise, danach die übrigen Einträge; die Kennung taugt dafür nicht, zwei Kreise können dieselbe tragen. Jede dieser Einheiten ist mindestens so lang wie die volle Liste. Entschlüsselt trägt sie `name` und `wert` wie jede Einheit.
 - Je Tabelleneintrag ab 2 und je Liste steht genau eine solche Einheit in der Datei, auch für Attrappen. Die Einheiten einer Liste sind gleich lang. Öffnet kein Fach eine davon, trägt sie die volle Liste.
 - Das Verzeichnis eines Fachs nennt für einen Namen entweder die volle oder die eigene Einheit, nie beide.
 - Eintrag 1 trägt für sie einen echten Umschlag, sein Verzeichnis nennt sie nicht. Ein Leser DARF sie NICHT in den Inhalt der Inhaberin aufnehmen. Sie stehen in der Datei vor den übrigen Einheiten.

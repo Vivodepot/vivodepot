@@ -185,9 +185,9 @@ test('[AUSGABE-TOR] (a·Negativprobe) der Wächter schlägt an, wenn ein Ausgabe
   assert.ok(neuerWeg.some((x) => /nicht im Register: neuerAusgabeweg/.test(x)), 'neuer Aufrufer nicht erkannt: ' + neuerWeg.join(' | '));
   // Rot-Beweis (f): ein Zuschnitt, der den Helfer nicht mehr ruft, fällt auf.
   const z = code.indexOf('function empfaengerZuschnittModell(');
-  const zh = code.indexOf('_wertNachTor(', z);
-  assert.ok(z >= 0 && zh > z, 'empfaengerZuschnittModell ruft _wertNachTor nicht');
-  const ohneHelfer = torLueckenImKern(code.slice(0, zh) + '_wertOhneTor(' + code.slice(zh + '_wertNachTor('.length));
+  const cut = funktionen(code).find((f) => f.name === 'empfaengerZuschnittModell').rumpf;
+  assert.ok(z >= 0 && code.includes(cut) && cut.includes('_wertNachTor('), 'empfaengerZuschnittModell ruft _wertNachTor nicht');
+  const ohneHelfer = torLueckenImKern(code.replace(cut, () => cut.split('_wertNachTor(').join('_wertOhneTor(')));
   assert.ok(ohneHelfer.some((x) => /ohne feldSichtbar.*empfaengerZuschnittModell/.test(x)), 'Zuschnitt ohne Tor nicht erkannt: ' + ohneHelfer.join(' | '));
   // Rot-Beweis (e): ein Wandler in der Mechanik, der wieder feldRohwert liest, fällt auf; der Leser selbst steht im Helfer.
   const vc = mappingBereiche(code).find((x) => x.name === 'FORMAT_MECHANIK');

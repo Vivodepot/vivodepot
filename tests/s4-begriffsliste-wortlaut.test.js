@@ -28,7 +28,7 @@ const ALT_NEU = [
   {
     schluessel: 'saveStatusInternToast',
     alt: 'Gespeichert. Für eine Sicherung gelegentlich als Datei speichern.',
-    neu: 'Gespeichert. Für eine Sicherung gelegentlich als Datei sichern.',
+    neu: 'Gespeichert. Erstellen Sie gelegentlich eine Sicherungskopie als Datei.',
   },
   // dateiNameHinweis stand hier bis U2-ADR-220 (02.09.2026) — die Speichern→Sichern-
   // Terminologiespur dieses Eintrags ist mit dem ADR gegenstandslos geworden: der Satz trägt
@@ -47,7 +47,7 @@ const ALT_NEU = [
   {
     schluessel: 'schnellstartSchritt4',
     alt: null, // Zug 0 (S4-Erhebung): voller Alt-Wortlaut im Bericht, hier nur das geänderte Wortstück gepinnt.
-    neuTeil: 'kein eigener Sichern-Schritt nötig',
+    neuTeil: 'wird automatisch auf diesem Gerät gespeichert',
     altTeil: 'Speichern-Schritt',
   },
   {
@@ -61,14 +61,15 @@ const ALT_NEU = [
   {
     schluessel: 'vorschauVerlassenText',
     alt: null,
-    neuTeil: 'NICHT gesichert',
-    altTeil: 'NICHT gespeichert',
+    // Kürzere Texte (Freigabe 25.12.2026): „gespeichert“, das Verlieren steht im selben Satz.
+    neuTeil: 'nicht gespeichert und gehen beim Verlassen verloren',
+    altTeil: 'NICHT ges',
   },
   {
     schluessel: 'd2SchliessenText',
     alt: null,
-    neuTeil: 'noch nicht dauerhaft gesichert',
-    altTeil: 'noch nicht dauerhaft gespeichert',
+    neuTeil: 'noch nicht dauerhaft gespeichert. Ohne Passwort gehen sie beim Schließen verloren.',
+    altTeil: 'um sie zu behalten',
   },
   // Zug 1 („S4 — die elf ungeprüften Formulierungen", 11.08.2026): die restlichen
   // Kandidaten der Kopfzeile/Schließen-Dialog/Pause-Hinweis/Vorschau-Banner-Domäne geprüft.
@@ -77,7 +78,7 @@ const ALT_NEU = [
   {
     schluessel: 'saveStatusDateiToast',
     alt: 'Ihre Sicherung wurde als Datei gespeichert.',
-    neu: 'Ihre Sicherung wurde als Datei gesichert.',
+    neu: 'Als Datei gesichert.',
   },
   // `d3ToastText` (D3-Erst-Eintrag-Toast) stand hier bis 13.08.2026 — „Zwei tote
   // Toasts" hat den Schlüssel samt totem Erzeuger entfernt (strukturell unerreichbares Gate,
@@ -90,13 +91,7 @@ const ALT_NEU = [
   // `aufDatei`-Zweig von `ueberschreibText`) — die starke Garantie ist zutreffend, „gespeichert"
   // war die Begriffsliste-Verletzung, nicht der Sachverhalt.
   // pwSetzenFertig stand hier bis 07.11.2026; der Schlüssel entfiel mit dem namenlosen Passwort-Dialog (Rückbau des Vorschau-Passwortwegs).
-  {
-    // Trug bislang BEIDE Vokabeln für dieselbe Handlung im selben Satz („gesichert und neu
-    // abgespeichert") — das „abgespeichert" am Ende entfällt, nicht nur umbenannt.
-    schluessel: 'pwWechselErklaerung',
-    alt: 'Zum Ändern brauchen wir zuerst Ihr bisheriges Passwort. Danach wird Ihr Depot mit dem neuen Passwort gesichert und neu abgespeichert.',
-    neu: 'Zum Ändern brauchen wir zuerst Ihr bisheriges Passwort. Danach wird Ihr Depot mit dem neuen Passwort neu gesichert.',
-  },
+  // pwWechselErklaerung stand hier bis 25.12.2026; der Satz ist mit den gekürzten Texten entfallen.
   {
     schluessel: 'pwWechselPrimaer',
     alt: 'Passwort ändern und speichern →',
@@ -107,7 +102,7 @@ const ALT_NEU = [
     // richtig — der interne Zweig schreibt keine Datei). Dieser Schlüssel ist der `aufDatei`-Zweig.
     schluessel: 'ueberschreibText',
     alt: 'Die Datei trägt den Stand vom {ziel}. Sie bearbeiten einen Stand vom {geoeffnet}. Das kommt vor, wenn dasselbe Depot in einem zweiten Fenster geöffnet und dort gespeichert wurde. Beim Überschreiben sind die Eingaben aus dem anderen Fenster fort.',
-    neu: 'Die Datei trägt den Stand vom {ziel}. Sie bearbeiten einen Stand vom {geoeffnet}. Das kommt vor, wenn dasselbe Depot in einem zweiten Fenster geöffnet und dort gesichert wurde. Beim Überschreiben sind die Eingaben aus dem anderen Fenster fort.',
+    neu: 'Die Datei ist vom {ziel}, Ihr geöffneter Stand vom {geoeffnet}. Möglicherweise wurde das Depot in einem zweiten Fenster gesichert. Beim Überschreiben gehen die Eingaben aus dem anderen Fenster verloren.',
   },
 ];
 
@@ -133,7 +128,7 @@ test('[S4·Regel18] btnSpeichern-Doppel-Deklaration ist weg, überlebende Stelle
 
 test('[S4·Zug3·Gegenprobe] ueberschreibTextIntern bleibt bei „gespeichert" — der interne Zweig schreibt keine Datei', () => {
   const { V } = ladeKern();
-  assert.match(V.STRINGS.ueberschreibTextIntern, /dort gespeichert wurde/,
+  assert.match(V.STRINGS.ueberschreibTextIntern, /in einem zweiten Fenster gespeichert\./,
     'korrekt schwach: dieser Zweig läuft ohne Dateiziel, „gesichert" wäre hier die Übertreibung');
 });
 

@@ -28,7 +28,7 @@ const TEXTE = {
   DE: JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'textsatz-de-modul.json'), 'utf8')).texte,
   EN: JSON.parse(fs.readFileSync(path.join(REPO, 'tools', 'textsatz-en-modul.json'), 'utf8')).texte,
 };
-const ZUSATZ = { indexedDB: {}, zusatzBindungen: ['exportErinnerungHinweisText', 'speicherHinweisOeffnen', 'renderSaveStatus', 'vorschauHatDaten'] };
+const ZUSATZ = { indexedDB: {}, zusatzBindungen: ['exportErinnerungHinweisText', 'renderSaveStatus', 'vorschauHatDaten'] };
 const FALSCHER_ZUSTAND = /nicht aktuell|not up to date/i;
 
 function classListMitZustand() {
@@ -38,6 +38,18 @@ function classListMitZustand() {
 const dateiAttrappe = { name: 'probe.vivodepot', createWritable: async () => ({ write: async () => {}, close: async () => {} }) };
 
 /* Ein frisches Depot, wie nach dem Anlegen; die Meldungen werden ab dem ersten Schritt mitgeschnitten. */
+/* Die Teile der Speicheranzeige bleiben über die Aufrufe dieselben (der Knoten-Stub gibt sonst je Aufruf ein neues Element);
+   die Kopfleiste fängt das Blatt auf, das beim ersten Öffnen entsteht. */
+function speicheranzeige(document) {
+  const el = document.getElementById('tb-save-status');
+  const teile = {};
+  let blatt = null;
+  el.querySelector = (sel) => (teile[sel] = teile[sel] || document.createElement('span'));
+  const knopf = el.querySelector('.tb-save-knopf');
+  knopf.contains = () => false;
+  knopf.closest = () => ({ appendChild: (b) => { blatt = b; return b; } });
+  return { el, knopf, blatt: () => blatt, antippen: () => el.onclick({ target: {} }) };
+}
 async function frischAngelegt(opt) {
   const k = ladeKern(Object.assign({ showSaveFilePicker: async () => dateiAttrappe }, ZUSATZ, opt || {}));
   const toasts = [];
@@ -94,7 +106,7 @@ test('[Meldungen·1] nach dem Anlegen erscheint keine Meldung, die einen veralte
   V.__zusatz.renderSaveStatus();
   assert.deepEqual(anlegeMeldungsFunde(V, toasts), []);
   assert.deepEqual(toasts.filter((t) => t.art === 'info' || t.art === 'warn'), [], 'überhaupt keine Hinweis-Meldung nach dem Anlegen');
-  assert.equal(V.saveStatusModell().zustand, 'intern-aktuell', 'der Zustand ist ruhig: auf diesem Gerät gespeichert');
+  assert.equal(V.saveStatusModell().zustand, 'keine-datei', 'der Zustand im Kopf sagt, dass die Sicherungskopie fehlt (Entscheidung 17.11.2026)');
   assert.equal(document.getElementById('tb-save-status').classList.contains('ist-fehlgeschlagen'), false, 'kein Fehler-Zustand (rote Fläche)');
 });
 
@@ -112,18 +124,18 @@ test('[Meldungen·1·Rot-Beweis] ein Kern, der die Erinnerung wieder als Meldung
 
 /* ── 2 · Der Zustand im Kopf ────────────────────────────────────────────────── */
 
-test('[Meldungen·2] das ⓘ öffnet den Zustand mit dem nächsten Schritt: „Sicherungskopie: noch keine“ und der Knopf „Sicherungskopie erstellen“', async () => {
+test('[Meldungen·2] die rote Speicheranzeige öffnet den Zustand mit dem nächsten Schritt: „Sicherungskopie: noch keine“ und der Knopf „Sicherungskopie erstellen“', async () => {
   const { V, document, toasts } = await frischAngelegt();
+  const s = speicheranzeige(document);
   V.__zusatz.renderSaveStatus();
-  const info = document.getElementById('tb-save-info');
-  assert.equal(info.hidden, false, 'das ⓘ steht da, solange keine Sicherungskopie besteht');
-  info.onclick();
-  const b = info._infoBlatt;
+  assert.equal(typeof s.el.onclick, 'function', 'die Anzeige öffnet das Blatt, solange keine Sicherungskopie besteht');
+  s.antippen();
+  const b = s.blatt();
   assert.ok(b && b.hidden === false, 'das Blatt ist offen');
-  assert.equal(b._titel.textContent, 'Auf diesem Gerät aktuell', 'der Titel ist der Zustand');
+  assert.equal(b._titel.textContent, 'Noch nicht als Datei gesichert', 'der Titel ist der Zustand der Anzeige daneben');
   assert.equal(b._stand.hidden, false);
   assert.equal(b._stand.textContent, 'Sicherungskopie: noch keine');
-  assert.deepEqual(zustandsSatzFunde(b._text.textContent), [], 'der Satz nennt den Sachverhalt ruhig');
+  assert.deepEqual(zustandsSatzFunde(b._satz.textContent), [], 'der Satz nennt den Sachverhalt ruhig');
   assert.equal(b._aktion.textContent, 'Sicherungskopie erstellen', 'der nächste Schritt als Knopf, Beschriftung wie im Menü');
   assert.equal(b._aktion.className, 'btn');
   const vorher = toasts.length;
@@ -131,28 +143,33 @@ test('[Meldungen·2] das ⓘ öffnet den Zustand mit dem nächsten Schritt: „S
   assert.equal(b.hidden, true, 'der Knopf schließt das Blatt');
   assert.ok(toasts.slice(vorher).some((t) => t.text === String(V.STRINGS.sicherungskopieErstelltToast) || t.text === String(V.STRINGS.sicherungskopieErstelltToastVerwaltete)),
     'der Knopf geht denselben Weg wie der Menüpunkt (sicherungskopieErstellen meldet „wird erstellt“)');
-  const quelle = KERN.slice(KERN.indexOf('function speicherHinweisOeffnen()'), KERN.indexOf('\n}\n', KERN.indexOf('function speicherHinweisOeffnen()')));
-  assert.match(quelle, /b\._aktion\.onclick = function \(\) \{[^\n]*sicherungskopieErstellen\(\); \};/);
+  const quelle = KERN.slice(KERN.indexOf('function speicherWarnBlattOeffnen('), KERN.indexOf('\n}\n', KERN.indexOf('function speicherWarnBlattOeffnen(')));
+  assert.match(quelle, /b\._aktion\.onclick = function \(\) \{[^\n]*aktion\(\); \};/);
   assert.ok(!/innerHTML/.test(quelle), 'das Blatt setzt nur Text, kein HTML');
 });
 
-test('[Meldungen·2·Gegenprobe] mit Sicherungskopie: kein ⓘ, nichts zu tun; mit altem Stand: Tage und Änderungen statt „noch keine“', async () => {
+test('[Meldungen·2·Gegenprobe] mit Sicherungskopie: kein Blatt, nichts zu tun; mit altem Stand: Tage und Änderungen statt „noch keine“', async () => {
   const k1 = await frischAngelegt();
+  const s1 = speicheranzeige(k1.document);
   k1.V.markiereAlsDateiGesichert();
   k1.V.__zusatz.renderSaveStatus();
-  assert.equal(k1.document.getElementById('tb-save-info').hidden, true, 'frisch gesichert: kein ⓘ');
+  assert.equal(s1.el.onclick, null, 'frisch gesichert: kein Blatt zu öffnen');
   assert.equal(k1.V.__zusatz.exportErinnerungHinweisText(), null);
 
   const k2 = await frischAngelegt();
   k2.V.markiereAlsDateiGesichert();
+  k2.V.markiereUngespeichert(1);   // eine Änderung danach, still auf dem Gerät gesichert: die Datei ist nicht mehr der aktuelle Stand
+  await k2.V._internAutoSpeichernAbschluss();
   k2.V.getData().sicherungsStand.letzteDateiIso = new Date(Date.now() - 20 * 86400000).toISOString();
   k2.V.getData().sicherungsStand.aenderungenDanach = 3;
   assert.ok(k2.V.__zusatz.exportErinnerungHinweisText(), 'Vorbedingung: nach 20 Tagen ist die Erinnerung fällig');
-  k2.V.__zusatz.speicherHinweisOeffnen();
-  const b = k2.document.getElementById('tb-save-info')._infoBlatt;
+  const s2 = speicheranzeige(k2.document);
+  k2.V.__zusatz.renderSaveStatus();
+  s2.antippen();
+  const b = s2.blatt();
   assert.ok(b && b.hidden === false, 'das Blatt ist offen');
-  assert.equal(b._stand.hidden, true, 'mit bekanntem Stand kein „noch keine“');
-  assert.match(b._text.textContent, /20/, 'der Satz nennt die Tage');
+  assert.notEqual(b._stand.textContent, 'Sicherungskopie: noch keine', 'mit bekanntem Stand kein „noch keine“');
+  assert.match(b._satz.textContent, /20/, 'der Satz nennt die Tage');
   assert.equal(b._aktion.textContent, 'Sicherungskopie erstellen');
 });
 
@@ -224,7 +241,7 @@ test('[Meldungen·2b] beide Stellen lesen dieselbe Bedingung, die Zeile ist mask
   assert.match(rumpf, /escapeHTML\(sicherungskopieStandSatz\(STRINGS\.sicherungskopieNochKeine\)\)/);   // „noch keine“ oder der Satz nach einem unbestätigten Download (24.11.2026)
   assert.match(rumpf, /escapeHTML\(STRINGS\[SPEICHERMODELL_HANDGRIFF\]\)/);
   assert.match(rumpf, /sk\.onclick = \(\) => Promise\.resolve\(sicherungskopieErstellen\(\)\)\.then\(\(\) => \{ if \(aktiveAnsicht === 'erledigen'\) renderErledigen\(\); \}\);/);
-  const b = KERN.indexOf('function speicherHinweisOeffnen()');
+  const b = KERN.indexOf('function speicherWarnBlattTexte(m)');
   assert.ok(KERN.slice(b, KERN.indexOf('\n}\n', b)).includes('exportErinnerungModell().ohneSicherungskopie'), 'das Blatt liest dieselbe Bedingung');
   assert.equal((KERN.match(/ohneSicherungskopie: faellig && !jeExportiert/g) || []).length, 1, 'die Bedingung steht genau einmal');
 });
@@ -270,7 +287,7 @@ test('[Meldungen·Wächter·Rot-Beweis] der frühere Wortlaut „Depot entschlü
 module.exports = {
   PROBEN: [
     { fuer: '[Meldungen·1] nach dem Anlegen erscheint keine Meldung, die einen veralteten Stand behauptet', diskriminante: anlegeMeldungsFunde },
-    { fuer: '[Meldungen·2] das ⓘ öffnet den Zustand mit dem nächsten Schritt', diskriminante: zustandsSatzFunde },
+    { fuer: '[Meldungen·2] die rote Speicheranzeige öffnet den Zustand mit dem nächsten Schritt', diskriminante: zustandsSatzFunde },
     { fuer: '[Meldungen·2b] Übersicht: im leeren Depot keine Zeile', diskriminante: uebersichtFunde },
     { fuer: '[Meldungen·2b] angelegt mit Namen: die Zeile steht gleich nach dem Anlegen', diskriminante: uebersichtFunde },
   ],

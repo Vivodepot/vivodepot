@@ -725,7 +725,7 @@ test('[Kind-Pod·Jahreswechsel] mit Ablauf des 31.12.: 01.01. 00:00 UTC des Folg
 /* ── KIND-POD-OHNE-ABLAUF, Rest: Nachtrag des Ablaufs und nachträgliches Verknüpfen (07.11.2026) ─────────────────────────
    Eine Kind-Datei, die vor dem Fix ohne Ablauf in den Pod ging, liegt dort ohne Ablaufliste und mit einem Grant ohne Ende.
    Das Ersetzen allein ändert daran nichts. Jetzt erkennt der Kern solche Einträge (Ziel mit Adresse, ohne Ablauf) und bietet
-   „Ablauf nachtragen“ an: der nächste Auftrag ist ein Ersetzen mit Ablauf, und die Brücke trägt Ablauf, Ablaufliste und einen
+   „Ablaufdatum eintragen“ an: der nächste Auftrag ist ein Ersetzen mit Ablauf, und die Brücke trägt Ablauf, Ablaufliste und einen
    neuen Grant mit Ablauf ein und nimmt den alten Grant zurück. Ein Sub-Depot ohne verknüpfte Person bekommt im Pod-Schritt
    eine Auswahl „Person verknüpfen“ aus Meine Menschen. Der Befund ist erst mit diesen Proben ganz geschlossen. */
 const ALT_ADRESSE = ADRESSE;
@@ -737,7 +737,7 @@ test('[Kind-Pod·Nachtrag·Kern] ein Ziel im Pod ohne Ablauf: der Kern trägt ih
   const ziel = zielOhneAblauf();
   e.kindDatei = { ort: 'pod', ziel, eingerichtet_am: '2026-11-06T00:00:00Z', geschrieben_am: '2026-11-06T00:00:00Z', stand: 'alt' };
   // Die Karte bietet den Nachtrag an, nicht das stille Aktualisieren.
-  assert.ok(V._kindDateiKarteHTML(e).includes(V.escapeHTML(V.STRINGS.btnKindDateiAblaufNachtragen)), 'Knopf „Ablauf nachtragen“');
+  assert.ok(V._kindDateiKarteHTML(e).includes(V.escapeHTML(V.STRINGS.btnKindDateiAblaufNachtragen)), 'Knopf „Ablaufdatum eintragen“');
   const { r, a } = await schreibenMit(V, e, (b, x) => b.senden(abgelegt(x, '"E1"', ALT_ADRESSE)));
   assert.deepEqual(Object.keys(a).sort(), ERSETZEN_FELDER.concat(['ablauf']).sort(), 'Ersetzen mit Ablauf');
   assert.equal(a.ablauf, ABLAUF);
